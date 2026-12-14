@@ -18,7 +18,7 @@
 
 ---
 
-**Effective 15 September 2026.**
+**Effective 14 December 2026.**
 
 Simple Prayer does not collect anything about who you are or how you worship. There is no account,
 no analytics, no advertising and no tracking. Your prayer log lives on your phone.
@@ -52,6 +52,9 @@ because all five are real, and none of them identifies you.
   to watch, over the connection the two devices already have. It does not travel through us or
   through the internet. "Your watch and your other screens" below explains exactly what is
   copied.
+- **The feedback board is a separate website.** "Send feedback" only opens it in your browser.
+  The app sends it nothing. What the board keeps, if you post there, is in "The feedback board"
+  below.
 
 ## What is stored on your phone
 
@@ -412,6 +415,86 @@ cookie, and it is never sent anywhere. If you add the page to your home screen, 
 keeps a copy of the pages themselves so they still work with no internet. That copy is our own
 pages, nothing about you. You can remove all of it by clearing this site's data in your browser
 settings.
+
+## The feedback board
+
+"Send feedback", in the app's Settings and About screens and at the foot of every page of this
+website, opens **`feedback.simpleprayer.app`** in your browser. There you can read what other
+people have asked for, vote, suggest an idea or report a problem. We run the board ourselves, on
+Cloudflare. It is the same system that runs the boards of our other apps, but each app's records
+are kept apart: the same email address on two of our boards is two unrelated records.
+
+**The app sends the board nothing.** The link is the plain address of the board. It carries no
+device details, no app data and nothing from your prayer log. You only meet the board if you tap
+the link, and the app is the same whether you do or not.
+
+**Reading the board** needs nothing from you. To stop spam, the board keeps a few things. All of
+its cookies are its own; none come from anyone else.
+
+- **A random visitor cookie.** It lets the board remember your votes and your posts on this
+  browser. It is a random number with no name, email or device in it. It lasts a year.
+- **A "human check" cookie.** When you first post, comment or vote, Cloudflare Turnstile checks in
+  the background that you are a person and not a program. It only loads when you start to use a
+  form. A pass is saved for 7 days.
+- **A language cookie**, only if you pick a language. It lasts a year.
+- **Your IP address, scrambled.** The board does not store your IP address. It stores a scrambled
+  code made from it, to slow down anyone flooding the board. The code is deleted after 30 days.
+- **Visit counts.** Cloudflare Web Analytics counts page views on the board. It sets no cookie and
+  does not follow you to other sites.
+
+There are no adverts and no other trackers on the board, and its fonts come from the board itself.
+
+**What you post is public.** The title and text of an idea, a problem report or a comment are shown
+to everyone, under the name you type or as "Anonymous". For a problem report, the kind of problem
+and the steps you describe are public too. Please do not write anything private in them. Votes and
+the status of each post are public. You can change or delete your own post or comment for 30
+minutes after you send it. We can hide or delete any post.
+
+**Problem reports have a private part.** The device details (for example "Simple Prayer 1.7.3,
+Android 16, Pixel 9") and up to 5 screenshots or videos are seen only by you and by us. The board
+fills in the device details from your browser, and you can change them before you send. If you do
+not send the report, they are not kept. You can see your own device details and files again from
+the browser you used, or from any browser signed in with the same checked email address. Our side
+of the board is behind a login, and the files are only shown after it.
+
+**We get an email about each new post and comment**, with its title and text, so that we can read
+it. It never includes your email address, your device details or your files. That inbox is
+`hello@simpleprayer.app`, on Google Workspace.
+
+**Your email address is optional.** Give it only if you want to hear back. The board sends you:
+
+- one email to check the address,
+- a sign-in link when you ask for one (there is no password),
+- one email when the thing you follow is released or fixed.
+
+Nothing else: no newsletters, no marketing, and we never share or sell your address. Every release
+email lets you stop emails about that post, stop all emails from Simple Prayer, or delete your
+data, and your mail app's one-click unsubscribe works too. Your address is never shown on the
+board, and it is stored encrypted.
+
+**Delete your data** from "My activity" on the board, or from the link in any release email. It
+removes your email address, what you follow, your sign-in links and the record of emails sent to
+you, the device details and screenshots of your problem reports, and your name on your posts and
+comments. The text of your posts stays, shown as "Anonymous". If you gave and checked an email
+address, "My activity" also lets you delete your own posts at any time. Otherwise, or to ask what
+the board holds about you, write to the address under "Contact".
+
+**What is deleted by itself:**
+
+- An email address that is never checked: after 7 days.
+- A checked address that has not been used for 90 days, and is not following anything still open:
+  deleted then. "Used" means signing in, checking the address, following a post, or visiting while
+  signed in. Your posts keep the name you posted them with.
+- The scrambled IP codes, and the record of emails sent: after 30 days.
+- Sign-in and checking links: about a day after they are used or run out.
+
+Posts and comments are kept until they are deleted.
+
+**Where it is kept.** The board runs on Cloudflare's servers nearest to you. Posts, comments, votes
+and email records are stored in Cloudflare's database in Eastern Europe. Screenshots and videos are
+stored by Cloudflare in Western Europe. The companies that handle board data for us are Cloudflare
+(hosting, storage, sending the emails from `noreply@feedback.simpleprayer.app`, the human check,
+visit counts and the login to our side) and Google Workspace (only our `hello@` inbox). Nobody else.
 
 ## Changes to this policy
 

@@ -672,3 +672,26 @@ describe('the footnote without crash reports', () => {
     expect(footnoteCoversPurchases(language, ['ios', 'android'], footnote)).toBe(true);
   });
 });
+
+/**
+ * The feedback board is a website the user's browser opens (D87, D215). The policy says the app
+ * sends it nothing (D218); that is only true while the link is the bare board address. A link that
+ * grew a `?device=` or any other query would carry app or phone details the policy denies.
+ */
+describe('the feedback link', () => {
+  const policy = readFileSync(join(ROOT, 'docs', 'PRIVACY_POLICY.md'), 'utf8');
+  const appInfo = readFileSync(join(ROOT, 'src', 'services', 'appInfo.ts'), 'utf8');
+
+  it('is the bare board address, with no query and no path', () => {
+    const match = /export const FEEDBACK_URL[^=]*=\s*'([^']*)'/.exec(appInfo);
+    expect(match).not.toBeNull();
+    const url = new URL(match?.[1] ?? '');
+    expect(url.search).toBe('');
+    expect(url.pathname).toBe('/');
+  });
+
+  it('is disclosed in the privacy policy, with the claim that the app sends it nothing', () => {
+    expect(policy).toContain('## The feedback board');
+    expect(policy).toContain('The app sends the board nothing.');
+  });
+});
