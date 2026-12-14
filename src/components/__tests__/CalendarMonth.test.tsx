@@ -211,6 +211,23 @@ describe('a day cell', () => {
     expect(screen.queryByTestId('calendar-ring-2026-08-20')).toBeNull();
   });
 
+  it('dots a day qada was made up on, and says so in words (D217)', async () => {
+    await renderCalendar({ madeUpByDay: { '2026-08-03': 2, '2026-08-04': 1 } });
+
+    expect(screen.getByTestId('calendar-made-up-2026-08-03')).toBeTruthy();
+    expect(screen.getByTestId('calendar-day-2026-08-03').props.accessibilityLabel).toContain(
+      '2 qada made up'
+    );
+    expect(screen.getByTestId('calendar-day-2026-08-04').props.accessibilityLabel).toContain(
+      '1 qada made up'
+    );
+    // A day with none gets no dot and no extra words.
+    expect(screen.queryByTestId('calendar-made-up-2026-08-05')).toBeNull();
+    expect(screen.getByTestId('calendar-day-2026-08-05').props.accessibilityLabel).not.toContain(
+      'qada'
+    );
+  });
+
   it('marks today as selectable, not as future', async () => {
     await renderCalendar();
 

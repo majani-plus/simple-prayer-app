@@ -289,7 +289,7 @@ describe('Today screen', () => {
 
     const list = within(screen.getByTestId('prayer-rows'));
     const ids = list
-      .getAllByTestId(/^(prayer-row-|sunrise-marker$)/)
+      .getAllByTestId(/^(prayer-row-|sunrise-marker$|midnight-marker$)/)
       .map((node) => node.props.testID as string);
     expect(list.getAllByTestId(/^prayer-row-/)).toHaveLength(PRAYERS.length);
     expect(ids).toEqual([
@@ -299,6 +299,7 @@ describe('Today screen', () => {
       'prayer-row-asr',
       'prayer-row-maghrib',
       'prayer-row-isha',
+      'midnight-marker',
     ]);
 
     const sunrise = computeDayTimes(DAY, LOCATION, useSettingsStore.getState().calculation).times
@@ -310,6 +311,16 @@ describe('Today screen', () => {
     ).toBeTruthy();
     // No seal, so nothing about it can be logged or mistaken for a prayer.
     expect(screen.queryByTestId('seal-sunrise-face')).toBeNull();
+
+    // Islamic midnight closes the list (D216), naming the un-offset adhan-js time that Isha's
+    // last call also uses.
+    const midnight = computeDayTimes(DAY, LOCATION, useSettingsStore.getState().calculation).times
+      .middleOfTheNight;
+    const night = within(screen.getByTestId('midnight-marker'));
+    expect(night.getByText('Islamic midnight')).toBeTruthy();
+    expect(
+      night.getByText(formatTimeModule.formatTime(midnight, { timeFormat: '12h' }))
+    ).toBeTruthy();
   });
 
   it('leaves the qada card off the screen when nothing is owed', async () => {
@@ -331,7 +342,6 @@ describe('Today screen', () => {
 
   it('opens exactly one seal at a time', async () => {
     await renderScreen(afterIsha());
-
 
     expect(PRAYERS.some((prayer) => pillOpen(prayer))).toBe(false);
 
@@ -358,7 +368,6 @@ describe('Today screen', () => {
     // "I opened the choices and decided not to change it": a tap on the surrounding paper must
     // dismiss the pill — and must not claim the touch, so whatever it was aimed at still happens.
     await renderScreen(afterIsha());
-
 
     await act(async () => {
       fireEvent.press(screen.getByTestId('seal-dhuhr-face'));
@@ -1440,6 +1449,7 @@ describe('the dashboard at expanded width', () => {
       'prayer-row-asr',
       'prayer-row-maghrib',
       'prayer-row-isha',
+      'midnight-marker',
     ]);
   });
 
@@ -1578,4 +1588,3 @@ describe('simple tracking mode (D192)', () => {
     expect(screen.getByTestId('seal-maghrib-face').props.accessibilityState.disabled).toBe(true);
   });
 });
-

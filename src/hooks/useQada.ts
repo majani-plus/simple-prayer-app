@@ -44,6 +44,7 @@ import {
   FORGIVE_UNDO_WINDOW_DAYS,
   applyMiss,
   mostOwedPrayer,
+  type MadeUpMonths,
   normalizeDebts,
   totalDebt,
 } from '@/domain/qada';
@@ -78,6 +79,8 @@ export interface QadaView {
   mostOwed: Prayer | null;
   /** Length of the pace window in days, for the copy that names it. */
   paceWindowDays: number;
+  /** Made up this calendar month and last (D217). Zeroes before the store has hydrated. */
+  madeUpMonths: MadeUpMonths;
   /** How many days a forgiveness stays undoable, for the copy that promises it. */
   undoWindowDays: number;
   /** Whether the setup wizard has been completed or skipped. */
@@ -98,6 +101,9 @@ export interface QadaView {
   completeSetup: () => void;
 }
 
+/** Before the database is open, nothing has been made up as far as the UI knows. */
+const NO_MONTHS: MadeUpMonths = Object.freeze({ thisMonth: 0, lastMonth: 0 });
+
 /** The snapshot shown before the database has been opened: nothing loaded, nothing owed. */
 function idleProgress(debts: QadaDebts): QadaProgress {
   return { debts, total: totalDebt(debts), paidInWindow: 0, perDay: 0, projectedClearDay: null };
@@ -116,6 +122,7 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
   const revision = useTrackingStore((state) => state.revision);
   const readProgress = useTrackingStore((state) => state.qadaProgress);
   const readUndoableForgive = useTrackingStore((state) => state.undoableForgive);
+  const readMadeUpMonths = useTrackingStore((state) => state.qadaMadeUpMonths);
   const { tickQada, setQadaDebts, forgiveQada, undoForgive } = useTrackingActions();
 
   const setupCompleted = useQadaSetupCompleted();
@@ -154,6 +161,17 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
       return null;
     }
   }, [hydrated, readUndoableForgive, revision]);
+
+  const madeUpMonths = useMemo<MadeUpMonths>(() => {
+    void revision;
+    if (!hydrated) return NO_MONTHS;
+    try {
+      return readMadeUpMonths();
+    } catch {
+      // Encouragement is not worth the screen: a database that cannot answer hides the counts.
+      return NO_MONTHS;
+    }
+  }, [hydrated, readMadeUpMonths, revision]);
 
   const makeUp = useCallback(
     (prayer: Prayer) => {
@@ -228,6 +246,7 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
     progress,
     mostOwed,
     paceWindowDays,
+    madeUpMonths,
     undoWindowDays: FORGIVE_UNDO_WINDOW_DAYS,
     setupCompleted,
     undoableForgive,

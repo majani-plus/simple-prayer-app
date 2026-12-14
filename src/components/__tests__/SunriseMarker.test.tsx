@@ -87,4 +87,13 @@ describe('SunriseMarker', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByTestId('sunrise')).toBeTruthy();
   });
+
+  it('names Islamic midnight, not plain midnight, as one phrase (D216)', async () => {
+    // "Midnight" alone reads as 12 am, which is the very thing people asked to see past.
+    const midnight = new Date(2026, 7, 19, 0, 47, 0, 0);
+    await render(<SunriseMarker time={midnight} kind="midnight" testID="midnight" />);
+
+    expect(screen.getByText('Islamic midnight')).toBeTruthy();
+    expect(screen.getByLabelText('Islamic midnight at 12:47 am')).toBeTruthy();
+  });
 });

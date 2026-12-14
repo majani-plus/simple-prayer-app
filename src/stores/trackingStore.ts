@@ -349,6 +349,10 @@ export interface TrackingActions {
   qadaDerivedMisses(): QadaDebts;
   /** Debt totals, recent pace and projected clear day — over {@link qadaShownDebts}. */
   qadaProgress(paceWindowDays?: number): QadaProgress;
+  /** Qada made up per local calendar day, from the `tick` events (D217). */
+  qadaMadeUpByDay(): Readonly<Record<PrayerDay, number>>;
+  /** Qada made up this calendar month and last (D217). */
+  qadaMadeUpMonths(): qada.MadeUpMonths;
 }
 
 /** Full store: the cached state plus the actions. */
@@ -1238,6 +1242,21 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
               paceWindowDays,
             });
           });
+        },
+
+        qadaMadeUpByDay() {
+          // Every tick ever, once per revision: the History calendar can page to any month. A
+          // tick is one small indexed row, so even years of make-ups stay cheap.
+          return memoised(get().revision, 'qada:madeUpByDay', () =>
+            qada.madeUpByDay(queries.listQadaEvents(openDb(), { types: ['tick'] }))
+          );
+        },
+
+        qadaMadeUpMonths() {
+          const todayValue = get().todayDay();
+          return memoised(get().revision, `qada:madeUpMonths:${todayValue}`, () =>
+            qada.madeUpMonths(get().qadaMadeUpByDay(), todayValue)
+          );
         },
       };
     })

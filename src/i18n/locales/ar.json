@@ -70,6 +70,10 @@
       "label": "الشروق",
       "a11yLabel": "الشروق عند {{time}}"
     },
+    "midnight": {
+      "label": "منتصف الليل الشرعي",
+      "a11yLabel": "منتصف الليل الشرعي عند {{time}}"
+    },
     "footerHint": "نقرة على الختم بعد الصلاة · نقرة أخرى للتراجع",
     "yesterday": {
       "heading": "أمس",
@@ -412,7 +416,8 @@
       }
     },
     "pace": {
-      "recent": "قُضيت {{value}} خلال آخر {{days}} يومًا.",
+      "thisMonth": "ما قُضي هذا الشهر: {{thisMonth}}.",
+      "months": "ما قُضي هذا الشهر: {{thisMonth}}. الشهر الماضي: {{lastMonth}}.",
       "projected": "بهذه الوتيرة تنتهي الفوائت قرابة {{date}}.",
       "none": "واحدة كلما استطعت. ليس لهذا موعد."
     },
@@ -498,7 +503,13 @@
       "future": "لم يأتِ بعد",
       "exempt": "عذر",
       "nothing": "لا شيء مسجّل",
-      "counts": "{{prayed}} صُلِّيت، {{late}} متأخّرة، {{missed}} فاتت"
+      "counts": "{{prayed}} صُلِّيت، {{late}} متأخّرة، {{missed}} فاتت",
+      "madeUp_zero": "صلوات قضاء: {{count}}",
+      "madeUp_one": "صلوات قضاء: {{count}}",
+      "madeUp_two": "صلوات قضاء: {{count}}",
+      "madeUp_few": "صلوات قضاء: {{count}}",
+      "madeUp_many": "صلوات قضاء: {{count}}",
+      "madeUp_other": "صلوات قضاء: {{count}}"
     },
     "detail": {
       "close": "إغلاق",

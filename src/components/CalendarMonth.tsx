@@ -178,6 +178,11 @@ export interface CalendarMonthProps {
   monthIndex0: number;
   /** Resolved records by day. A day with no entry renders as fully unlogged. */
   records: Record<PrayerDay, DayRecord | undefined>;
+  /**
+   * Qada made up on each day (D217): the day the make-up was prayed, not the day it was missed.
+   * A day with any gets a small dot under its numeral. Omitted, no day is marked.
+   */
+  madeUpByDay?: Readonly<Record<PrayerDay, number>>;
   /** The current prayer day — the outlined cell, and the boundary past which days are inert. */
   today: PrayerDay;
   /** The day the detail panel is showing, if any. */
@@ -300,6 +305,8 @@ interface DayCellLabels {
   summarise: (record: DayRecord | undefined, isFuture: boolean) => string;
   /** The whole cell in one sentence: its date, then its summary. */
   label: (dateLabel: string, summary: string) => string;
+  /** The qada made up that day, as words to add to the summary (D217). */
+  madeUp: (count: number) => string;
   /** What a tap will do. Absent on a future day, which is not a target. */
   hint: string;
 }
@@ -322,6 +329,11 @@ const PRESS_DIP = [{ scale: 0.92 }];
  */
 const CELL_HIT_SLOP = { top: 1, bottom: 1, left: 0, right: 0 };
 
+/** Diameter of the made-up-qada dot (D217). */
+const MADE_UP_DOT = 4;
+/** Air between the dot and the ring's inner edge. */
+const MADE_UP_DOT_INSET = 3;
+
 /** One day of the month. Every prop is stable, so `memo` below actually holds. */
 interface DayCellProps {
   day: PrayerDay;
@@ -329,6 +341,8 @@ interface DayCellProps {
   isToday: boolean;
   isSelected: boolean;
   isFuture: boolean;
+  /** Qada made up this day (D217). A number, not an object, so the memo holds. */
+  madeUp: number;
   /** The day's number in the active language's numerals, formatted by the parent. */
   numeral: string;
   /** "Wednesday, 19 August" in the active language, formatted by the parent. */
@@ -348,6 +362,7 @@ const DayCell = memo(function DayCell({
   isToday,
   isSelected,
   isFuture,
+  madeUp,
   numeral,
   dateLabel,
   labels,
@@ -366,7 +381,9 @@ const DayCell = memo(function DayCell({
     exempt: colors.borderMid,
   };
 
-  const summary = labels.summarise(record, isFuture);
+  const base = labels.summarise(record, isFuture);
+  const showMadeUp = madeUp > 0 && !isFuture;
+  const summary = showMadeUp ? `${base}, ${labels.madeUp(madeUp)}` : base;
 
   return (
     <Pressable
@@ -454,6 +471,23 @@ const DayCell = memo(function DayCell({
         >
           {numeral}
         </AppText>
+        {/* Qada was made up this day (D217). A dot, not an arc: the ring's arcs are prayers of
+            the day itself, and this is something else, so it gets a different shape. It sits
+            inside the ring under the numeral, where nothing else is drawn. The words are in the
+            cell's label above, so the dot is never the only way to know. */}
+        {showMadeUp ? (
+          <View
+            testID={`calendar-made-up-${day}`}
+            style={{
+              position: 'absolute',
+              bottom: metrics.ringPad + metrics.ringStroke + MADE_UP_DOT_INSET,
+              width: MADE_UP_DOT,
+              height: MADE_UP_DOT,
+              borderRadius: MADE_UP_DOT / 2,
+              backgroundColor: colors.accent,
+            }}
+          />
+        ) : null}
       </View>
     </Pressable>
   );
@@ -471,6 +505,7 @@ export function CalendarMonth({
   year,
   monthIndex0,
   records,
+  madeUpByDay,
   today,
   selectedDay = null,
   canGoNext,
@@ -523,6 +558,7 @@ export function CalendarMonth({
         });
       },
       label: (dateLabel, summary) => t('history.day.a11yLabel', { date: dateLabel, summary }),
+      madeUp: (count) => t('history.day.madeUp', { count }),
     }),
     [t]
   );
@@ -552,8 +588,7 @@ export function CalendarMonth({
   );
 
   const gregorianTitle = useMemo(
-    () =>
-      formatDate(new Date(year, monthIndex0, 1), locale, { month: 'long', year: 'numeric' }),
+    () => formatDate(new Date(year, monthIndex0, 1), locale, { month: 'long', year: 'numeric' }),
     [locale, year, monthIndex0]
   );
 
@@ -730,6 +765,7 @@ export function CalendarMonth({
                     isToday={cell.day === today}
                     isSelected={cell.day === selectedDay}
                     isFuture={isFutureDay(cell.day, today)}
+                    madeUp={madeUpByDay?.[cell.day] ?? 0}
                     numeral={cell.numeral}
                     dateLabel={cell.dateLabel}
                     labels={labels}

@@ -34,10 +34,19 @@ import { formatTime } from '@/utils/formatTime';
  * Construction follows `SectionDivider`: two flexing rule segments with the label between them,
  * rather than a paper-coloured chip painted over one line — the parchment carries a noise texture
  * and a vignette that a flat rectangle cannot match, so the texture is left to run through.
+ *
+ * **`kind="midnight"` (D216).** The same rule, with a moon, after the Isha row: Islamic midnight,
+ * halfway from sunset to Fajr. It is the time Isha's last call already fires at, and in most places
+ * it is not 12 am, which is why people asked to see it. Same reasons as sunrise: a time people plan
+ * around, drawn as a line so it can never read as a prayer.
  */
+export type MarkerKind = 'sunrise' | 'midnight';
+
 export interface SunriseMarkerProps {
-  /** The sunrise instant to name. */
+  /** The instant to name. */
   time: Date;
+  /** Which marker this is. Defaults to sunrise. */
+  kind?: MarkerKind;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -52,7 +61,7 @@ const RULE_THICKNESS = 1;
  * @param time - Sunrise, already offset-free (`PrayerOffsets` has no sunrise key by design).
  * @returns A hairline rule carrying the sun, the word and the time, spoken as one phrase.
  */
-export function SunriseMarker({ time, style, testID }: SunriseMarkerProps) {
+export function SunriseMarker({ time, kind = 'sunrise', style, testID }: SunriseMarkerProps) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const timeFormat = useTimeFormat();
@@ -74,16 +83,20 @@ export function SunriseMarker({ time, style, testID }: SunriseMarkerProps) {
       <View
         accessible
         accessibilityRole="text"
-        accessibilityLabel={t('today.sunrise.a11yLabel', { time: timeText })}
+        accessibilityLabel={t(`today.${kind}.a11yLabel`, { time: timeText })}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
       >
         {/* The sun is decorative *here* — the word beside it carries the meaning, so the marker
             is never glyph-only any more than it is colour-only. (`Icon` is already `accessible=
             {false}`, so it adds nothing to the phrase above.) Filled rather than outlined: at
             13px a solid disc with rays reads as the sun, an outline reads as a fussy asterisk. */}
-        <Icon name="sunny" size={SUN_SIZE} color={colors.faint} />
+        <Icon
+          name={kind === 'sunrise' ? 'sunny' : 'dark_mode'}
+          size={SUN_SIZE}
+          color={colors.faint}
+        />
         <AppText variant="caption" tone="faint" style={{ fontSize: typeScale.rowCaption }}>
-          {t('today.sunrise.label')}
+          {t(`today.${kind}.label`)}
         </AppText>
         <AppText
           variant="caption"

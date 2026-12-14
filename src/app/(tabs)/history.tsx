@@ -139,6 +139,7 @@ function HistoryContent() {
           year={history.month.year}
           monthIndex0={history.month.monthIndex0}
           records={history.shownRecords}
+          madeUpByDay={history.madeUpByDay}
           today={history.today}
           // The highlighted cell follows the panel, so the month always says which day is open.
           selectedDay={detailDay}

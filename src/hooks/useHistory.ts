@@ -69,6 +69,9 @@ export interface HistoryMonth {
 }
 
 /** Everything the History tab reads. */
+/** Nothing made up, as far as the UI knows before the database is open. */
+const NO_MADE_UP: Readonly<Record<PrayerDay, number>> = Object.freeze({});
+
 export interface HistoryView {
   /** The current prayer day (Fajr→Fajr), as the tracking store resolves it. */
   today: PrayerDay;
@@ -91,6 +94,12 @@ export interface HistoryView {
    * detail, which needs the stored statuses.
    */
   shownRecords: Record<PrayerDay, DayRecord>;
+
+  /**
+   * Qada made up per local calendar day (D217), for the calendar's small mark. Empty before the
+   * store has hydrated.
+   */
+  madeUpByDay: Readonly<Record<PrayerDay, number>>;
 
   /** The day the detail panel is showing, or `null` when it is closed. */
   selectedDay: PrayerDay | null;
@@ -241,7 +250,8 @@ export function useHistory(): HistoryView {
   const shownRecords = useMemo(() => {
     if (modeView.mode === 'detailed') return cachedDays;
     const shown: Record<PrayerDay, DayRecord> = {};
-    for (const [day, record] of Object.entries(cachedDays)) shown[day] = displayRecord(record, modeView);
+    for (const [day, record] of Object.entries(cachedDays))
+      shown[day] = displayRecord(record, modeView);
     return shown;
   }, [cachedDays, modeView]);
   const revision = useTrackingStore((state) => state.revision);
@@ -329,7 +339,29 @@ export function useHistory(): HistoryView {
       lifetime: statsFor(null),
       weekRate: statsFor(STATS_WINDOWS[0]).completionRate,
     };
-  }, [hydrated, deferredRevision, streakSummary, statsFor, window, streakMode, today, exemptionMode]);
+  }, [
+    hydrated,
+    deferredRevision,
+    streakSummary,
+    statsFor,
+    window,
+    streakMode,
+    today,
+    exemptionMode,
+  ]);
+  // Read on the settled revision like the summaries above: every tick ever, so not inside a tap.
+  const readMadeUpByDay = useTrackingStore((state) => state.qadaMadeUpByDay);
+  const madeUpByDay = useMemo<Readonly<Record<PrayerDay, number>>>(() => {
+    void deferredRevision;
+    if (!hydrated) return NO_MADE_UP;
+    try {
+      return readMadeUpByDay();
+    } catch {
+      // The mark is a nicety; a database that cannot answer must not cost the calendar.
+      return NO_MADE_UP;
+    }
+  }, [hydrated, deferredRevision, readMadeUpByDay]);
+
   const streak = summaries?.streak ?? null;
   const stats = summaries?.stats ?? null;
   const lifetime = summaries?.lifetime ?? null;
@@ -345,6 +377,7 @@ export function useHistory(): HistoryView {
     goToToday,
     records: cachedDays,
     shownRecords,
+    madeUpByDay,
     selectedDay,
     selectDay,
     clearSelection,

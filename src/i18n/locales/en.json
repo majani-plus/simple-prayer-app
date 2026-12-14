@@ -66,6 +66,10 @@
       "label": "Sunrise",
       "a11yLabel": "Sunrise at {{time}}"
     },
+    "midnight": {
+      "label": "Islamic midnight",
+      "a11yLabel": "Islamic midnight at {{time}}"
+    },
     "footerHint": "tap the seal when you pray · tap again to undo",
     "yesterday": {
       "heading": "Yesterday",
@@ -388,7 +392,8 @@
       }
     },
     "pace": {
-      "recent": "{{value}} made up in the last {{days}} days.",
+      "thisMonth": "Made up this month: {{thisMonth}}.",
+      "months": "Made up this month: {{thisMonth}}. Last month: {{lastMonth}}.",
       "projected": "At this pace, you’re clear around {{date}}.",
       "none": "One whenever you can. There is no clock on this."
     },
@@ -470,7 +475,9 @@
       "future": "not yet",
       "exempt": "exempt",
       "nothing": "nothing marked",
-      "counts": "{{prayed}} prayed, {{late}} late, {{missed}} missed"
+      "counts": "{{prayed}} prayed, {{late}} late, {{missed}} missed",
+      "madeUp_one": "{{count}} qada made up",
+      "madeUp_other": "{{count}} qada made up"
     },
     "detail": {
       "close": "Close",

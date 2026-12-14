@@ -30,6 +30,8 @@ import {
   estimateRangeDays,
   FORGIVE_UNDO_WINDOW_DAYS,
   forgive,
+  madeUpByDay,
+  madeUpMonths,
   MAX_PROJECTION_DAYS,
   MIN_PACE_SAMPLE,
   MIN_PROJECTABLE_DEBT,
@@ -187,13 +189,16 @@ describe('addDebts', () => {
 
   it('sanitises both sides rather than letting corruption through', () => {
     expect(
-      addDebts({ fajr: -9, dhuhr: 2.9, asr: Number.NaN, maghrib: 0, isha: 0 } as QadaDebts, {
-        fajr: 3,
-        dhuhr: '4',
-        asr: 1,
-        maghrib: 0,
-        isha: 0,
-      } as unknown as QadaDebts)
+      addDebts(
+        { fajr: -9, dhuhr: 2.9, asr: Number.NaN, maghrib: 0, isha: 0 } as QadaDebts,
+        {
+          fajr: 3,
+          dhuhr: '4',
+          asr: 1,
+          maghrib: 0,
+          isha: 0,
+        } as unknown as QadaDebts
+      )
     ).toEqual({ fajr: 3, dhuhr: 2, asr: 1, maghrib: 0, isha: 0 });
   });
 
@@ -634,14 +639,17 @@ describe('computeProgress', () => {
         addDays(TODAY, 48)
       );
       // 5 owed against 100 paid in 30 days → 1.5 days, so 2 — never rounded down to today.
-      expect(
-        progress(debts({ fajr: 5 }), [tickOn(TODAY, { delta: -100 })]).projectedClearDay
-      ).toBe(addDays(TODAY, 2));
+      expect(progress(debts({ fajr: 5 }), [tickOn(TODAY, { delta: -100 })]).projectedClearDay).toBe(
+        addDays(TODAY, 2)
+      );
     });
 
     it('offers no date until a day of prayers stands on each side of the sum', () => {
       // A debt too small to need a date, however strong the pace.
-      const nearlyDone = progress(debts({ fajr: MIN_PROJECTABLE_DEBT - 1 }), ticksOverDays(TODAY, 30));
+      const nearlyDone = progress(
+        debts({ fajr: MIN_PROJECTABLE_DEBT - 1 }),
+        ticksOverDays(TODAY, 30)
+      );
       expect(nearlyDone.paidInWindow).toBe(30);
       expect(nearlyDone.projectedClearDay).toBeNull();
 
@@ -1231,5 +1239,70 @@ describe('what the owner saw', () => {
     const result = computeProgress(debts({ fajr: 30 }), ticksOverDays(day, 30), { todayDay: day });
     expect(result.paidInWindow).toBe(30);
     expect(result.projectedClearDay).toBe(addDays(day, 30));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Made up, by day and by month (D217)
+// ---------------------------------------------------------------------------
+
+describe('madeUpByDay', () => {
+  it('counts ticks on the day they were made up', () => {
+    const byDay = madeUpByDay([
+      tickOn('2026-08-19'),
+      tickOn('2026-08-19', { prayer: 'asr', hours: 20 }),
+      tickOn('2026-08-17'),
+    ]);
+    expect(byDay).toEqual({ '2026-08-19': 2, '2026-08-17': 1 });
+  });
+
+  it('uses the instant of the make-up, never the missed day in meta', () => {
+    // A missed Fajr from the 2nd, made up on the 19th, belongs to the 19th.
+    const event: QadaEvent = { ...tickOn('2026-08-19'), meta: { day: '2026-08-02' } };
+    expect(madeUpByDay([event])).toEqual({ '2026-08-19': 1 });
+  });
+
+  it('puts a make-up at 00:30, before Fajr, on the new calendar date', () => {
+    // Local midnight, the same rule as the pace window in computeProgress.
+    expect(madeUpByDay([tickOn('2026-08-20', { hours: 0, minutes: 30 })])).toEqual({
+      '2026-08-20': 1,
+    });
+  });
+
+  it('ignores other event types and malformed or non-paying ticks', () => {
+    const byDay = madeUpByDay([
+      { type: 'add', prayer: 'fajr', delta: 1, at: at(TODAY).getTime() },
+      { type: 'manualSet', prayer: 'fajr', delta: 1, at: at(TODAY).getTime() },
+      { ...tickOn(TODAY), delta: 0 },
+      { ...tickOn(TODAY), at: Number.NaN },
+      null as unknown as QadaEvent,
+    ]);
+    expect(byDay).toEqual({});
+  });
+});
+
+describe('madeUpMonths', () => {
+  it('sums this calendar month and the one before, and nothing older', () => {
+    const byDay = madeUpByDay([
+      tickOn('2026-08-01'),
+      tickOn('2026-08-19'),
+      tickOn('2026-08-19'),
+      tickOn('2026-07-31'),
+      tickOn('2026-06-30'),
+    ]);
+    expect(madeUpMonths(byDay, TODAY)).toEqual({ thisMonth: 3, lastMonth: 1 });
+  });
+
+  it('reaches back across a year end', () => {
+    const byDay = madeUpByDay([tickOn('2025-12-31'), tickOn('2026-01-02')]);
+    expect(madeUpMonths(byDay, '2026-01-05')).toEqual({ thisMonth: 1, lastMonth: 1 });
+  });
+
+  it('is zero for both when nothing was made up', () => {
+    expect(madeUpMonths({}, TODAY)).toEqual({ thisMonth: 0, lastMonth: 0 });
+  });
+
+  it('refuses a malformed today', () => {
+    expect(() => madeUpMonths({}, '2026-13-01')).toThrow(RangeError);
   });
 });

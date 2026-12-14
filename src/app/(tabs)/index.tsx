@@ -611,6 +611,18 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
+                {/* Islamic midnight closes the list (D216), the same rule with a moon. Only
+                      when it falls after Isha: at high latitudes in summer Isha can be later,
+                      and a line above its own row would break the time order. The Isha
+                      reminder uses the same test (`getIshaNudgeTimeFrom`). */}
+                {prayer === 'isha' &&
+                times.times.middleOfTheNight.getTime() > times.times.isha.getTime() ? (
+                  <SunriseMarker
+                    testID="midnight-marker"
+                    kind="midnight"
+                    time={times.times.middleOfTheNight}
+                  />
+                ) : null}
               </Fragment>
             );
           })}

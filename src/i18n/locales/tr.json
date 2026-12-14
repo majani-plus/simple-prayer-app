@@ -66,6 +66,10 @@
       "label": "Güneş",
       "a11yLabel": "Güneşin doğuşu: {{time}}"
     },
+    "midnight": {
+      "label": "Şer’î gece yarısı",
+      "a11yLabel": "Şer’î gece yarısı: {{time}}"
+    },
     "footerHint": "namazı kılınca mühre dokun · geri almak için tekrar dokun",
     "yesterday": {
       "heading": "Dün",
@@ -388,7 +392,8 @@
       }
     },
     "pace": {
-      "recent": "Son {{days}} günde {{value}} namaz kaza ettin.",
+      "thisMonth": "Bu ay kılınan kaza namazı: {{thisMonth}}.",
+      "months": "Bu ay kılınan kaza namazı: {{thisMonth}}. Geçen ay: {{lastMonth}}.",
       "projected": "Bu hızla {{date}} civarında bitirmiş olursun.",
       "none": "Fırsat buldukça birer birer. Seni kovalayan bir saat yok."
     },
@@ -470,7 +475,9 @@
       "future": "henüz değil",
       "exempt": "özel gün",
       "nothing": "işaretlenmemiş",
-      "counts": "{{prayed}} kılındı, {{late}} geç, {{missed}} kaçtı"
+      "counts": "{{prayed}} kılındı, {{late}} geç, {{missed}} kaçtı",
+      "madeUp_one": "{{count}} kaza namazı kılındı",
+      "madeUp_other": "{{count}} kaza namazı kılındı"
     },
     "detail": {
       "close": "Kapat",

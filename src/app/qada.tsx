@@ -184,10 +184,13 @@ export default function QadaScreen() {
 
   // Whether a date may be shown is `domain/qada`'s decision, not this screen's: it withholds one
   // whenever the pace is too thin, the debt too small or the answer too far to stand behind. The
-  // recent-pace line is a separate question — it is true whenever anything was made up at all,
-  // and it is worth saying on its own.
+  // made-up line is a separate question — it is true whenever anything was made up at all, and it
+  // is worth saying on its own. It names this calendar month and last (D217), people asked to
+  // compare the two, and it replaces the older "in the last 30 days" line, which covered the same
+  // prayers a third time. Plain counts: a quieter month is said in the same voice as a busy one.
   const projectedClearDay = progress.projectedClearDay;
-  const madeUpRecently = progress.paidInWindow > 0;
+  const { thisMonth, lastMonth } = qada.madeUpMonths;
+  const madeUpRecently = thisMonth > 0 || lastMonth > 0;
 
   // The wizard is an offer, and its label depends on whether it has ever been taken up.
   const setupLabel = t(qada.setupCompleted ? 'qada.setup.rerun' : 'qada.setup.backtrack.title');
@@ -316,10 +319,12 @@ export default function QadaScreen() {
                         when the domain refuses to name a date for it. */}
                     {madeUpRecently ? (
                       <AppText testID="qada-pace-recent" variant="caption" tone="header">
-                        {t('qada.pace.recent', {
-                          value: numbers(progress.paidInWindow),
-                          days: qada.paceWindowDays,
-                        })}
+                        {lastMonth > 0
+                          ? t('qada.pace.months', {
+                              thisMonth: numbers(thisMonth),
+                              lastMonth: numbers(lastMonth),
+                            })
+                          : t('qada.pace.thisMonth', { thisMonth: numbers(thisMonth) })}
                       </AppText>
                     ) : null}
                     {projectedClearDay !== null ? (

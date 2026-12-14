@@ -53,7 +53,7 @@
  * {@link undoForgive}. Stored *counts* are never a hard error — they are sanitised.
  */
 
-import { addDays, diffDays, isValidDay, parseDay, toDayString } from './dates';
+import { addDays, diffDays, isValidDay, monthKey, parseDay, toDayString } from './dates';
 import {
   isPrayer,
   PRAYERS,
@@ -531,6 +531,81 @@ export function computeProgress(
   }
 
   return { debts: normalized, total, paidInWindow, perDay, projectedClearDay };
+}
+
+// ---------------------------------------------------------------------------
+// Made up, by day and by month (D217)
+// ---------------------------------------------------------------------------
+
+/** How many qada prayers were made up this calendar month and last (D217). */
+export interface MadeUpMonths {
+  thisMonth: number;
+  lastMonth: number;
+}
+
+/**
+ * How many qada prayers were made up on each day, from the `tick` events.
+ *
+ * A tick belongs to the day it was **made up**, read from `event.at` — never to `meta.day`, which
+ * is the day of the prayer that was missed. The day is the local calendar date of `at`, the same
+ * local-midnight rule {@link computeProgress} uses for its pace window. So a qada prayed at
+ * 00:30, before Fajr, counts on the new calendar date. Other event types are ignored. A tick that
+ * was later put back still counts (`putBack` writes a separate event and the tick stays): the
+ * forgiving direction, the same known limitation `useQada` documents for the pace.
+ *
+ * @param events - Qada events in any order. Malformed entries are skipped.
+ * @returns A map from day to count. Days with nothing made up are absent.
+ */
+export function madeUpByDay(events: readonly QadaEvent[]): Record<PrayerDay, number> {
+  const byDay: Record<PrayerDay, number> = {};
+  for (const event of events ?? []) {
+    if (event === null || typeof event !== 'object' || event.type !== 'tick') continue;
+    const at = event.at;
+    if (typeof at !== 'number' || !Number.isFinite(at)) continue;
+    const count = sanitizeCount(-event.delta);
+    if (count === 0) continue;
+    const date = new Date(at);
+    if (Number.isNaN(date.getTime())) continue;
+    const day = toDayString(date);
+    byDay[day] = (byDay[day] ?? 0) + count;
+  }
+  return byDay;
+}
+
+/**
+ * This calendar month's and last calendar month's made-up totals, for the qada screen.
+ *
+ * Plain counts, nothing else: no difference, no percentage, no "down from". A quieter month is
+ * shown in the same voice as a busy one.
+ *
+ * @param byDay - From {@link madeUpByDay}.
+ * @param todayDay - Today's day; its month is "this month".
+ * @returns Both totals; zero when nothing was made up.
+ * @throws RangeError if `todayDay` is not a valid day.
+ */
+export function madeUpMonths(
+  byDay: Readonly<Record<PrayerDay, number>>,
+  todayDay: PrayerDay
+): MadeUpMonths {
+  const today = assertDay(todayDay, 'todayDay');
+  const thisKey = monthKey(today);
+  // Month arithmetic on the key rather than `addDays`, so the first supported month has a "last
+  // month" too (it is simply empty) instead of a RangeError.
+  const year = Number(thisKey.slice(0, 4));
+  const month = Number(thisKey.slice(5, 7));
+  const lastKey =
+    month === 1
+      ? `${String(year - 1).padStart(4, '0')}-12`
+      : `${thisKey.slice(0, 5)}${String(month - 1).padStart(2, '0')}`;
+  let thisMonth = 0;
+  let lastMonth = 0;
+  for (const [day, count] of Object.entries(byDay)) {
+    if (!isValidDay(day)) continue;
+    const key = monthKey(day);
+    if (key === thisKey) thisMonth += sanitizeCount(count);
+    else if (key === lastKey) lastMonth += sanitizeCount(count);
+  }
+  return { thisMonth, lastMonth };
 }
 
 // ---------------------------------------------------------------------------

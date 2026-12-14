@@ -85,6 +85,7 @@ jest.mock('../stores/trackingStore', () => {
     forgiveUndone: boolean;
     todayDay: () => string;
     qadaProgress: (paceWindowDays?: number) => unknown;
+    qadaMadeUpMonths: () => ReturnType<typeof qada.madeUpMonths>;
     tickQada: (prayer: Prayer) => boolean;
     setQadaDebts: (debts: QadaDebts) => QadaDebts;
     forgiveQada: () => boolean;
@@ -112,6 +113,8 @@ jest.mock('../stores/trackingStore', () => {
           todayDay: get().today,
           paceWindowDays,
         }),
+
+      qadaMadeUpMonths: () => qada.madeUpMonths(qada.madeUpByDay(get().events), get().today),
 
       tickQada: (prayer) => {
         const { debts, events } = get();
@@ -475,7 +478,7 @@ describe('the qada screen', () => {
     });
     await renderScreen();
 
-    expect(screen.getByText('10 made up in the last 30 days.')).toBeTruthy();
+    expect(screen.getByText('Made up this month: 10.')).toBeTruthy();
     // 30 owed at 10 per 30 days is 90 days: 17 November 2026.
     expect(screen.getByTestId('qada-projection').props.children).toBe(
       'At this pace, you’re clear around November 17, 2026.'
@@ -493,11 +496,28 @@ describe('the qada screen', () => {
     });
     await renderScreen();
 
-    expect(screen.getByTestId('qada-pace-recent').props.children).toBe(
-      '1 made up in the last 30 days.'
-    );
+    expect(screen.getByTestId('qada-pace-recent').props.children).toBe('Made up this month: 1.');
     expect(screen.queryByTestId('qada-projection')).toBeNull();
     expect(screen.getByText('One whenever you can. There is no clock on this.')).toBeTruthy();
+  });
+
+  it('names this month and last, as plain counts (D217)', async () => {
+    // Today is 19 August. Two this month, three in July, and one in June that is too old to name.
+    const on = (month: number, date: number): QadaEvent => ({
+      type: 'tick',
+      prayer: 'fajr',
+      delta: -1,
+      at: new Date(2026, month, date, 12, 0, 0).getTime(),
+    });
+    seed({
+      debts: { fajr: 30, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+      events: [on(7, 2), on(7, 18), on(6, 1), on(6, 15), on(6, 31), on(5, 30)],
+    });
+    await renderScreen();
+
+    expect(screen.getByTestId('qada-pace-recent').props.children).toBe(
+      'Made up this month: 2. Last month: 3.'
+    );
   });
 
   it('never projects from a tick that has fallen out of the pace window', async () => {
@@ -662,8 +682,9 @@ describe('the per-prayer ring under reduce motion', () => {
       .mockImplementation(() => Promise.resolve(true));
     jest
       .spyOn(AccessibilityInfo, 'addEventListener')
-      .mockImplementation((() => ({ remove: jest.fn() })) as unknown as
-        typeof AccessibilityInfo.addEventListener);
+      .mockImplementation((() => ({
+        remove: jest.fn(),
+      })) as unknown as typeof AccessibilityInfo.addEventListener);
 
     seed({ debts: { fajr: 3, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 } });
     await renderScreen();
