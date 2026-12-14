@@ -20,16 +20,16 @@
  *    with `domain/qada.applyMiss` — the same function a newly logged miss uses — and records it
  *    as a manual set rather than pretending the tick never happened.
  *
- *    Known limitation: the original `tick` event stays in the audit trail, so a ticked-then-undone
- *    prayer still counts once toward `paidInWindow` for the rest of the pace window. The pace (and
- *    therefore the projection) is very slightly optimistic after an undo. That is the forgiving
- *    direction to be wrong in, and removing an event is not something the store exposes.
+ *    The original `tick` event stays in the audit trail; the put-back is flagged (D218), and
+ *    `domain/qada.paidTicks` lets a put-back cancel an earlier tick of the same prayer on the same
+ *    day, so the pace and the made-up counts drop it. A put-back with no such tick is someone who
+ *    simply owes one more, and cancels nothing.
  *
  * ## Simple mode (D192)
  *
  * In simple mode the counters also hold the misses simple mode SHOWS (closed, unmarked prayers since
- * it was turned on — `domain/trackingMode`). Those have no row and no event, so making one up moves
- * a counter in settings instead. "Made up" takes the STORED debt first, then that counter;
+ * it was turned on — `domain/trackingMode`). Those have no row, so making one up moves a counter
+ * in settings instead, plus a `simple` audit event (D218) so it still counts by day and by month. "Made up" takes the STORED debt first, then that counter;
  * "owe one more" reverses the order, so it is also the undo. "Start fresh" clears both: the stored
  * part is archived and undoable as before, the shown part is absorbed into the counter, which the
  * undo does not bring back (the counter has no archive — a known, forgiving-direction gap).
@@ -42,7 +42,6 @@ import { useCallback, useMemo } from 'react';
 import {
   DEFAULT_PACE_WINDOW_DAYS,
   FORGIVE_UNDO_WINDOW_DAYS,
-  applyMiss,
   mostOwedPrayer,
   type MadeUpMonths,
   normalizeDebts,
@@ -123,7 +122,15 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
   const readProgress = useTrackingStore((state) => state.qadaProgress);
   const readUndoableForgive = useTrackingStore((state) => state.undoableForgive);
   const readMadeUpMonths = useTrackingStore((state) => state.qadaMadeUpMonths);
-  const { tickQada, setQadaDebts, forgiveQada, undoForgive } = useTrackingActions();
+  const {
+    tickQada,
+    putBackQada,
+    recordSimpleMadeUp,
+    recordSimplePutBack,
+    setQadaDebts,
+    forgiveQada,
+    undoForgive,
+  } = useTrackingActions();
 
   const setupCompleted = useQadaSetupCompleted();
   const { setQadaSetupCompleted, setSimpleQadaMadeUp } = useSettingsActions();
@@ -189,9 +196,21 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
       if (source === null) return false;
       const madeUp = getSettingsSnapshot().simpleQadaMadeUp[prayer];
       setSimpleQadaMadeUp(prayer, Math.min(madeUp, readDerived()[prayer]) + 1);
+      // The counter has no dates; the event is what puts this make-up in the month counts and
+      // on the calendar (D218).
+      recordSimpleMadeUp(prayer);
       return true;
     },
-    [trackingMode, storedDebts, debts, tickQada, readShown, readDerived, setSimpleQadaMadeUp]
+    [
+      trackingMode,
+      storedDebts,
+      debts,
+      tickQada,
+      readShown,
+      readDerived,
+      setSimpleQadaMadeUp,
+      recordSimpleMadeUp,
+    ]
   );
 
   const putBack = useCallback(
@@ -201,17 +220,18 @@ export function useQada(paceWindowDays: number = DEFAULT_PACE_WINDOW_DAYS): Qada
         const madeUp = getSettingsSnapshot().simpleQadaMadeUp;
         if (putBackSource(derived, madeUp, prayer) === 'counter') {
           setSimpleQadaMadeUp(prayer, Math.min(madeUp[prayer], derived[prayer]) - 1);
+          recordSimplePutBack(prayer);
           return true;
         }
       }
       // The STORED counters, never the shown ones: in simple mode the shown number also holds
       // misses that live only on screen, and writing them into the table would count them twice.
-      // `storedDebts` is the render's snapshot — the counter cannot have moved between the render
-      // and the handler without a re-render having happened first.
-      setQadaDebts(applyMiss(storedDebts, prayer), 'manual');
+      // The store reads them inside its own transaction and writes a put-back (D218), so a
+      // same-day undo of a mis-tap also comes off the made-up counts.
+      putBackQada(prayer);
       return true;
     },
-    [trackingMode, storedDebts, setQadaDebts, readDerived, setSimpleQadaMadeUp]
+    [trackingMode, putBackQada, readDerived, setSimpleQadaMadeUp, recordSimplePutBack]
   );
 
   const forgive = useCallback(() => {

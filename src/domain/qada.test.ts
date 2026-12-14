@@ -32,6 +32,7 @@ import {
   forgive,
   madeUpByDay,
   madeUpMonths,
+  paidTicks,
   MAX_PROJECTION_DAYS,
   MIN_PACE_SAMPLE,
   MIN_PROJECTABLE_DEBT,
@@ -1262,11 +1263,20 @@ describe('madeUpByDay', () => {
     expect(madeUpByDay([event])).toEqual({ '2026-08-19': 1 });
   });
 
-  it('puts a make-up at 00:30, before Fajr, on the new calendar date', () => {
-    // Local midnight, the same rule as the pace window in computeProgress.
+  it('puts an older, unstamped make-up at 00:30 on the new calendar date', () => {
+    // Events from before D218 carry no prayer day; local midnight is the fallback.
     expect(madeUpByDay([tickOn('2026-08-20', { hours: 0, minutes: 30 })])).toEqual({
       '2026-08-20': 1,
     });
+  });
+
+  it('uses the stamped prayer day when there is one (D218)', () => {
+    // 00:30 on the 20th, before Fajr: the prayer day is still the 19th.
+    const event: QadaEvent = {
+      ...tickOn('2026-08-20', { hours: 0, minutes: 30 }),
+      meta: { madeUpOn: '2026-08-19' },
+    };
+    expect(madeUpByDay([event])).toEqual({ '2026-08-19': 1 });
   });
 
   it('ignores other event types and malformed or non-paying ticks', () => {
@@ -1304,5 +1314,39 @@ describe('madeUpMonths', () => {
 
   it('refuses a malformed today', () => {
     expect(() => madeUpMonths({}, '2026-13-01')).toThrow(RangeError);
+  });
+});
+
+describe('paidTicks (D218)', () => {
+  const putBack = (day: PrayerDay, prayer: Prayer = 'fajr', hours = 13): QadaEvent => ({
+    type: 'manualSet',
+    prayer,
+    delta: 1,
+    at: at(day, hours).getTime(),
+    meta: { putBack: true },
+  });
+
+  it('lets a same-day put-back cancel the latest make-up of that prayer', () => {
+    const ticks = paidTicks([tickOn(TODAY, { hours: 9 }), tickOn(TODAY), putBack(TODAY)]);
+    expect(ticks).toHaveLength(1);
+    expect(ticks[0].at).toBe(at(TODAY, 9).getTime());
+  });
+
+  it('does not cancel a make-up of another prayer, another day, or a later one', () => {
+    expect(paidTicks([tickOn(TODAY), putBack(TODAY, 'asr')])).toHaveLength(1);
+    expect(paidTicks([tickOn('2026-08-18'), putBack(TODAY)])).toHaveLength(1);
+    expect(paidTicks([putBack(TODAY, 'fajr', 9), tickOn(TODAY)])).toHaveLength(1);
+  });
+
+  it('ignores a plain hand-set without the flag', () => {
+    const plain: QadaEvent = { ...putBack(TODAY), meta: { debts: emptyDebts() } };
+    expect(paidTicks([tickOn(TODAY), plain])).toHaveLength(1);
+  });
+
+  it('takes the undo off the pace too', () => {
+    const result = computeProgress(debts({ fajr: 30 }), [tickOn(TODAY), putBack(TODAY)], {
+      todayDay: TODAY,
+    });
+    expect(result.paidInWindow).toBe(0);
   });
 });

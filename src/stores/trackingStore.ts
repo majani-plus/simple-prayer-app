@@ -291,6 +291,18 @@ export interface TrackingActions {
   // -- qada -----------------------------------------------------------------
   /** Ticks one made-up prayer off the debt (the qada screen's button). */
   tickQada(prayer: Prayer): boolean;
+  /**
+   * "Owe one more" on the stored counters: adds the prayer back and records the change as a
+   * put-back (D218), so a same-day undo of a mis-tap cancels that tick in the made-up counts.
+   */
+  putBackQada(prayer: Prayer): QadaDebts;
+  /**
+   * Records a simple-mode make-up that moved the settings counter rather than the stored debt
+   * (D192, D218). The debt table is not touched; only the made-up counts and the pace see it.
+   */
+  recordSimpleMadeUp(prayer: Prayer): void;
+  /** Records a simple-mode "owe one more" that moved the settings counter back (D218). */
+  recordSimplePutBack(prayer: Prayer): void;
   /** Replaces all five counters — the setup wizard's estimate or hand-edit. */
   setQadaDebts(debts: QadaDebts, source?: QadaDebtsSource): QadaDebts;
   /** "Start fresh": zeroes the counters, archiving them in a `forgive` event. */
@@ -488,6 +500,27 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
       }
 
       /** Re-reads one day from the database into the cache and bumps `revision`. */
+      /**
+       * Appends an audit event that moves no stored counter (D218): a simple-mode make-up or its
+       * undo, which live in a settings counter. Flagged `simple` so the trail says so. A failure
+       * costs only the made-up counts, never the tap.
+       */
+      function appendMarker(
+        event: Pick<QadaEvent, 'type' | 'prayer' | 'delta'>,
+        meta: Record<string, unknown>
+      ): void {
+        attempt(undefined, () => {
+          queries.appendQadaEvent(openDb(), {
+            ...event,
+            at: now(),
+            meta: { ...meta, simple: true, [qada.MADE_UP_ON_KEY]: get().todayDay() },
+          });
+          set((state) => {
+            state.revision += 1;
+          });
+        });
+      }
+
       function refreshDay(database: SyncDatabase, day: PrayerDay): DayRecord {
         const record = queries.getDayRecord(database, day, exemptDaysIn(day, day));
         set((state) => {
@@ -895,7 +928,12 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
               if (next[prayer] === current[prayer]) return current;
               paid = true;
               queries.markMadeUp(tx, day, prayer, at);
-              return commitDebtChange(tx, current, next, prayer, { type: 'tick', at, day });
+              return commitDebtChange(tx, current, next, prayer, {
+                type: 'tick',
+                at,
+                day,
+                madeUpOn: get().todayDay(),
+              });
             });
             if (!paid) return false;
 
@@ -949,7 +987,11 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
               const next = qada.applyTick(current, prayer);
               if (next[prayer] === current[prayer]) return current;
               moved = true;
-              return commitDebtChange(tx, current, next, prayer, { type: 'tick', at });
+              return commitDebtChange(tx, current, next, prayer, {
+                type: 'tick',
+                at,
+                madeUpOn: get().todayDay(),
+              });
             });
 
             set((state) => {
@@ -958,6 +1000,45 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
             });
             return moved;
           });
+        },
+
+        putBackQada(prayer) {
+          return attempt(get().debts, () => {
+            const database = openDb();
+            const at = now();
+            const stored = queries.withTransaction(database, (tx) => {
+              const before = queries.getQadaDebts(tx);
+              const after = queries.setQadaDebts(tx, qada.applyMiss(before, prayer), { now: at });
+              // A `manualSet`, exactly as before, so the forgiveness undo rules are unchanged
+              // (`manualSet` never supersedes a forgiveness); the flag and the day are what let
+              // the made-up counts recognise an undo.
+              queries.appendQadaEvent(tx, {
+                type: 'manualSet',
+                prayer,
+                delta: qada.totalDebt(after) - qada.totalDebt(before),
+                at,
+                meta: {
+                  debts: after,
+                  [qada.PUT_BACK_FLAG]: true,
+                  [qada.MADE_UP_ON_KEY]: get().todayDay(),
+                },
+              });
+              return after;
+            });
+            set((state) => {
+              state.debts = stored;
+              state.revision += 1;
+            });
+            return stored;
+          });
+        },
+
+        recordSimpleMadeUp(prayer) {
+          appendMarker({ type: 'tick', prayer, delta: -1 }, {});
+        },
+
+        recordSimplePutBack(prayer) {
+          appendMarker({ type: 'manualSet', prayer, delta: 1 }, { [qada.PUT_BACK_FLAG]: true });
         },
 
         setQadaDebts(debts, source = 'manual') {
@@ -1232,9 +1313,10 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
 
           return memoised(get().revision, key, () => {
             const database = openDb();
-            // Only `tick` events inside the pace window can contribute (see computeProgress).
+            // Only `tick` events inside the pace window can contribute, less the same-day undos
+            // flagged on a `manualSet` (see computeProgress, paidTicks).
             const events = queries.listQadaEvents(database, {
-              types: ['tick'],
+              types: ['tick', 'manualSet'],
               sinceDay: addDays(todayValue, -(paceWindowDays - 1)),
             });
             return qada.computeProgress(shown, events, {
@@ -1248,7 +1330,7 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
           // Every tick ever, once per revision: the History calendar can page to any month. A
           // tick is one small indexed row, so even years of make-ups stay cheap.
           return memoised(get().revision, 'qada:madeUpByDay', () =>
-            qada.madeUpByDay(queries.listQadaEvents(openDb(), { types: ['tick'] }))
+            qada.madeUpByDay(queries.listQadaEvents(openDb(), { types: ['tick', 'manualSet'] }))
           );
         },
 
@@ -1384,6 +1466,8 @@ interface DebtEventSpec {
   at: number;
   /** The prayer day the change originated from, for traceability. Omitted for qada-screen taps. */
   day?: PrayerDay;
+  /** For a tick: the prayer day it was made up ON (D218), not the day it was missed. */
+  madeUpOn?: PrayerDay;
   /**
    * Marks the event as a coverage refund/re-add written by
    * {@link reconcileDebtsForCoverageChange}, as opposed to an `add` caused by the user editing
@@ -1421,9 +1505,15 @@ function commitDebtChange(
     prayer,
     delta,
     at: spec.at,
-    ...(spec.day === undefined
+    ...(spec.day === undefined && spec.madeUpOn === undefined
       ? {}
-      : { meta: { day: spec.day, ...(spec.coverage === true ? { coverage: true } : {}) } }),
+      : {
+          meta: {
+            ...(spec.day === undefined ? {} : { day: spec.day }),
+            ...(spec.coverage === true ? { coverage: true } : {}),
+            ...(spec.madeUpOn === undefined ? {} : { [qada.MADE_UP_ON_KEY]: spec.madeUpOn }),
+          },
+        }),
   });
   return stored;
 }
@@ -1664,6 +1754,9 @@ const selectActions = (s: TrackingStore) => ({
   markMadeUp: s.markMadeUp,
   clearMadeUp: s.clearMadeUp,
   tickQada: s.tickQada,
+  putBackQada: s.putBackQada,
+  recordSimpleMadeUp: s.recordSimpleMadeUp,
+  recordSimplePutBack: s.recordSimplePutBack,
   setQadaDebts: s.setQadaDebts,
   forgiveQada: s.forgiveQada,
   undoForgive: s.undoForgive,

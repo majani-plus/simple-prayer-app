@@ -481,6 +481,54 @@ describe('tickQada', () => {
     expect(store().debts.isha).toBe(0);
     expect(listQadaEvents(db(), { types: ['tick'] })).toHaveLength(0);
   });
+
+  it('stamps the prayer day it was made up on, not the calendar date (D218)', () => {
+    // Before Fajr the prayer day is still yesterday's; the dot belongs on that cell.
+    const release = store().setTodayDayResolver(() => YESTERDAY);
+    store().setQadaDebts({ fajr: 1, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    store().tickQada('fajr');
+    release();
+
+    expect(listQadaEvents(db(), { types: ['tick'] })[0].meta).toMatchObject({
+      madeUpOn: YESTERDAY,
+    });
+    expect(store().qadaMadeUpByDay()).toEqual({ [YESTERDAY]: 1 });
+  });
+});
+
+describe('made-up counts (D217, D218)', () => {
+  it('a same-day "owe one more" takes a mis-tapped make-up back off', () => {
+    store().setQadaDebts({ fajr: 2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    store().tickQada('fajr');
+    harness.setNow(BASE_NOW + 1);
+    store().putBackQada('fajr');
+
+    expect(store().debts.fajr).toBe(2);
+    expect(store().qadaMadeUpByDay()).toEqual({});
+    expect(store().qadaProgress().paidInWindow).toBe(0);
+  });
+
+  it('a put-back with no make-up to undo is simply one more owed', () => {
+    store().setQadaDebts({ fajr: 2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    store().tickQada('asr'); // nothing owed: no tick
+    store().putBackQada('fajr');
+
+    expect(store().debts.fajr).toBe(3);
+    expect(store().qadaMadeUpByDay()).toEqual({});
+  });
+
+  it('counts a simple-mode make-up without touching the stored debt', () => {
+    store().setQadaDebts({ fajr: 1, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    store().recordSimpleMadeUp('asr');
+
+    expect(storedDebts()).toEqual({ fajr: 1, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+    expect(store().qadaMadeUpByDay()).toEqual({ [TODAY]: 1 });
+
+    harness.setNow(BASE_NOW + 1);
+    store().recordSimplePutBack('asr');
+    expect(store().qadaMadeUpByDay()).toEqual({});
+    expect(storedDebts().asr).toBe(0);
+  });
 });
 
 /**

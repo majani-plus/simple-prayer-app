@@ -46,6 +46,9 @@ const mockState = {
   })),
   undoableForgive: jest.fn(() => null),
   tickQada: jest.fn(() => true),
+  putBackQada: jest.fn(),
+  recordSimpleMadeUp: jest.fn(),
+  recordSimplePutBack: jest.fn(),
   setQadaDebts: jest.fn(),
   forgiveQada: jest.fn(() => true),
   undoForgive: jest.fn(() => true),
@@ -119,10 +122,10 @@ describe('useQada', () => {
     await act(async () => {
       result.current.putBack('fajr');
     });
-    expect(mockState.setQadaDebts).toHaveBeenCalledWith(
-      { fajr: 3, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-      'manual'
-    );
+    // A flagged put-back in the store (D218), not a bare hand-set, so the undo also comes off
+    // the made-up counts.
+    expect(mockState.putBackQada).toHaveBeenCalledWith('fajr');
+    expect(mockState.setQadaDebts).not.toHaveBeenCalled();
   });
 
   it('marks the setup done through the settings store', async () => {
@@ -158,13 +161,17 @@ describe('useQada in simple tracking mode (D192)', () => {
     });
     expect(mockState.tickQada).not.toHaveBeenCalled();
     expect(useSettingsStore.getState().simpleQadaMadeUp.asr).toBe(1);
+    // …and leaves a dated event, so it counts by day and month (D218).
+    expect(mockState.recordSimpleMadeUp).toHaveBeenCalledWith('asr');
 
     // "Owe one more" undoes it on the same counter.
     await act(async () => {
       result.current.putBack('asr');
     });
     expect(useSettingsStore.getState().simpleQadaMadeUp.asr).toBe(0);
+    expect(mockState.recordSimplePutBack).toHaveBeenCalledWith('asr');
     expect(mockState.setQadaDebts).not.toHaveBeenCalled();
+    expect(mockState.putBackQada).not.toHaveBeenCalled();
   });
 
   it('decides a make-up from the store now, not from a render that has not settled yet', async () => {
@@ -202,7 +209,9 @@ describe('useQada in simple tracking mode (D192)', () => {
     await act(async () => {
       result.current.putBack('asr');
     });
-    expect(mockState.setQadaDebts).toHaveBeenCalledWith({ ...zero(), asr: 2 }, 'manual');
+    // The store applies the miss to its own stored counters, inside its transaction.
+    expect(mockState.putBackQada).toHaveBeenCalledWith('asr');
+    expect(mockState.recordSimplePutBack).not.toHaveBeenCalled();
   });
 
   it('"start fresh" also clears the misses it only shows', async () => {
@@ -236,4 +245,3 @@ describe('useQada in simple tracking mode (D192)', () => {
     }
   });
 });
-

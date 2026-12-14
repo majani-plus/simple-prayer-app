@@ -87,6 +87,9 @@ jest.mock('../stores/trackingStore', () => {
     qadaProgress: (paceWindowDays?: number) => unknown;
     qadaMadeUpMonths: () => ReturnType<typeof qada.madeUpMonths>;
     tickQada: (prayer: Prayer) => boolean;
+    putBackQada: (prayer: Prayer) => QadaDebts;
+    recordSimpleMadeUp: (prayer: Prayer) => void;
+    recordSimplePutBack: (prayer: Prayer) => void;
     setQadaDebts: (debts: QadaDebts) => QadaDebts;
     forgiveQada: () => boolean;
     undoableForgive: () => QadaEvent | null;
@@ -126,6 +129,27 @@ jest.mock('../stores/trackingStore', () => {
         });
         return true;
       },
+
+      putBackQada: (prayer) => {
+        const { debts, events } = get();
+        const next = qada.applyMiss(debts, prayer);
+        bump({
+          debts: next,
+          events: [
+            ...events,
+            {
+              type: 'manualSet',
+              prayer,
+              delta: 1,
+              at: Date.now(),
+              meta: { debts: next, [qada.PUT_BACK_FLAG]: true },
+            },
+          ],
+        });
+        return next;
+      },
+      recordSimpleMadeUp: () => undefined,
+      recordSimplePutBack: () => undefined,
 
       setQadaDebts: (debts) => {
         const next = qada.normalizeDebts(debts);
@@ -405,6 +429,8 @@ describe('the qada screen', () => {
       maghrib: 4,
       isha: 0,
     });
+    // The mis-tap no longer counts as made up (D218): no month line, nothing to boast of.
+    expect(screen.queryByTestId('qada-pace-recent')).toBeNull();
   });
 
   it('shows the total and one descending counter per prayer', async () => {

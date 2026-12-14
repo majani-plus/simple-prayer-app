@@ -509,12 +509,9 @@ export function computeProgress(
       : parseDay(addDays(todayDay, 1)).getTime();
 
   let paidInWindow = 0;
-  for (const event of events ?? []) {
-    if (event === null || typeof event !== 'object' || event.type !== 'tick') continue;
-    const at = event.at;
-    if (typeof at !== 'number' || !Number.isFinite(at)) continue;
-    if (at < fromMs || at >= untilMs) continue;
-    paidInWindow += sanitizeCount(-event.delta);
+  for (const tick of paidTicks(events)) {
+    if (tick.at < fromMs || tick.at >= untilMs) continue;
+    paidInWindow += tick.count;
   }
 
   const perDay = paidInWindow / paceWindowDays;
@@ -544,30 +541,94 @@ export interface MadeUpMonths {
 }
 
 /**
- * How many qada prayers were made up on each day, from the `tick` events.
+ * The meta flag on a `manualSet` event written by "owe one more" (`useQada.putBack`), D218. It is
+ * what lets a same-day undo of a mis-tapped "made up" cancel that tick instead of leaving it
+ * counted. A plain `manualSet` (the wizard's "Begin at zero") never carries it.
+ */
+export const PUT_BACK_FLAG = 'putBack';
+
+/**
+ * The meta key holding the prayer day a make-up (or its undo) happened on, stamped by the store at
+ * write time (D218). Older events lack it and fall back to the local date of `at`.
+ */
+export const MADE_UP_ON_KEY = 'madeUpOn';
+
+/** One make-up that still counts, after same-day undos are taken off. */
+export interface PaidTick {
+  /** When it was made up. */
+  at: number;
+  /** The prayer day it was made up on. */
+  day: PrayerDay;
+  /** How many prayers it paid off; always ≥ 1. */
+  count: number;
+}
+
+/** The day an event happened on: its stamped prayer day, else the local date of `at`. */
+function eventDay(event: QadaEvent): PrayerDay | null {
+  const stamped = event.meta?.[MADE_UP_ON_KEY];
+  if (isValidDay(stamped)) return stamped;
+  const date = new Date(event.at);
+  return Number.isNaN(date.getTime()) ? null : toDayString(date);
+}
+
+/**
+ * The make-ups that still count (D217, D218).
  *
- * A tick belongs to the day it was **made up**, read from `event.at` — never to `meta.day`, which
- * is the day of the prayer that was missed. The day is the local calendar date of `at`, the same
- * local-midnight rule {@link computeProgress} uses for its pace window. So a qada prayed at
- * 00:30, before Fajr, counts on the new calendar date. Other event types are ignored. A tick that
- * was later put back still counts (`putBack` writes a separate event and the tick stays): the
- * forgiving direction, the same known limitation `useQada` documents for the pace.
+ * Every `tick` pays off its prayers on the day it was made up: the prayer day stamped in
+ * `meta.madeUpOn` (so a qada prayed at 00:30, before Fajr, belongs to the evening's prayer day,
+ * the same day the Today screen and the calendar call "today"), or for older events the local
+ * date of `at`. Never `meta.day`, which is the day of the prayer that was missed.
+ *
+ * A `manualSet` flagged {@link PUT_BACK_FLAG} for the same prayer on the same day cancels the
+ * latest earlier tick still standing: that is the undo of a mis-tap. With no such tick it cancels
+ * nothing, because then it is someone who simply owes one more.
+ *
+ * @param events - Qada events in any order. Malformed entries are skipped.
+ * @returns The ticks still standing, oldest first.
+ */
+export function paidTicks(events: readonly QadaEvent[]): PaidTick[] {
+  const usable: { event: QadaEvent; index: number }[] = [];
+  (events ?? []).forEach((event, index) => {
+    if (event === null || typeof event !== 'object') return;
+    if (typeof event.at !== 'number' || !Number.isFinite(event.at)) return;
+    usable.push({ event, index });
+  });
+  // Oldest first; ties keep insertion order (by id, else by position).
+  usable.sort(
+    (a, b) => a.event.at - b.event.at || (a.event.id ?? a.index) - (b.event.id ?? b.index)
+  );
+
+  const standing: (PaidTick & { prayer: Prayer | null })[] = [];
+  for (const { event } of usable) {
+    const day = eventDay(event);
+    if (day === null) continue;
+    if (event.type === 'tick') {
+      const count = sanitizeCount(-event.delta);
+      if (count > 0) standing.push({ at: event.at, day, count, prayer: event.prayer });
+    } else if (event.type === 'manualSet' && event.meta?.[PUT_BACK_FLAG] === true) {
+      for (let i = standing.length - 1; i >= 0; i -= 1) {
+        const tick = standing[i];
+        if (tick.prayer !== event.prayer || tick.day !== day || tick.count === 0) continue;
+        tick.count -= 1;
+        break;
+      }
+    }
+  }
+  return standing
+    .filter((tick) => tick.count > 0)
+    .map(({ at, day, count }) => ({ at, day, count }));
+}
+
+/**
+ * How many qada prayers were made up on each day: {@link paidTicks}, summed per day.
  *
  * @param events - Qada events in any order. Malformed entries are skipped.
  * @returns A map from day to count. Days with nothing made up are absent.
  */
 export function madeUpByDay(events: readonly QadaEvent[]): Record<PrayerDay, number> {
   const byDay: Record<PrayerDay, number> = {};
-  for (const event of events ?? []) {
-    if (event === null || typeof event !== 'object' || event.type !== 'tick') continue;
-    const at = event.at;
-    if (typeof at !== 'number' || !Number.isFinite(at)) continue;
-    const count = sanitizeCount(-event.delta);
-    if (count === 0) continue;
-    const date = new Date(at);
-    if (Number.isNaN(date.getTime())) continue;
-    const day = toDayString(date);
-    byDay[day] = (byDay[day] ?? 0) + count;
+  for (const tick of paidTicks(events)) {
+    byDay[tick.day] = (byDay[tick.day] ?? 0) + tick.count;
   }
   return byDay;
 }
