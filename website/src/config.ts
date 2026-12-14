@@ -16,7 +16,7 @@ export const site = {
    * The public feedback board (docs/DECISIONS.md D87). Linked to, never embedded: the rules in
    * docs/WEBSITE.md forbid third-party embeds and forms, and the deployed CSP enforces it.
    */
-  feedbackUrl: 'https://simpleprayer.featurebase.app/' as string | null,
+  feedbackUrl: 'https://feedback.simpleprayer.app/' as string | null,
   /** The app's source code: MIT, © Majani Plus LLC. */
   sourceUrl: 'https://github.com/majani-plus/simple-prayer-app',
   /** The buddy relay's source code. */

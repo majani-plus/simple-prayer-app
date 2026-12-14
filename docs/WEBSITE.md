@@ -81,7 +81,7 @@ These are not preferences. Breaking any of them makes a sentence in
 5. **HTTPS, and it must not expire.** A privacy URL that fails TLS is a broken privacy URL.
 
 **An ordinary link out is not one of these things (D87).** `/support` links to the public feedback
-board at `simpleprayer.featurebase.app`, and that is allowed precisely because it is a link and not
+board at `feedback.simpleprayer.app` (D215), and that is allowed precisely because it is a link and not
 an embed: nothing of that site loads here, nothing runs here, and this site still learns nothing
 about the visitor. Rule 3 bans *embedding* someone else's code in these pages; rule 4 bans
 *collecting* anything on them. Following a link the visitor chose to click does neither, and the

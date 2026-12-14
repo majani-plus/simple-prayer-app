@@ -698,7 +698,7 @@ own screen, whose answer the row shows as its value.
   the pledge is where the privacy claims are made and this is their one exception. Directly
   above Support, so the pledge stands over the tip jar it explains.
 - **Support:** tip jar ("Leave a tip" — see §14; the pledge directly above it is the "no ads" line beside the jar), "Rate the app"
-  (store deep link), **"Send feedback"** (opens the public board at `simpleprayer.featurebase.app`
+  (store deep link), **"Send feedback"** (opens the public board at `feedback.simpleprayer.app`
   in the browser — a link out, never a form here; see D87 and §14a), About.
 - About: version, licenses (fonts, adhan audio attribution), link to `simpleprayer.app/support`
   (the help page, not the landing page — that one is for people who do not have the app yet),
@@ -752,7 +752,7 @@ both links, neither of them anything the app sends:
 - **"Send feedback"**, in Settings → Support **and** on the About screen — the two places people
   hunt for a way to reach a developer, duplicated on the same reasoning that already puts "Rate the
   app" on both. It is named for reporting *and* requesting, because one row has to be findable by
-  someone with a complaint and someone with an idea. It goes to a public Featurebase board:
+  someone with a complaint and someone with an idea. It goes to a public board at `feedback.simpleprayer.app` (D215):
   **anyone can read it, and post to it, without an account.** The board is also where
   what-is-planned-next is posted.
 - The same link on the website: on `/support` in all three languages, and in the **footer of every

@@ -36,11 +36,11 @@ export const APP_WEBSITE_URL = 'https://simpleprayer.app';
 export const IOS_APP_STORE_ID: string | null = '6803004652';
 
 /**
- * Where "Ask for a feature" goes (D87). A public Featurebase board: anyone can read what has been
- * asked for without an account, and adding to it may ask for a sign-in.
+ * Where "Send feedback" goes (D87, D215). A public board at feedback.simpleprayer.app: anyone can
+ * read what has been asked for, and post to it, without an account.
  *
- * It is deliberately somewhere else, on somebody else's domain. The site cannot host it — the
- * rules in docs/WEBSITE.md forbid forms and third-party embeds, and the deployed CSP
+ * It is deliberately a separate site, outside both the website and the app. The site cannot host
+ * it — the rules in docs/WEBSITE.md forbid forms and third-party embeds, and the deployed CSP
  * (`default-src 'none'; connect-src 'none'; form-action 'none'`) enforces that — and the app must
  * not host it either, because the pledge in Settings names exactly three things that ever leave
  * the phone and a fourth would have to be added to it, to the privacy policy and to both stores'
@@ -49,7 +49,7 @@ export const IOS_APP_STORE_ID: string | null = '6803004652';
  *
  * Nullable so the row disappears cleanly if the board ever goes away.
  */
-export const FEEDBACK_URL: string | null = 'https://simpleprayer.featurebase.app/';
+export const FEEDBACK_URL: string | null = 'https://feedback.simpleprayer.app/';
 
 // The adhan recordings have no constants here, and that absence is the point: the four shipped
 // from 2026-08-20 carry no located licence and no canonical source page (assets/audio/CREDITS.md),

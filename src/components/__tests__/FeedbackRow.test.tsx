@@ -65,6 +65,6 @@ describe('FeedbackRow', () => {
 
   it('ships pointed at the real board', async () => {
     // The row is only worth anything if the constant is actually set (D87).
-    expect(FEEDBACK_URL).toBe('https://simpleprayer.featurebase.app/');
+    expect(FEEDBACK_URL).toBe('https://feedback.simpleprayer.app/');
   });
 });
