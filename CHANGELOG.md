@@ -13,9 +13,22 @@ would recognise, not commit subjects.
 
 ### Added
 
+- **Islamic midnight on Today:** a quiet line after the Isha row names Islamic midnight, halfway
+  from sunset to Fajr. It is the same time Isha's last reminder uses.
+- **Qada made up, by month:** the qada screen says how many you made up this month and last month.
+- **Qada on the History calendar:** a small dot marks each day you made up qada, and the day's
+  detail says how many.
+
 ### Changed
 
+- **Send feedback** opens our own feedback board at feedback.simpleprayer.app.
+- **Privacy policy:** now describes the feedback board, and links to its own privacy page.
+
 ### Fixed
+
+- **Qada counts:** a "made up" tapped by mistake and then undone the same day no longer counts in
+  the pace or the monthly numbers. Qada made up after midnight, before Fajr, counts on the evening
+  it belongs to. In simple tracking mode, made-up qada is counted too.
 
 ## [1.7.3] - 2026-11-23
 

@@ -91,6 +91,38 @@ The app and its relay are open source. Anyone can read the code to see what they
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
+### App Store — What's New (1.8.0)
+
+```
+• Today shows Islamic midnight, after Isha.
+• Qada: see how many you made up this month and last month. The History calendar marks the days you made some up.
+• "Send feedback" opens our new feedback board.
+```
+
+Arabic:
+
+```
+• تعرض شاشة «اليوم» منتصف الليل الشرعي بعد العشاء.
+• القضاء: اعرف كم صلاة قضيت هذا الشهر والشهر الماضي. ويضع تقويم «السجلّ» علامة على الأيام التي قضيت فيها.
+• «إرسال ملاحظاتك» يفتح لوحة الملاحظات الجديدة.
+```
+
+Turkish:
+
+```
+• Bugün ekranı yatsıdan sonra şer’î gece yarısını gösteriyor.
+• Kaza: bu ay ve geçen ay kaç namaz kaza ettiğini gör. Geçmiş takvimi kaza kıldığın günleri işaretliyor.
+• "Geri bildirim gönder" yeni geri bildirim sayfamızı açıyor.
+```
+
+Urdu:
+
+```
+• «آج» کی اسکرین عشاء کے بعد شرعی آدھی رات دکھاتی ہے۔
+• قضا: دیکھیں کہ اس مہینے اور پچھلے مہینے آپ نے کتنی قضا نمازیں پڑھیں۔ «ریکارڈ» کا کیلنڈر ان دنوں پر نشان لگاتا ہے جب آپ نے قضا پڑھی۔
+• «رائے بھیجیں» ہمارا نیا فیڈبیک صفحہ کھولتا ہے۔
+```
+
 ### App Store — What's New (1.7.3)
 
 ```
