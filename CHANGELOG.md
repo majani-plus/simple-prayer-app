@@ -13,6 +13,14 @@ would recognise, not commit subjects.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.8.0] - 2026-12-14
+
+### Added
+
 - **Islamic midnight on Today:** a quiet line after the Isha row names Islamic midnight, halfway
   from sunset to Fajr. It is the same time Isha's last reminder uses.
 - **Qada made up, by month:** the qada screen says how many you made up this month and last month.
