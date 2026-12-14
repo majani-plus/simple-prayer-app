@@ -38,6 +38,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Caches Gradle's plugins and dependencies between runs. Twice (1.7.3, 1.8.0) the Plugin
+          # Portal failed to serve foojay-resolver-convention and the run died at its first ./gradlew.
+          cache: gradle
       - name: Install dependencies
         run: bun install --frozen-lockfile
       # Changes tracked files (package.json, buddy-nicknames) and deletes non-free ones. Fine here:
