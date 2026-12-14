@@ -693,5 +693,7 @@ describe('the feedback link', () => {
   it('is disclosed in the privacy policy, with the claim that the app sends it nothing', () => {
     expect(policy).toContain('## The feedback board');
     expect(policy).toContain('The app sends the board nothing.');
+    // The board's own page holds the details (D219); ours must keep pointing at it.
+    expect(policy).toContain('https://feedback.simpleprayer.app/privacy');
   });
 });
