@@ -58,8 +58,9 @@ const RULE_THICKNESS = 1;
 /**
  * The sunrise marker.
  *
- * @param time - Sunrise, already offset-free (`PrayerOffsets` has no sunrise key by design).
- * @returns A hairline rule carrying the sun, the word and the time, spoken as one phrase.
+ * @param time - Sunrise or Islamic midnight, already offset-free (`PrayerOffsets` has no key for
+ *   either, by design).
+ * @returns A hairline rule carrying the sun (or moon), the word and the time, spoken as one phrase.
  */
 export function SunriseMarker({ time, kind = 'sunrise', style, testID }: SunriseMarkerProps) {
   const { colors } = useTheme();
@@ -86,7 +87,7 @@ export function SunriseMarker({ time, kind = 'sunrise', style, testID }: Sunrise
         accessibilityLabel={t(`today.${kind}.a11yLabel`, { time: timeText })}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
       >
-        {/* The sun is decorative *here* — the word beside it carries the meaning, so the marker
+        {/* The sun (or moon) is decorative *here* — the word beside it carries the meaning, so the marker
             is never glyph-only any more than it is colour-only. (`Icon` is already `accessible=
             {false}`, so it adds nothing to the phrase above.) Filled rather than outlined: at
             13px a solid disc with rays reads as the sun, an outline reads as a fussy asterisk. */}

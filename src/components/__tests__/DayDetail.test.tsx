@@ -107,6 +107,16 @@ describe('opening and closing', () => {
     expect(screen.queryByTestId('day-detail-sheet')).toBeNull();
   });
 
+  it('says how much qada was made up that day, the words for the calendar dot (D217)', async () => {
+    await renderSheet({ madeUp: 3 });
+    expect(screen.getByTestId('day-detail-made-up').props.children).toBe('3 qada made up');
+  });
+
+  it('says nothing about qada on a day with none made up', async () => {
+    await renderSheet();
+    expect(screen.queryByTestId('day-detail-made-up')).toBeNull();
+  });
+
   it('shows the day’s Gregorian and Hijri date', async () => {
     await renderSheet();
 

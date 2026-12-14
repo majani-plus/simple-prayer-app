@@ -520,6 +520,20 @@ describe('the qada screen', () => {
     );
   });
 
+  it('on the 1st, names only last month rather than a zero beside it (D217)', async () => {
+    seed({
+      today: '2026-09-01',
+      debts: { fajr: 30, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+      events: [
+        { type: 'tick', prayer: 'fajr', delta: -1, at: new Date(2026, 7, 20, 12).getTime() },
+        { type: 'tick', prayer: 'fajr', delta: -1, at: new Date(2026, 7, 21, 12).getTime() },
+      ],
+    });
+    await renderScreen();
+
+    expect(screen.getByTestId('qada-pace-recent').props.children).toBe('Made up last month: 2.');
+  });
+
   it('never projects from a tick that has fallen out of the pace window', async () => {
     seed({
       debts: { fajr: 30, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
@@ -680,11 +694,9 @@ describe('the per-prayer ring under reduce motion', () => {
     jest
       .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
       .mockImplementation(() => Promise.resolve(true));
-    jest
-      .spyOn(AccessibilityInfo, 'addEventListener')
-      .mockImplementation((() => ({
-        remove: jest.fn(),
-      })) as unknown as typeof AccessibilityInfo.addEventListener);
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((() => ({
+      remove: jest.fn(),
+    })) as unknown as typeof AccessibilityInfo.addEventListener);
 
     seed({ debts: { fajr: 3, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 } });
     await renderScreen();

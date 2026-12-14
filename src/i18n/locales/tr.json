@@ -394,6 +394,7 @@
     "pace": {
       "thisMonth": "Bu ay kılınan kaza namazı: {{thisMonth}}.",
       "months": "Bu ay kılınan kaza namazı: {{thisMonth}}. Geçen ay: {{lastMonth}}.",
+      "lastMonth": "Geçen ay kılınan kaza namazı: {{lastMonth}}.",
       "projected": "Bu hızla {{date}} civarında bitirmiş olursun.",
       "none": "Fırsat buldukça birer birer. Seni kovalayan bir saat yok."
     },
@@ -476,6 +477,7 @@
       "exempt": "özel gün",
       "nothing": "işaretlenmemiş",
       "counts": "{{prayed}} kılındı, {{late}} geç, {{missed}} kaçtı",
+      "withMadeUp": "{{summary}}, {{madeUp}}",
       "madeUp_one": "{{count}} kaza namazı kılındı",
       "madeUp_other": "{{count}} kaza namazı kılındı"
     },

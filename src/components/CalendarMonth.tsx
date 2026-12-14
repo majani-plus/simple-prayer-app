@@ -305,8 +305,8 @@ interface DayCellLabels {
   summarise: (record: DayRecord | undefined, isFuture: boolean) => string;
   /** The whole cell in one sentence: its date, then its summary. */
   label: (dateLabel: string, summary: string) => string;
-  /** The qada made up that day, as words to add to the summary (D217). */
-  madeUp: (count: number) => string;
+  /** The summary with the qada made up that day added, joined the language's own way (D217). */
+  withMadeUp: (summary: string, count: number) => string;
   /** What a tap will do. Absent on a future day, which is not a target. */
   hint: string;
 }
@@ -383,7 +383,7 @@ const DayCell = memo(function DayCell({
 
   const base = labels.summarise(record, isFuture);
   const showMadeUp = madeUp > 0 && !isFuture;
-  const summary = showMadeUp ? `${base}, ${labels.madeUp(madeUp)}` : base;
+  const summary = showMadeUp ? labels.withMadeUp(base, madeUp) : base;
 
   return (
     <Pressable
@@ -558,7 +558,8 @@ export function CalendarMonth({
         });
       },
       label: (dateLabel, summary) => t('history.day.a11yLabel', { date: dateLabel, summary }),
-      madeUp: (count) => t('history.day.madeUp', { count }),
+      withMadeUp: (summary, count) =>
+        t('history.day.withMadeUp', { summary, madeUp: t('history.day.madeUp', { count }) }),
     }),
     [t]
   );

@@ -418,6 +418,7 @@
     "pace": {
       "thisMonth": "ما قُضي هذا الشهر: {{thisMonth}}.",
       "months": "ما قُضي هذا الشهر: {{thisMonth}}. الشهر الماضي: {{lastMonth}}.",
+      "lastMonth": "ما قُضي الشهر الماضي: {{lastMonth}}.",
       "projected": "بهذه الوتيرة تنتهي الفوائت قرابة {{date}}.",
       "none": "واحدة كلما استطعت. ليس لهذا موعد."
     },
@@ -504,6 +505,7 @@
       "exempt": "عذر",
       "nothing": "لا شيء مسجّل",
       "counts": "{{prayed}} صُلِّيت، {{late}} متأخّرة، {{missed}} فاتت",
+      "withMadeUp": "{{summary}}، {{madeUp}}",
       "madeUp_zero": "صلوات قضاء: {{count}}",
       "madeUp_one": "صلوات قضاء: {{count}}",
       "madeUp_two": "صلوات قضاء: {{count}}",

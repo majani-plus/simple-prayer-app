@@ -82,6 +82,11 @@ export interface DayDetailProps {
   onPick: (prayer: Prayer, status: LoggableStatus, meta: SealPickMeta) => void;
   /** The made-up marker was toggled on a missed prayer. */
   onToggleMadeUp?: (prayer: Prayer, next: boolean) => void;
+  /**
+   * Qada made up on this day (D217), the words behind the calendar's dot. Zero or absent shows
+   * nothing.
+   */
+  madeUp?: number;
   testID?: string;
 }
 
@@ -91,6 +96,7 @@ interface ShownDay {
   record: DayRecord | undefined;
   times: Record<Prayer, Date> | null;
   isFuture: boolean;
+  madeUp: number;
 }
 
 /**
@@ -105,14 +111,16 @@ function isSameDayShown(
   day: PrayerDay,
   record: DayRecord | undefined,
   times: Record<Prayer, Date> | null,
-  isFuture: boolean
+  isFuture: boolean,
+  madeUp: number
 ): boolean {
   return (
     shown !== null &&
     shown.day === day &&
     shown.record === record &&
     shown.times === times &&
-    shown.isFuture === isFuture
+    shown.isFuture === isFuture &&
+    shown.madeUp === madeUp
   );
 }
 
@@ -143,6 +151,7 @@ export function DayDetail({
   onClose,
   onPick,
   onToggleMadeUp,
+  madeUp = 0,
   testID = 'day-detail',
 }: DayDetailProps) {
   const { t } = useTranslation();
@@ -151,8 +160,8 @@ export function DayDetail({
   // it before painting, so a day opened or a seal pressed shows immediately and no frame of the
   // previous day is ever drawn.
   const [shown, setShown] = useState<ShownDay | null>(null);
-  if (day !== null && !isSameDayShown(shown, day, record, times, isFuture)) {
-    setShown({ day, record, times, isFuture });
+  if (day !== null && !isSameDayShown(shown, day, record, times, isFuture, madeUp)) {
+    setShown({ day, record, times, isFuture, madeUp });
   }
 
   // Nothing has ever been opened: there is not even an exit to play.
@@ -178,6 +187,7 @@ export function DayDetail({
         onToggleMadeUp={onToggleMadeUp}
         testID={testID}
       />
+      <MadeUpNote count={shown.madeUp} testID={testID} />
     </BottomSheet>
   );
 }
@@ -205,6 +215,7 @@ export function DayDetailPanel({
   isFuture = false,
   onPick,
   onToggleMadeUp,
+  madeUp = 0,
   style,
   testID = 'day-panel',
 }: DayDetailPanelProps) {
@@ -222,7 +233,27 @@ export function DayDetailPanel({
         onToggleMadeUp={onToggleMadeUp}
         testID={testID}
       />
+      <MadeUpNote count={madeUp} testID={testID} />
     </Card>
+  );
+}
+
+/**
+ * "2 qada made up" under the rows (D217): the words for the calendar's dot, so a sighted user who
+ * taps a dotted day learns what it means. Quiet, and absent on a day with none.
+ */
+function MadeUpNote({ count, testID }: { count: number; testID: string }) {
+  const { t } = useTranslation();
+  if (count <= 0) return null;
+  return (
+    <AppText
+      testID={`${testID}-made-up`}
+      variant="caption"
+      tone="muted"
+      style={{ textAlign: 'center', marginTop: spacing.md }}
+    >
+      {t('history.day.madeUp', { count })}
+    </AppText>
   );
 }
 

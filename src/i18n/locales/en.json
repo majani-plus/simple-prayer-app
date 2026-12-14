@@ -394,6 +394,7 @@
     "pace": {
       "thisMonth": "Made up this month: {{thisMonth}}.",
       "months": "Made up this month: {{thisMonth}}. Last month: {{lastMonth}}.",
+      "lastMonth": "Made up last month: {{lastMonth}}.",
       "projected": "At this pace, you’re clear around {{date}}.",
       "none": "One whenever you can. There is no clock on this."
     },
@@ -476,6 +477,7 @@
       "exempt": "exempt",
       "nothing": "nothing marked",
       "counts": "{{prayed}} prayed, {{late}} late, {{missed}} missed",
+      "withMadeUp": "{{summary}}, {{madeUp}}",
       "madeUp_one": "{{count}} qada made up",
       "madeUp_other": "{{count}} qada made up"
     },

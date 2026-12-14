@@ -254,6 +254,7 @@ function HistoryContent() {
                   times={detailTimes}
                   onPick={handlePick}
                   onToggleMadeUp={handleToggleMadeUp}
+                  madeUp={history.madeUpByDay[detailDay] ?? 0}
                 />
               </ScrollView>
             }
@@ -280,6 +281,7 @@ function HistoryContent() {
         onClose={history.clearSelection}
         onPick={handlePick}
         onToggleMadeUp={handleToggleMadeUp}
+        madeUp={selectedDay === null ? 0 : (history.madeUpByDay[selectedDay] ?? 0)}
       />
     </PaperBackground>
   );

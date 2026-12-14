@@ -319,12 +319,16 @@ export default function QadaScreen() {
                         when the domain refuses to name a date for it. */}
                     {madeUpRecently ? (
                       <AppText testID="qada-pace-recent" variant="caption" tone="header">
-                        {lastMonth > 0
-                          ? t('qada.pace.months', {
-                              thisMonth: numbers(thisMonth),
-                              lastMonth: numbers(lastMonth),
-                            })
-                          : t('qada.pace.thisMonth', { thisMonth: numbers(thisMonth) })}
+                        {/* No "this month: 0" on the 1st after a busy month: a zero beside a
+                            real number reads as a fall, so only the half that has a count. */}
+                        {thisMonth === 0
+                          ? t('qada.pace.lastMonth', { lastMonth: numbers(lastMonth) })
+                          : lastMonth > 0
+                            ? t('qada.pace.months', {
+                                thisMonth: numbers(thisMonth),
+                                lastMonth: numbers(lastMonth),
+                              })
+                            : t('qada.pace.thisMonth', { thisMonth: numbers(thisMonth) })}
                       </AppText>
                     ) : null}
                     {projectedClearDay !== null ? (
