@@ -86,6 +86,8 @@ expo-env.d.ts
 credentials.json
 google-service-account*.json
 play-service-account*.json
+play_service_account.json
+asc_api_key.json
 
 # Metro
 .metro-health-check*
