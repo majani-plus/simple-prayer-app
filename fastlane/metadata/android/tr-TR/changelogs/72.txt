@@ -1,0 +1,4 @@
+• Ramazan’da Bugün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösteriyor. Orucunu ve teravihi işaretleyebilirsin.
+• Bu vakitler ana ekran widget'larında ve saat uygulamasında da var.
+• İstersen Ayarlar'da "Namaz vakitleri" bölümünden kapatabilirsin.
+• Ana ekran widget'ları artık namaz adlarını ve vakitlerini yarım göstermiyor.
