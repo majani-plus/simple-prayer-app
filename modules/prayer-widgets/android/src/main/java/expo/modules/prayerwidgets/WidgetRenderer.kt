@@ -438,7 +438,9 @@ internal object WidgetRenderer {
       views.setTextViewText(R.id.ramadan, ramadan)
       views.setTextColor(R.id.ramadan, palette("ink", night))
       views.setViewVisibility(R.id.ramadan, android.view.View.VISIBLE)
-      if (!strip) views.setViewVisibility(R.id.dots, android.view.View.GONE)
+      // The 4×1 gives the Arabic companion's room to it: "Suhoor ends 5:35 am" does not fit beside
+      // both names, and a time cut short is worse than no time.
+      views.setViewVisibility(if (strip) R.id.arabic else R.id.dots, android.view.View.GONE)
     } else {
       views.setViewVisibility(R.id.ramadan, android.view.View.GONE)
       if (!strip) views.setViewVisibility(R.id.dots, android.view.View.VISIBLE)

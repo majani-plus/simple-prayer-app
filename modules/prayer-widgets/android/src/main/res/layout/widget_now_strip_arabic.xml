@@ -93,20 +93,24 @@
           android:visibility="gone"
           android:maxLines="1" />
         <!-- Ramadan only (D220): "Iftar 5:20 pm", at the end of the name's own line. The line
-             below is the countdown's and has no room for a second time. -->
+             below is the countdown's and has no room for a second time. It shrinks before it
+             is cut, and is cut from the start: on the narrowest strip the time is what stays. -->
         <TextView
           android:id="@+id/ramadan"
           android:layout_width="0dp"
-          android:layout_height="wrap_content"
+          android:layout_height="match_parent"
           android:layout_weight="1"
           android:layout_marginStart="10dp"
-          android:gravity="end"
+          android:gravity="end|center_vertical"
           android:fontFamily="@font/noto_naskh_arabic_600semibold"
           android:textSize="16dp"
+          android:autoSizeTextType="uniform"
+          android:autoSizeMinTextSize="11.5dp"
+          android:autoSizeMaxTextSize="16dp"
           android:includeFontPadding="false"
           android:visibility="gone"
           android:maxLines="1"
-          android:ellipsize="end" />
+          android:ellipsize="start" />
       </LinearLayout>
 
       <LinearLayout
