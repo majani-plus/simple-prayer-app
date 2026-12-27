@@ -30,7 +30,7 @@ const mockPlayer = {
   playing: false,
   play: jest.fn(),
   pause: jest.fn(),
-  seekTo: jest.fn(),
+  seekTo: jest.fn(async () => undefined),
   replace: jest.fn(),
 };
 
@@ -52,7 +52,7 @@ beforeEach(() => {
   player.pause.mockReset().mockImplementation(() => {
     player.playing = false;
   });
-  player.seekTo.mockReset();
+  player.seekTo.mockReset().mockResolvedValue(undefined);
   player.replace.mockReset();
   audioMode.mockClear();
 });
@@ -196,6 +196,21 @@ describe('useAdhanPreview', () => {
     });
 
     expect(() => result.current.stop()).not.toThrow();
+  });
+
+  it('handles a rewind that is refused after the player is released', async () => {
+    // Android runs `seekTo` later, on its main queue. Leaving the screen can release the player
+    // first, and the refusal then arrives after any `try` around the call has finished.
+    const refused = Promise.reject(new Error('shared object was already released'));
+    const handled = jest.spyOn(refused, 'catch');
+    const { result } = await renderHook(() => useAdhanPreview());
+    player.seekTo.mockReturnValueOnce(refused);
+
+    await act(async () => {
+      result.current.stop();
+    });
+
+    expect(handled).toHaveBeenCalled();
   });
 
   it('goes back to idle when the audio route refuses', async () => {

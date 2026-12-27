@@ -67,7 +67,7 @@ jest.mock('expo-audio', () => {
     },
     play: jest.fn(() => set(true)),
     pause: jest.fn(() => set(false)),
-    seekTo: jest.fn(),
+    seekTo: jest.fn(async () => undefined),
     // Switching recitation replaces the one player's source; the fake stops, as the real one does.
     replace: jest.fn(() => set(false)),
   };
