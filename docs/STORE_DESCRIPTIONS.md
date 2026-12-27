@@ -91,6 +91,38 @@ The app and its relay are open source. Anyone can read the code to see what they
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
+### App Store — What's New (1.9.0)
+
+```
+• During Ramadan, Today shows when iftar is, and at night when suhoor ends. You can mark each fast, and Taraweeh.
+• The home screen widgets and the watch apps show these times too.
+• You can turn this off in Settings, under "Prayer times".
+```
+
+Arabic:
+
+```
+• في رمضان تعرض شاشة «اليوم» وقت الإفطار، وفي الليل وقت نهاية السحور. ويمكنك تسجيل الصيام والتراويح.
+• يظهر الوقتان أيضًا في أدوات الشاشة الرئيسية وفي تطبيق الساعة.
+• يمكنك إيقاف ذلك من الإعدادات، في «مواقيت الصلاة».
+```
+
+Turkish:
+
+```
+• Ramazan’da Bugün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösteriyor. Orucunu ve teravihi işaretleyebilirsin.
+• Bu vakitler ana ekran widget'larında ve saat uygulamasında da var.
+• İstersen Ayarlar'da "Namaz vakitleri" bölümünden kapatabilirsin.
+```
+
+Urdu:
+
+```
+• رمضان میں «آج» کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ آپ روزہ اور تراویح درج کر سکتے ہیں۔
+• یہ اوقات ہوم اسکرین کے وجٹ اور گھڑی کی ایپ میں بھی نظر آتے ہیں۔
+• آپ اسے ترتیبات میں «نماز کے اوقات» سے بند کر سکتے ہیں۔
+```
+
 ### App Store — What's New (1.8.0)
 
 ```
