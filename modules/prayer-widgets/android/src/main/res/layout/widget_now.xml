@@ -7,7 +7,8 @@
   The two weight-spacers live INSIDE the framed band, so extra height becomes breathing room
   around the hero — structured by the rules, never a ragged corner void (owner, 2026-08-25:
   the earlier left-anchored list "doesn't feel like intentional space"). Colors/texts/glyphs
-  are set at runtime by WidgetRenderer; structure only here. forceDarkAllowed pins the
+  are set at runtime by WidgetRenderer, and so are the sizes of the name and its Arabic companion
+  (D222: autosizing cut them, so what stands here is their full size); structure only here. forceDarkAllowed pins the
   runtime-tinted palette against OEM force-dark repainting. The Arabic variant
   (widget_now_arabic.xml) is DERIVED — regenerate with `bun scripts/derive-arabic-layouts.ts`.
 -->
@@ -54,12 +55,8 @@
         android:id="@+id/name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxWidth="94dp"
         android:fontFamily="@font/lora_600semibold"
         android:textSize="23dp"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="16dp"
-        android:autoSizeMaxTextSize="23dp"
         android:includeFontPadding="false"
         android:maxLines="1"
         android:ellipsize="end" />
@@ -68,12 +65,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="7dp"
-        android:maxWidth="56dp"
         android:fontFamily="@font/amiri_400regular"
         android:textSize="19dp"
-        android:autoSizeTextType="uniform"
-        android:autoSizeMinTextSize="13dp"
-        android:autoSizeMaxTextSize="19dp"
         android:includeFontPadding="false"
         android:maxLines="1" />
     </LinearLayout>

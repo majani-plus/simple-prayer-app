@@ -17,6 +17,11 @@ would recognise, not commit subjects.
 
 ### Fixed
 
+- **Android widgets:** prayer names and times are no longer cut off. The Arabic and Urdu one-row
+  widget shows its last line whole, the two-by-two widget shows the whole Arabic name, and a one-row
+  widget made narrower makes its text smaller, or leaves something out, instead of cutting it. The
+  two-by-two picture in Android's widget list is fixed too.
+
 ## [1.9.0] - 2026-12-27
 
 ### Added

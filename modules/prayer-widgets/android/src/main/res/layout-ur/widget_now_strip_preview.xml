@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Widget-picker preview ONLY — the one-row strip (D185, its upright rule D186) with sample content, self-tinted in the
      light palette (the live layout is runtime-tinted whites; see D103 for why the sample
-     strings are module resources). Two sample buddies, because they are what this face adds.
+     strings are module resources). A little smaller than the widget, so the Arabic twin fits (D222). Two sample buddies, because they are what this face adds.
      The Arabic twin in res/layout-ar/ (same basename, so previewLayout needs no edit) is
      DERIVED — regenerate with `bun scripts/derive-arabic-layouts.ts`; never edit it by hand. -->
 <!-- DERIVED by scripts/derive-arabic-layouts.ts — edit the Lora original, then regenerate. -->
@@ -52,7 +52,7 @@
           android:layout_height="wrap_content"
           android:fontFamily="@font/noto_naskh_arabic_600semibold"
           android:textStyle="bold"
-          android:textSize="23sp"
+          android:textSize="20.5dp"
           android:textColor="#2B2115"
           android:includeFontPadding="false"
           android:maxLines="1"
@@ -62,7 +62,7 @@
           android:layout_height="wrap_content"
           android:layout_marginStart="8dp"
           android:fontFamily="@font/amiri_400regular"
-          android:textSize="18sp"
+          android:textSize="16dp"
           android:textColor="#716241"
           android:includeFontPadding="false"
           android:maxLines="1"
@@ -79,7 +79,8 @@
           android:layout_height="wrap_content"
           android:fontFamily="@font/noto_naskh_arabic_700bold"
           android:textStyle="bold"
-          android:textSize="41.5sp"
+          android:textSize="35.5dp"
+          android:fallbackLineSpacing="false"
           android:textColor="#5A4413"
           android:includeFontPadding="false"
           android:maxLines="1"
@@ -91,7 +92,7 @@
           android:layout_marginStart="10dp"
           android:fontFamily="@font/noto_naskh_arabic_400regular"
           android:textStyle="italic"
-          android:textSize="18.5sp"
+          android:textSize="17.5sp"
           android:textColor="#8A6420"
           android:includeFontPadding="false"
           android:maxLines="1"
