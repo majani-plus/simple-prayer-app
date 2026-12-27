@@ -13,10 +13,18 @@ would recognise, not commit subjects.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.9.0] - 2026-12-27
+
+### Added
+
 - **Ramadan on Today:** during Ramadan a card above the prayers shows when iftar is, and at night when
-  suhoor ends. Once Isha starts it moves under Isha. It has a seal for the fast, and after Isha one for Taraweeh. An empty seal says "not
-  marked", nothing else. It comes and goes by itself with the Hijri date, and Settings → Prayer times
-  can turn it off.
+  suhoor ends. Once Isha starts it moves under Isha. It has a seal for the fast, and after Isha one
+  for Taraweeh. An empty seal says "not marked", nothing else. It comes and goes by itself with the
+  Hijri date, and Settings → Prayer times can turn it off.
 - **Iftar and suhoor times** on the home screen widgets and in the watch apps during Ramadan.
 
 ### Changed
