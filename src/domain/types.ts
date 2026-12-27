@@ -190,6 +190,30 @@ export interface ExemptPeriod {
 }
 
 // ---------------------------------------------------------------------------
+// Ramadan (D220)
+// ---------------------------------------------------------------------------
+
+/** `auto`: the Ramadan card comes and goes with the Hijri date. `off`: it never shows. */
+export const RAMADAN_MODES = ['auto', 'off'] as const;
+export type RamadanMode = (typeof RAMADAN_MODES)[number];
+
+/** What a Ramadan seal marks: the day's fast, or that night's Taraweeh. */
+export const RAMADAN_KINDS = ['fast', 'taraweeh'] as const;
+export type RamadanKind = (typeof RAMADAN_KINDS)[number];
+
+/**
+ * One marked fast or Taraweeh. There is only "done": no row means not marked, and nothing here
+ * is ever counted as missed, or counted in streaks, stats or qada.
+ */
+export interface RamadanLog {
+  day: PrayerDay;
+  kind: RamadanKind;
+  status: 'done';
+  loggedAt: number;
+  updatedAt: number;
+}
+
+// ---------------------------------------------------------------------------
 // Streaks & stats
 // ---------------------------------------------------------------------------
 
@@ -380,6 +404,8 @@ export interface AppSettings {
    * simple mode has never been on.
    */
   simpleModeSince: PrayerDay | null;
+  /** Whether Ramadan shows on Today and the widgets (D220). A missing key reads `auto`. */
+  ramadanMode: RamadanMode;
   /**
    * Simple mode's made-up count per prayer: how many of the misses it SHOWS (closed, unmarked,
    * on or after {@link simpleModeSince}) were made up on the qada screen. Those misses have no

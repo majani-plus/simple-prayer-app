@@ -162,6 +162,8 @@ function seed(db: TestDb['db']) {
     at: 1_756_000_200_000,
     meta: { archived: { fajr: 3, dhuhr: 0, asr: 1, maghrib: 0, isha: 12 } },
   });
+
+  queries.setRamadanLog(db, '2026-02-20', 'fast', true, { now: 1_740_000_000_000 });
 }
 
 let test: TestDb;
@@ -246,6 +248,25 @@ describe('the CSV export', () => {
     // An open-ended period is an EMPTY end day, never today's date — the export must not invent
     // an end for something the user has not ended.
     expect(periods[1]).toMatchObject({ day: '2026-08-10', exempt_end_day: '' });
+  });
+
+  it('carries every marked fast', async () => {
+    seed(test.db);
+    const { text } = await renderExport({
+      ...BUILD,
+      format: 'csv',
+      source: createDatabaseExportSource(() => test.db),
+    });
+    const at = new Date(1_740_000_000_000).toISOString();
+    expect(rowsOfType(text, 'ramadan')).toEqual([
+      expect.objectContaining({
+        day: '2026-02-20',
+        ramadan_kind: 'fast',
+        status: 'done',
+        logged_at: at,
+        updated_at: at,
+      }),
+    ]);
   });
 
   it('carries every qada counter and every audit event', async () => {
@@ -363,6 +384,15 @@ describe('the JSON export', () => {
     expect(parsed.qadaEvents.map((event: { type: string }) => event.type)).toEqual([
       'add',
       'forgive',
+    ]);
+    expect(parsed.ramadanLogs).toEqual([
+      {
+        day: '2026-02-20',
+        kind: 'fast',
+        status: 'done',
+        loggedAt: 1_740_000_000_000,
+        updatedAt: 1_740_000_000_000,
+      },
     ]);
     expect(parsed.counts).toEqual(counts);
   });

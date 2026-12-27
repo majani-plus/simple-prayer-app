@@ -5,7 +5,7 @@
 
 import { PRAYERS, QADA_EVENT_TYPES } from '../../domain/types';
 import migrationBundle from '../migrations/migrations';
-import { exemptPeriods, prayerLogs, qadaDebts, qadaEvents } from '../schema';
+import { exemptPeriods, prayerLogs, qadaDebts, qadaEvents, ramadanLogs } from '../schema';
 import { createTestDb, readMigrationJournal, readMigrationStatements, type TestDb } from './testDb';
 
 interface TableInfoRow {
@@ -55,7 +55,13 @@ describe('generated migrations', () => {
 
   it('creates every table in the data model', () => {
     expect(tableNames()).toEqual(
-      expect.arrayContaining(['exempt_periods', 'prayer_logs', 'qada_debts', 'qada_events'])
+      expect.arrayContaining([
+        'exempt_periods',
+        'prayer_logs',
+        'qada_debts',
+        'qada_events',
+        'ramadan_logs',
+      ])
     );
   });
 
@@ -230,5 +236,21 @@ describe('qada_events', () => {
     expect(row.delta).toBe(-1);
     expect(row.meta).toBeNull();
     expect(indexes('qada_events').map((index) => index.name)).toContain('qada_events_at_idx');
+  });
+});
+
+describe('ramadan_logs', () => {
+  it('holds one row per day and kind', () => {
+    const row = { day: '2027-02-16', status: 'done', loggedAt: 1, updatedAt: 1 } as const;
+    harness.db.insert(ramadanLogs).values({ ...row, kind: 'fast' }).run();
+    harness.db.insert(ramadanLogs).values({ ...row, kind: 'taraweeh' }).run();
+    expect(() => harness.db.insert(ramadanLogs).values({ ...row, kind: 'fast' }).run()).toThrow();
+  });
+
+  it('arrives after the first migration, so an existing install only gains a table', () => {
+    const [first, second] = readMigrationJournal();
+    expect(second.tag).toBe('0001_ramadan_logs');
+    // drizzle applies a migration only when it is newer than the last one it applied.
+    expect(second.when).toBeGreaterThan(first.when);
   });
 });

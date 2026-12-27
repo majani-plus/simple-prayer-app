@@ -1,8 +1,8 @@
 /**
  * Drizzle schema — the single source of truth for the on-device SQLite database.
  *
- * This module owns the physical shape of the four persisted tables (`prayer_logs`,
- * `exempt_periods`, `qada_debts`, `qada_events`) and nothing else: no queries, no
+ * This module owns the physical shape of the five persisted tables (`prayer_logs`,
+ * `exempt_periods`, `qada_debts`, `qada_events`, `ramadan_logs`) and nothing else: no queries, no
  * connection handling, no business rules. It is imported both by the app (via
  * `client.ts`) and by `drizzle-kit` when generating migrations, so it must stay free
  * of React Native / Expo imports.
@@ -24,7 +24,14 @@
 
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import type { ExemptPeriod, Prayer, PrayerDay, PrayerLog, QadaEventType } from '../domain/types';
+import type {
+  ExemptPeriod,
+  Prayer,
+  PrayerDay,
+  PrayerLog,
+  QadaEventType,
+  RamadanLog,
+} from '../domain/types';
 
 /** The statuses that can actually be persisted — `unlogged` is the absence of a row. */
 export type LoggedPrayerStatus = PrayerLog['status'];
@@ -110,6 +117,29 @@ export const qadaEvents = sqliteTable(
   (table) => [index('qada_events_at_idx').on(table.at)]
 );
 
+/**
+ * Marked fasts and Taraweeh prayers (D220). `status` only ever holds `done`; no row means not
+ * marked, exactly as in `prayer_logs`. Deliberately a table of its own: nothing that computes
+ * streaks, stats or qada reads it, so a fast can never be counted by any of them.
+ */
+export const ramadanLogs = sqliteTable(
+  'ramadan_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Prayer day as `YYYY-MM-DD`. Taraweeh belongs to the day whose Isha it follows. */
+    day: text('day').$type<PrayerDay>().notNull(),
+    /** `fast` | `taraweeh`. */
+    kind: text('kind').$type<RamadanLog['kind']>().notNull(),
+    /** Always `done` today. */
+    status: text('status').$type<RamadanLog['status']>().notNull(),
+    /** Epoch ms the row was first written. */
+    loggedAt: integer('logged_at').notNull(),
+    /** Epoch ms of the last edit. */
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (table) => [uniqueIndex('ramadan_logs_day_kind_unique').on(table.day, table.kind)]
+);
+
 /** Row shapes, for the query layer. `Insert` variants have optional defaulted columns. */
 export type PrayerLogRow = typeof prayerLogs.$inferSelect;
 export type PrayerLogInsert = typeof prayerLogs.$inferInsert;
@@ -119,6 +149,7 @@ export type QadaDebtRow = typeof qadaDebts.$inferSelect;
 export type QadaDebtInsert = typeof qadaDebts.$inferInsert;
 export type QadaEventRow = typeof qadaEvents.$inferSelect;
 export type QadaEventInsert = typeof qadaEvents.$inferInsert;
+export type RamadanLogRow = typeof ramadanLogs.$inferSelect;
 
 /** The full schema object passed to `drizzle()` so relational queries stay typed. */
 export const schema = {
@@ -126,6 +157,7 @@ export const schema = {
   exemptPeriods,
   qadaDebts,
   qadaEvents,
+  ramadanLogs,
 };
 
 export type Schema = typeof schema;

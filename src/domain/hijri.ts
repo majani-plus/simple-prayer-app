@@ -600,6 +600,21 @@ export function toHijri(day: PrayerDay, offsetDays: number): HijriDate {
   return hijriFromDayNumber(dayNumber);
 }
 
+/** Ramadan is the ninth Hijri month. */
+export const RAMADAN_MONTH = 9;
+
+/**
+ * Whether a prayer day is in Ramadan, by the same Hijri date the app shows. The one definition:
+ * Ramadan mode (`domain/ramadan`) and the review prompt both use it.
+ *
+ * @param day - Prayer day (`YYYY-MM-DD`).
+ * @param offsetDays - The user's Hijri date shift.
+ * @throws RangeError on malformed input, as {@link toHijri}.
+ */
+export function isRamadan(day: PrayerDay, offsetDays: number): boolean {
+  return toHijri(day, offsetDays).month === RAMADAN_MONTH;
+}
+
 // ---------------------------------------------------------------------------
 // Formatting (structural — never English)
 // ---------------------------------------------------------------------------

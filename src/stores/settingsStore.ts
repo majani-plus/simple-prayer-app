@@ -44,6 +44,7 @@ import {
 } from '../domain/notificationPlan';
 import {
   PRAYERS,
+  RAMADAN_MODES,
   TRACKING_MODES,
   type AdhanVoice,
   type AppLocation,
@@ -57,6 +58,7 @@ import {
   type PrayerDay,
   type PrayerOffsets,
   type PrayerReminderSettings,
+  type RamadanMode,
   type ReminderSettings,
   type ReminderSound,
   type StreakMode,
@@ -202,6 +204,8 @@ export function createDefaultSettings(): AppSettings {
     // this, which is the "skipping is the old path" rule of the onboarding header.
     trackingMode: 'detailed',
     simpleModeSince: null,
+    // On by itself, off by itself (D220): it shows nothing outside Ramadan.
+    ramadanMode: 'auto',
     simpleQadaMadeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     // Off — the exemption feature is only surfaced to users who turn it on.
     exemptionModeEnabled: false,
@@ -452,6 +456,7 @@ export function sanitizeSettings(input: unknown): AppSettings {
         : 'detailed',
     simpleModeSince: isValidDay(input.simpleModeSince) ? input.simpleModeSince : null,
     simpleQadaMadeUp: sanitizeMadeUp(input.simpleQadaMadeUp),
+    ramadanMode: pickEnum(input.ramadanMode, RAMADAN_MODES, defaults.ramadanMode),
     exemptionModeEnabled: pickBoolean(input.exemptionModeEnabled, defaults.exemptionModeEnabled),
     exemptionMuteReminders: pickBoolean(
       input.exemptionMuteReminders,
@@ -518,6 +523,7 @@ function selectSettings(state: SettingsStore): AppSettings {
     streakMode: state.streakMode,
     trackingMode: state.trackingMode,
     simpleModeSince: state.simpleModeSince,
+    ramadanMode: state.ramadanMode,
     simpleQadaMadeUp: state.simpleQadaMadeUp,
     exemptionModeEnabled: state.exemptionModeEnabled,
     exemptionMuteReminders: state.exemptionMuteReminders,
@@ -712,6 +718,7 @@ export interface SettingsActions {
   setTrackingMode(mode: TrackingMode, today: PrayerDay): void;
   /** Sets simple mode's made-up count for one prayer; floored, never below zero. */
   setSimpleQadaMadeUp(prayer: Prayer, count: number): void;
+  setRamadanMode(mode: RamadanMode): void;
   setExemptionModeEnabled(enabled: boolean): void;
   /** See `AppSettings.exemptionMuteReminders`; asked on the begin sheet, default `true`. */
   setExemptionMuteReminders(mute: boolean): void;
@@ -859,6 +866,12 @@ export function createSettingsStore(
         setSimpleQadaMadeUp(prayer, count) {
           set((state) => {
             state.simpleQadaMadeUp[prayer] = wholeCount(count);
+          });
+        },
+
+        setRamadanMode(mode) {
+          set((state) => {
+            state.ramadanMode = mode;
           });
         },
 
@@ -1081,6 +1094,9 @@ export const useSimpleModeSince = () => useSettingsStore((s) => s.simpleModeSinc
 /** @returns Simple mode's made-up count per prayer. */
 export const useSimpleQadaMadeUp = () => useSettingsStore((s) => s.simpleQadaMadeUp);
 
+/** @returns Whether Ramadan shows on Today and the widgets (D220). */
+export const useRamadanMode = () => useSettingsStore((s) => s.ramadanMode);
+
 /** @returns The global last-call lead, in minutes before a window closes. */
 export const useNudgeLeadMinutes = () => useSettingsStore((s) => s.nudgeLeadMinutes);
 
@@ -1127,6 +1143,7 @@ const selectActions = (s: SettingsStore): SettingsActions => ({
   setStreakMode: s.setStreakMode,
   setTrackingMode: s.setTrackingMode,
   setSimpleQadaMadeUp: s.setSimpleQadaMadeUp,
+  setRamadanMode: s.setRamadanMode,
   setExemptionModeEnabled: s.setExemptionModeEnabled,
   setExemptionMuteReminders: s.setExemptionMuteReminders,
   setExemptDaysPerMonth: s.setExemptDaysPerMonth,
