@@ -251,6 +251,19 @@ describe('the Hijri offset', () => {
   });
 });
 
+describe('Ramadan on Today (D220)', () => {
+  it('is on until it is turned off, and says which in words', async () => {
+    await renderScreen();
+    const row = () => screen.getByTestId('calculation-ramadan-toggle');
+    expect(row().props.accessibilityState).toMatchObject({ checked: true });
+    await press('calculation-ramadan-toggle');
+    expect(useSettingsStore.getState().ramadanMode).toBe('off');
+    expect(row().props.accessibilityState).toMatchObject({ checked: false });
+    await press('calculation-ramadan-toggle');
+    expect(useSettingsStore.getState().ramadanMode).toBe('auto');
+  });
+});
+
 describe('without a location', () => {
   it('still lets every setting be changed, and says why there are no previews', async () => {
     await renderScreen(null);

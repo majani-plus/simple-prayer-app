@@ -20,6 +20,7 @@ import { PrayerRow } from '@/components/PrayerRow';
 import type { SealPickMeta } from '@/components/PrayerSeal';
 import { SunriseMarker } from '@/components/SunriseMarker';
 import { QadaCard } from '@/components/QadaCard';
+import { RamadanCard } from '@/components/RamadanCard';
 import { SealDismissBoundary } from '@/components/SealDismiss';
 import { TodayGlancePane } from '@/components/TodayGlancePane';
 import { TodayHeader } from '@/components/TodayHeader';
@@ -551,6 +552,18 @@ export default function TodayScreen() {
               also narrows `day`, which the rows now need to name Friday's Dhuhr. */}
       {ready ? (
         <View testID="prayer-rows" style={{ gap: ROW_GAP }}>
+          {/* Iftar, suhoor and the fast's seal, above the prayers in Ramadan (D220). Renders
+              nothing the rest of the year. */}
+          <RamadanCard
+            day={day}
+            times={{
+              maghrib: times.times.maghrib,
+              isha: times.times.isha,
+              nextFajr: today.windows.find((window) => window.prayer === 'isha')?.end ?? null,
+            }}
+            asOf={today.asOf}
+            isExempt={today.isExempt}
+          />
           {PRAYERS.map((prayer) => {
             const isNext = today.isNext(prayer);
             const isCurrent = today.isCurrent(prayer);

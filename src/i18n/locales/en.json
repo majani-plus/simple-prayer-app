@@ -362,6 +362,36 @@
       "closeAction": "Close choices"
     }
   },
+  "ramadan": {
+    "iftar": "Iftar",
+    "suhoorEnds": "Suhoor ends",
+    "arabic": {
+      "iftar": "الإفطار",
+      "suhoorEnds": "السحور"
+    },
+    "seal": {
+      "fast": "Fasted",
+      "taraweeh": "Taraweeh"
+    },
+    "status": {
+      "marked": "marked",
+      "unmarked": "not marked",
+      "exempt": "not required"
+    },
+    "a11y": {
+      "time": "{{name}}, {{time}}",
+      "seal": "{{name}}, {{status}}",
+      "hintMark": "Marks this",
+      "hintUndo": "Clears the mark",
+      "hintExempt": "Nothing to mark on this day",
+      "marked": "{{name}}, marked",
+      "cleared": "{{name}}, mark cleared"
+    },
+    "widget": {
+      "iftar": "Iftar {{time}}",
+      "suhoorEnds": "Suhoor ends {{time}}"
+    }
+  },
   "qada": {
     "title": "Making up prayers",
     "back": "Back",
@@ -726,7 +756,7 @@
         },
         "exemption": {
           "label": "Excused days",
-          "body": "For the days of menstruation and post-natal bleeding, when prayer is lifted from you. Excused days are never counted as missed, never break your streak, and their prayers are not made up later — that is the agreed ruling of all the schools. Reminders pause while they last, and you can choose to keep hearing the adhan. Illness and travel are different: those prayers are still owed, so log those days as usual. (Ramadan fasts are made up as well, but fasting is beyond this app.)",
+          "body": "For the days of menstruation and post-natal bleeding, when prayer is lifted from you. Excused days are never counted as missed, never break your streak, and their prayers are not made up later — that is the agreed ruling of all the schools. Reminders pause while they last, and you can choose to keep hearing the adhan. Illness and travel are different: those prayers are still owed, so log those days as usual. (Fasts missed in Ramadan are made up later. This app does not count them for you.)",
           "teaser": "Days when prayer is not required. Never counted as missed.",
           "a11yHint": "Opens the excused days screen"
         },
@@ -1041,6 +1071,12 @@
         "a11yLabel": "Hijri date adjustment",
         "decrease": "One day earlier",
         "increase": "One day later"
+      },
+      "ramadan": {
+        "title": "Ramadan",
+        "label": "Show Ramadan on Today",
+        "description": "Iftar and suhoor times, and a seal for each fast.",
+        "footer": "It appears when Ramadan starts and goes away after the last fast. If Ramadan starts on another day where you live, change the Hijri date above."
       },
       "sign": {
         "plus": "+{{value}}",

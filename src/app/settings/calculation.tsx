@@ -16,7 +16,7 @@ import { PaperBackground } from '@/components/PaperBackground';
 import { PressableScale } from '@/components/PressableScale';
 import { SectionDivider } from '@/components/SectionDivider';
 import { SettingGroup } from '@/components/SettingGroup';
-import { SettingRow } from '@/components/SettingRow';
+import { SettingRow, SettingSwitchRow } from '@/components/SettingRow';
 import { SettingStepperRow } from '@/components/SettingStepperRow';
 import { todayDay } from '@/domain/dates';
 import { MAX_HIJRI_OFFSET, formatHijri, toHijri } from '@/domain/hijri';
@@ -32,6 +32,7 @@ import {
   MAX_PRAYER_OFFSET_MINUTES,
   useCalculationSettings,
   useLocation,
+  useRamadanMode,
   useSettingsActions,
 } from '@/stores/settingsStore';
 import { useLayout } from '@/hooks/useLayout';
@@ -109,7 +110,8 @@ export default function CalculationSettingsScreen() {
 
   const location = useLocation();
   const calculation = useCalculationSettings();
-  const { setCalculation, setPrayerOffset, setHijriOffset } = useSettingsActions();
+  const { setCalculation, setPrayerOffset, setHijriOffset, setRamadanMode } = useSettingsActions();
+  const ramadanOn = useRamadanMode() !== 'off';
 
   const [methodOpen, setMethodOpen] = useState(false);
   const [latitudeOpen, setLatitudeOpen] = useState(false);
@@ -504,6 +506,23 @@ export default function CalculationSettingsScreen() {
             accessibilityLabel={t('settings.calculation.hijri.a11yLabel')}
             decreaseLabel={t('settings.calculation.hijri.decrease')}
             increaseLabel={t('settings.calculation.hijri.increase')}
+          />
+        </SettingGroup>
+
+        {/* ---- Ramadan (D220) --------------------------------------------------------------- */}
+        <SettingGroup
+          testID="calculation-ramadan-group"
+          title={t('settings.calculation.ramadan.title')}
+          footer={t('settings.calculation.ramadan.footer')}
+        >
+          <SettingSwitchRow
+            testID="calculation-ramadan-toggle"
+            label={t('settings.calculation.ramadan.label')}
+            description={t('settings.calculation.ramadan.description')}
+            value={ramadanOn}
+            onLabel={t('settings.on')}
+            offLabel={t('settings.off')}
+            onValueChange={(on) => setRamadanMode(on ? 'auto' : 'off')}
           />
         </SettingGroup>
 
