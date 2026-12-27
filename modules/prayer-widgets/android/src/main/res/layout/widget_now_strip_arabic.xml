@@ -18,8 +18,11 @@
   where TextView ignores resource fonts, so on a device these lines are the system face and only
   textStyle carries the hierarchy.
 
-  The caption yields first when width runs out, then the name shrinks. Same view ids as
-  widget_now.xml, so WidgetRenderer.buildNow binds both faces. forceDarkAllowed pins the
+  The sizes here are the full ones. WidgetRenderer works out what fits the strip it is drawing and
+  sets the sizes itself (D222): a line shrinks whole, and what still does not fit is left out, never
+  cut. The caption and the Arabic companion yield first, then buddies; the name and the countdown
+  never do. Same view ids as widget_now.xml, so WidgetRenderer.buildNow binds both faces.
+  forceDarkAllowed pins the
   runtime-tinted palette against OEM force-dark repainting. The Arabic variant
   (widget_now_strip_arabic.xml) is DERIVED — regenerate with `bun scripts/derive-arabic-layouts.ts`.
 -->
@@ -76,9 +79,6 @@
           android:fontFamily="@font/noto_naskh_arabic_600semibold"
           android:textStyle="bold"
           android:textSize="23dp"
-          android:autoSizeTextType="uniform"
-          android:autoSizeMinTextSize="17.5dp"
-          android:autoSizeMaxTextSize="23dp"
           android:includeFontPadding="false"
           android:maxLines="1"
           android:ellipsize="end" />

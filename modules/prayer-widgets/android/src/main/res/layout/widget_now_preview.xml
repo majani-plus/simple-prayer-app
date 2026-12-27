@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Widget-picker preview ONLY — the manuscript miniature with sample content, self-tinted in
      the light palette (the live layout is runtime-tinted whites; see D103 for why the sample
-     strings are module resources).
+     strings are module resources). Nothing sizes a preview at runtime, so the names are smaller here
+     than their full size on the widget, to fit side by side; and fallbackLineSpacing is off on the
+     countdown, whose Arabic-Indic digits would otherwise push the seals off the card (D222).
      The Arabic twin in res/layout-ar/ (same basename, so previewLayout needs no edit) is
      DERIVED — regenerate with `bun scripts/derive-arabic-layouts.ts`; never edit it by hand. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -26,8 +28,8 @@
     android:gravity="center_horizontal"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
-    android:paddingTop="13dp"
-    android:paddingBottom="12dp">
+    android:paddingTop="10dp"
+    android:paddingBottom="9dp">
 
     <LinearLayout
       android:layout_width="wrap_content"
@@ -45,20 +47,24 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/lora_600semibold"
-        android:textSize="23sp"
+        android:textSize="18dp"
         android:textColor="#2B2115"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:text="@string/preview_maghrib" />
       <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="7dp"
         android:fontFamily="@font/amiri_400regular"
-        android:textSize="19sp"
+        android:textSize="15dp"
         android:textColor="#716241"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:text="@string/preview_arabic" />
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="8dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="6dp" />
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
@@ -110,8 +116,11 @@
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:fontFamily="@font/lora_700bold"
-          android:textSize="32sp"
+          android:textSize="30dp"
           android:textColor="#5A4413"
+          android:includeFontPadding="false"
+          android:fallbackLineSpacing="false"
+          android:maxLines="1"
           android:text="@string/preview_countdown" />
         <LinearLayout
           android:layout_width="wrap_content"
@@ -184,7 +193,7 @@
         android:src="@drawable/card_shape"
         android:tint="#59A67C2E" />
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="8dp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="6dp" />
 
     <LinearLayout
       android:layout_width="wrap_content"
