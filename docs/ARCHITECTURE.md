@@ -100,6 +100,8 @@ exempt_periods id, start_day, end_day (nullable = open-ended), created_at; index
 qada_debts    prayer PRIMARY KEY, count, updated_at            # current outstanding
 qada_events   id, type (tick|add|estimateSet|manualSet|forgive|forgiveUndo),
               prayer (nullable), delta, at, meta(json)         # audit trail; forgiveness archive lives here
+ramadan_logs  id, day, kind (fast|taraweeh), status, logged_at, updated_at   UNIQUE(day, kind);
+              absence of row = not marked; never read by streaks, stats, qada or widgets (D220)
 settings      → NOT in SQLite; MMKV via zustand persist
 ```
 

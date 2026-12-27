@@ -1,7 +1,10 @@
-# Ramadan 2027: proposed scope
+# Ramadan 2027: scope
 
-**Status: proposal. Nothing here is built.** The owner approves or changes this, then `feat/ramadan`
-builds what is approved. Decision IDs from D195.
+**Status: approved on 2026-12-27 and built as D220.** This file is the original proposal, kept for
+its reasoning. Where it differs from D220, D220 is right. The main differences: one card on Today
+holds the time and the seals (not a hero line plus a sixth row), Taraweeh is in the first version,
+and the home screen widgets and watch apps show the iftar and suhoor times. The "fasts to make up"
+counter comes after Eid.
 
 **Dates.** Ramadan 1448 starts around **8 Feb 2027**. The release must be in both stores by about
 **1 Feb**, so the release cut is about **10 Jan 2027**.

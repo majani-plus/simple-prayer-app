@@ -13,6 +13,12 @@ would recognise, not commit subjects.
 
 ### Added
 
+- **Ramadan on Today:** during Ramadan a card under the hero shows when iftar is, and at night when
+  suhoor ends. It has a seal for the fast, and after Isha one for Taraweeh. An empty seal says "not
+  marked", nothing else. It comes and goes by itself with the Hijri date, and Settings → Prayer times
+  can turn it off.
+- **Iftar and suhoor times** on the home screen widgets and in the watch apps during Ramadan.
+
 ### Changed
 
 ### Fixed
