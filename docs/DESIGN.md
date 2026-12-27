@@ -84,9 +84,10 @@ Shipped: the tile at 0.8 opacity on light paper, re-inked in `textureInk` at 0.5
 - Press feedback everywhere, sized to the surface (D74): compact controls (seals, pills, chips, steppers) scale 0.9–0.95, 120ms; full-width rows and cards (settings rows, option cards) do NOT scale — even 0.98 reads as the screen wobbling at that width — they dim to 0.7 opacity instead, same duration and easing.
 - **Haptics fire on the press, never on touch-down.** The selection tick rides `onPress` (the committed tap), so a finger that lands on a seal and scrolls away stays silent. One haptic per action: a pick gets the host surface's confirm haptic (Success on Today, Medium impact on repair surfaces) and no tick under it; opening the pill gets the tick alone.
 
-### Ramadan card (D220)
+### Ramadan card (D220, D221)
 
-One `Card` (border `mid`) between the hero and the Fajr row, on Ramadan days only. Leading: the
+One `Card` (border `mid`) on Ramadan days only: above the Fajr row by day, and directly under the
+Isha row from Isha until Fajr, so the prayer that is due stays on screen. Leading: the
 name in the row-name face with its Arabic companion ("Iftar", "Suhoor ends"), under it the time at
 the current row's size and weight, then the countdown as an accent caption. Trailing: one or two
 48px seals with a word under each, the last one on the same vertical line as the row seals below.

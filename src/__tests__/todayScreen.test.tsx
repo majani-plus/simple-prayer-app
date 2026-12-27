@@ -32,6 +32,7 @@ import { unloggedDayRecord } from '../domain/streaks';
 import { PRAYERS, type DayRecord, type ExemptPeriod } from '../domain/types';
 import { initI18n } from '../i18n';
 import { useLocationStore } from '../stores/locationStore';
+import { useRamadanStore } from '../stores/ramadanStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { paperLight } from '../theme';
 import * as formatTimeModule from '../utils/formatTime';
@@ -1397,6 +1398,46 @@ describe('Friday’s midday prayer (D75)', () => {
     expect(row.getByText('Dhuhr')).toBeTruthy();
     expect(row.getByText('الظهر')).toBeTruthy();
     expect(screen.queryByText('Jumu’ah · Dhuhr')).toBeNull();
+  });
+});
+
+describe('where the Ramadan card sits (D220, D221)', () => {
+  const RAMADAN_DAY = '2027-02-16';
+  const order = () =>
+    within(screen.getByTestId('prayer-rows'))
+      .getAllByTestId(/^(prayer-row-(fajr|maghrib|isha)|ramadan-card|midnight-marker)$/)
+      .map((node) => node.props.testID as string);
+
+  beforeEach(() => {
+    mockRecord.current = unloggedDayRecord(RAMADAN_DAY);
+    useRamadanStore.setState({ marks: {}, loadDay: jest.fn() });
+  });
+
+  it('is above the prayers until Isha, then directly under Isha', async () => {
+    const isha = getPrayerWindows(
+      RAMADAN_DAY,
+      LOCATION,
+      useSettingsStore.getState().calculation
+    )[4].start.getTime();
+
+    await renderScreen(new Date(isha - 10 * 60 * 1000));
+    expect(order()).toEqual([
+      'ramadan-card',
+      'prayer-row-fajr',
+      'prayer-row-maghrib',
+      'prayer-row-isha',
+      'midnight-marker',
+    ]);
+
+    await screen.unmount();
+    await renderScreen(new Date(isha + 10 * 60 * 1000));
+    expect(order()).toEqual([
+      'prayer-row-fajr',
+      'prayer-row-maghrib',
+      'prayer-row-isha',
+      'ramadan-card',
+      'midnight-marker',
+    ]);
   });
 });
 

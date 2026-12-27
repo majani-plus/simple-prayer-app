@@ -451,6 +451,20 @@ export default function TodayScreen() {
     gap: spacing.lg,
   };
 
+  // Iftar, suhoor and the fast's seal (D220). Renders nothing outside Ramadan.
+  const ramadanCard = ready ? (
+    <RamadanCard
+      day={day}
+      times={{
+        maghrib: times.times.maghrib,
+        isha: times.times.isha,
+        nextFajr: today.windows.find((window) => window.prayer === 'isha')?.end ?? null,
+      }}
+      asOf={today.asOf}
+      isExempt={today.isExempt}
+    />
+  ) : null;
+
   /**
    * The reward loop, in one piece: header, hero, the five rows, yesterday, qada, footer.
    *
@@ -552,18 +566,9 @@ export default function TodayScreen() {
               also narrows `day`, which the rows now need to name Friday's Dhuhr. */}
       {ready ? (
         <View testID="prayer-rows" style={{ gap: ROW_GAP }}>
-          {/* Iftar, suhoor and the fast's seal, above the prayers in Ramadan (D220). Renders
-              nothing the rest of the year. */}
-          <RamadanCard
-            day={day}
-            times={{
-              maghrib: times.times.maghrib,
-              isha: times.times.isha,
-              nextFajr: today.windows.find((window) => window.prayer === 'isha')?.end ?? null,
-            }}
-            asOf={today.asOf}
-            isExempt={today.isExempt}
-          />
+          {/* Above the prayers by day; under Isha once it starts, so the prayer that is due
+              stays on screen (D221). */}
+          {today.hasStarted('isha') ? null : ramadanCard}
           {PRAYERS.map((prayer) => {
             const isNext = today.isNext(prayer);
             const isCurrent = today.isCurrent(prayer);
@@ -624,6 +629,7 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
+                {prayer === 'isha' && today.hasStarted('isha') ? ramadanCard : null}
                 {/* Islamic midnight closes the list (D216), the same rule with a moon. Only
                       when it falls after Isha: at high latitudes in summer Isha can be later,
                       and a line above its own row would break the time order. The Isha
