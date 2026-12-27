@@ -70,6 +70,7 @@ import { setAdhanPlaying } from '@/services/adhanPlayback';
 import { DEFAULT_ADHAN_VOICE, adhanSoundFile, type SoundPlatform } from '@/domain/adhanVoices';
 
 import type { AdhanVoice } from '@/domain/types';
+import type { AudioPlayer } from 'expo-audio';
 
 import { ADHAN_ASSETS } from './adhanAssets';
 
@@ -81,6 +82,15 @@ function currentPlatform(): SoundPlatform {
 /** The bundled asset a voice plays here — the same file its notification will use. */
 function assetFor(voice: AdhanVoice): number {
   return ADHAN_ASSETS[adhanSoundFile(voice, currentPlatform())];
+}
+
+/**
+ * Back to the takbir. `seekTo` is async, so if the screen closes and the player is released while
+ * the seek is still queued, it rejects *after* the caller's `try` has finished. There is nothing
+ * left to rewind then, so the rejection is dropped here rather than reported as a crash.
+ */
+function rewind(player: AudioPlayer): void {
+  player.seekTo(0).catch(() => undefined);
 }
 
 /** What the screen needs to draw the control and drive it. */
@@ -130,7 +140,7 @@ export function useAdhanPreview(): AdhanPreview {
     try {
       playerRef.current.pause();
       // Rewind, so the next press starts at the takbir rather than wherever it was abandoned.
-      playerRef.current.seekTo(0);
+      rewind(playerRef.current);
     } catch {
       // A player already released by unmount throws; there is nothing left to stop.
     }
@@ -164,7 +174,7 @@ export function useAdhanPreview(): AdhanPreview {
             playerRef.current.replace(assetFor(voice));
             loadedRef.current = voice;
           }
-          playerRef.current.seekTo(0);
+          rewind(playerRef.current);
           playerRef.current.play();
         } catch {
           // No audio route, or a player released mid-press. Nothing plays and nothing breaks; the
