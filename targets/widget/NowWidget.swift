@@ -138,6 +138,9 @@ struct NowSmallView: View {
           .foregroundStyle(c("ink"))
           .lineLimit(1)
           .minimumScaleFactor(0.6)
+          // The seals' height, so nothing above moves. The text keeps its own: Noto Naskh's line is
+          // taller than this box, and a height to fit into would shrink it to 9pt.
+          .fixedSize(horizontal: false, vertical: true)
           .frame(height: 16)
       } else {
         dotsStrip(c: c)
