@@ -91,7 +91,7 @@ The app and its relay are open source. Anyone can read the code to see what they
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
-### App Store — What's New (1.9.0)
+### App Store — What's New (1.9.1)
 
 ```
 • During Ramadan, Today shows when iftar is, and at night when suhoor ends. You can mark each fast, and Taraweeh.

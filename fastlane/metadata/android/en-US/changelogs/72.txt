@@ -1,0 +1,4 @@
+• During Ramadan, Today shows when iftar is, and at night when suhoor ends. You can mark each fast, and Taraweeh.
+• The home screen widgets and the watch apps show these times too.
+• You can turn this off in Settings, under "Prayer times".
+• Home screen widgets no longer cut off prayer names and times.
