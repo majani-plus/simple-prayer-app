@@ -381,7 +381,7 @@
     "a11y": {
       "time": "{{name}}, {{time}}",
       "seal": "{{name}}, {{status}}",
-      "hintMark": "Marks this",
+      "hintMark": "Marks {{name}}",
       "hintUndo": "Clears the mark",
       "hintExempt": "Nothing to mark on this day",
       "marked": "{{name}}, marked",
