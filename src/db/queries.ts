@@ -39,6 +39,7 @@ import {
   prayerLogs,
   qadaDebts,
   qadaEvents,
+  ramadanLogs,
   type ExemptPeriodRow,
   type PrayerLogRow,
   type QadaEventRow,
@@ -59,6 +60,8 @@ import {
   type QadaDebts,
   type QadaEvent,
   type QadaEventType,
+  type RamadanKind,
+  type RamadanLog,
 } from '../domain/types';
 
 // ---------------------------------------------------------------------------
@@ -846,4 +849,64 @@ export function latestForgiveEvent(db: SyncDatabase): QadaEvent | null {
     .all();
   const row = rows[0];
   return row === undefined ? null : toQadaEvent(row);
+}
+
+// ---------------------------------------------------------------------------
+// Ramadan logs (D220)
+// ---------------------------------------------------------------------------
+
+/**
+ * Marks or clears one fast or Taraweeh. Clearing deletes the row: not marked is the absence of a
+ * record, as for prayers. Marking twice keeps the first `loggedAt`.
+ *
+ * @param db - Database or transaction handle.
+ * @param day - Prayer day (`YYYY-MM-DD`).
+ * @param kind - `fast` or `taraweeh`.
+ * @param done - `true` marks, `false` clears.
+ * @param opts - Clock override.
+ * @throws RangeError if `day` is not a valid date.
+ */
+export function setRamadanLog(
+  db: SyncDatabase,
+  day: PrayerDay,
+  kind: RamadanKind,
+  done: boolean,
+  opts: ClockOptions = {}
+): void {
+  assertDay(day, 'day');
+  if (!done) {
+    db.delete(ramadanLogs)
+      .where(and(eq(ramadanLogs.day, day), eq(ramadanLogs.kind, kind)))
+      .run();
+    return;
+  }
+  const now = assertInstant(opts.now ?? Date.now(), 'opts.now');
+  db.insert(ramadanLogs)
+    .values({ day, kind, status: 'done', loggedAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: [ramadanLogs.day, ramadanLogs.kind],
+      set: { status: 'done', updatedAt: now },
+    })
+    .run();
+}
+
+/**
+ * @param db - Database or transaction handle.
+ * @param day - Only this prayer day; omitted, every stored log.
+ * @returns Marked fasts and Taraweeh prayers, ascending by day, the fast first.
+ */
+export function listRamadanLogs(db: SyncDatabase, day?: PrayerDay): RamadanLog[] {
+  return db
+    .select()
+    .from(ramadanLogs)
+    .where(day === undefined ? undefined : eq(ramadanLogs.day, day))
+    .orderBy(asc(ramadanLogs.day), asc(ramadanLogs.kind))
+    .all()
+    .map((row) => ({
+      day: row.day,
+      kind: row.kind,
+      status: row.status,
+      loggedAt: row.loggedAt,
+      updatedAt: row.updatedAt,
+    }));
 }

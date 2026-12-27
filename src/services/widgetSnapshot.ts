@@ -38,7 +38,8 @@ import { addDays, daysBetween } from '../domain/dates';
 import { prayerNameKey } from '../domain/prayerNames';
 import { computeDayTimes, getCurrentPrayerDay, type TimesLocation } from '../domain/prayerTimes';
 import { formatHijri, toHijri } from '../domain/hijri';
-import { PRAYERS, type CalculationSettings, type DayTimes, type Prayer, type PrayerDay, type PrayerStatus } from '../domain/types';
+import { ramadanDay } from '../domain/ramadan';
+import { PRAYERS, type CalculationSettings, type DayTimes, type Prayer, type PrayerDay, type PrayerStatus, type RamadanMode } from '../domain/types';
 import { WINDOW_END_MARKER } from '../domain/windows';
 import { formatTime, type TimeFormatPreference } from '../utils/formatTime';
 import { formatDate, formatNumber } from '../i18n/numerals';
@@ -112,6 +113,14 @@ export interface WidgetDay {
   sunriseAt: number | null;
   /** Sunrise as display text, `null` alongside {@link sunriseAt}. */
   sunriseText: string | null;
+  /**
+   * "Iftar 5:20 pm", on a day of Ramadan while Ramadan mode is on (D220). Optional, and absent
+   * the rest of the year: a reader draws {@link ramadanLineAt} when there is one and is otherwise
+   * exactly what it was, so the snapshot's version does not move.
+   */
+  iftarText?: string;
+  /** "Suhoor ends 5:35 am", for the night before a day of Ramadan. Same rules. */
+  suhoorText?: string;
   /** The five prayers in canonical order. */
   prayers: WidgetDayPrayer[];
 }
@@ -218,6 +227,8 @@ export interface WidgetSnapshotDeps {
   theme: 'system' | 'light' | 'dark';
   /** The user's Hijri offset in days (±2). */
   hijriOffset: number;
+  /** Whether the Ramadan line is offered (D220). Omitted means it is not. */
+  ramadanMode?: RamadanMode;
   /** Statuses for a day, or `undefined` when the log has nothing (→ all unlogged). */
   statusesFor: (day: PrayerDay) => Record<Prayer, PrayerStatus> | undefined;
   /**
@@ -348,6 +359,8 @@ export function buildWidgetSnapshot(
       };
     });
 
+    const ramadan = ramadanDay(day, deps.hijriOffset, deps.ramadanMode ?? 'off');
+
     days.push({
       day,
       startsAt: times.times.fajr.getTime(),
@@ -357,6 +370,16 @@ export function buildWidgetSnapshot(
       isExempt,
       sunriseAt: sunrise === null ? null : sunrise.getTime(),
       sunriseText: sunrise === null ? null : timeText(sunrise),
+      ...(ramadan.fasting
+        ? { iftarText: deps.translate('ramadan.widget.iftar', { time: timeText(times.times.maghrib) }) }
+        : {}),
+      ...(ramadan.fastingTomorrow
+        ? {
+            suhoorText: deps.translate('ramadan.widget.suhoorEnds', {
+              time: timeText(nextTimes.times.fajr),
+            }),
+          }
+        : {}),
       prayers,
     });
   }
@@ -587,3 +610,21 @@ export function widgetHeroAt(
   };
 }
 
+/**
+ * The Ramadan line at an instant (D220): iftar from Fajr until Maghrib, the end of suhoor from
+ * Maghrib until the next Fajr, and nothing on an ordinary day.
+ *
+ * This is the rule the native readers mirror (`ramadanLine` in Swift and in both Kotlin twins). It
+ * reads the segment rather than the clock, so it turns over exactly when the hero does.
+ *
+ * @param snapshot - The snapshot being drawn.
+ * @param now - Epoch ms.
+ * @returns The display text, or `null` when there is no line.
+ */
+export function ramadanLineAt(snapshot: WidgetSnapshot, now: number): string | null {
+  const segment = segmentAt(snapshot, now);
+  const day = snapshot.days.find((entry) => entry.day === segment?.day);
+  if (segment === null || day === undefined) return null;
+  const night = segment.current === 'maghrib' || segment.current === 'isha';
+  return (night ? day.suhoorText : day.iftarText) ?? null;
+}

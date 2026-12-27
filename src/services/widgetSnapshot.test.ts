@@ -17,6 +17,7 @@ import {
   WIDGET_SNAPSHOT_DAYS,
   WIDGET_SNAPSHOT_VERSION,
   type WidgetSnapshotDeps,
+  ramadanLineAt,
 } from './widgetSnapshot';
 import type { TimesLocation } from '../domain/prayerTimes';
 import * as formatTimeModule from '../utils/formatTime';
@@ -506,3 +507,77 @@ describe('widgetHeroAt — the widget state at time T (D190)', () => {
   });
 });
 
+
+describe('the Ramadan line (D220)', () => {
+  // 7 Feb 2027 is the last evening of Shaʿban, 8 Feb the first fast, 8 Mar the last, 9 Mar Eid.
+  const from = (iso: string, overrides: Partial<WidgetSnapshotDeps> = {}) => {
+    const built = buildWidgetSnapshot(
+      { now: new Date(iso), location: AMSTERDAM, calculation: CALCULATION },
+      deps({ ramadanMode: 'auto', ...overrides })
+    );
+    if (built === null) throw new Error('fixture snapshot did not build');
+    return built;
+  };
+  const dayOf = (snapshot: ReturnType<typeof from>, day: string) => {
+    const found = snapshot.days.find((entry) => entry.day === day);
+    if (found === undefined) throw new Error(`no ${day}`);
+    return found;
+  };
+  const row = (snapshot: ReturnType<typeof from>, day: string, prayer: Prayer) => {
+    const found = dayOf(snapshot, day).prayers.find((entry) => entry.prayer === prayer);
+    if (found === undefined) throw new Error(`no ${prayer}`);
+    return found;
+  };
+
+  it('names iftar until Maghrib, then the end of suhoor until Fajr', () => {
+    const snapshot = from('2027-02-16T12:00:00Z');
+    const maghrib = row(snapshot, '2027-02-16', 'maghrib');
+    const nextFajr = row(snapshot, '2027-02-17', 'fajr');
+    const iftar = `ramadan.widget.iftar(${maghrib.timeText})`;
+    const suhoor = `ramadan.widget.suhoorEnds(${nextFajr.timeText})`;
+
+    expect(ramadanLineAt(snapshot, row(snapshot, '2027-02-16', 'fajr').at)).toBe(iftar);
+    // The sunrise gap has no current prayer, and is still the middle of a fast.
+    expect(ramadanLineAt(snapshot, (dayOf(snapshot, '2027-02-16').sunriseAt ?? 0) + 60_000)).toBe(iftar);
+    expect(ramadanLineAt(snapshot, maghrib.at - 1)).toBe(iftar);
+    expect(ramadanLineAt(snapshot, maghrib.at)).toBe(suhoor);
+    expect(ramadanLineAt(snapshot, nextFajr.at - 1)).toBe(suhoor);
+  });
+
+  it('starts with suhoor on the last evening of Shaʿban and ends with iftar on the last fast', () => {
+    const start = from('2027-02-07T12:00:00Z');
+    expect(ramadanLineAt(start, row(start, '2027-02-07', 'dhuhr').at)).toBeNull();
+    expect(ramadanLineAt(start, row(start, '2027-02-07', 'isha').at)).toContain('suhoorEnds');
+
+    const end = from('2027-03-08T12:00:00Z');
+    expect(ramadanLineAt(end, row(end, '2027-03-08', 'asr').at)).toContain('iftar');
+    expect(ramadanLineAt(end, row(end, '2027-03-08', 'isha').at)).toBeNull();
+    expect(ramadanLineAt(end, row(end, '2027-03-09', 'asr').at)).toBeNull();
+  });
+
+  it('follows the Hijri day shift', () => {
+    const shifted = from('2027-03-09T12:00:00Z', { hijriOffset: -1 });
+    expect(ramadanLineAt(shifted, row(shifted, '2027-03-09', 'asr').at)).toContain('iftar');
+  });
+
+  it('writes nothing at all outside Ramadan, or with the mode off', () => {
+    const off = from('2027-02-16T12:00:00Z', { ramadanMode: 'off' });
+    for (const snapshot of [off, from('2026-08-25T12:00:00Z')]) {
+      expect(JSON.stringify(snapshot)).not.toMatch(/iftarText|suhoorText/);
+    }
+    expect(ramadanLineAt(off, off.generatedAt)).toBeNull();
+    expect(ramadanLineAt(off, 0)).toBeNull();
+  });
+
+  it.each([
+    'targets/widget/SnapshotReader.swift',
+    'targets/watch/EnvelopeReader.swift',
+    'targets/watch-widget/EnvelopeReader.swift',
+    'modules/prayer-widgets/android/src/main/java/expo/modules/prayerwidgets/Snapshot.kt',
+    'wear/src/main/java/app/simpleprayer/wear/Envelope.kt',
+  ])('%s reads both fields', (file) => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+    expect(source).toMatch(/iftarText/);
+    expect(source).toMatch(/suhoorText/);
+  });
+});

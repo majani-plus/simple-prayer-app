@@ -246,6 +246,22 @@
     </LinearLayout>
     </LinearLayout>
 
+    <!-- Ramadan only (D220): "Iftar 5:20 pm" stands where the seals do. 19dp, the seals' height,
+         so nothing above it moves; full width, because autosizing needs a width to fit into. -->
+    <TextView
+      android:id="@+id/ramadan"
+      android:layout_width="match_parent"
+      android:layout_height="19dp"
+      android:gravity="center"
+      android:fontFamily="@font/lora_600semibold"
+      android:textSize="14dp"
+      android:autoSizeTextType="uniform"
+      android:autoSizeMinTextSize="10dp"
+      android:autoSizeMaxTextSize="14dp"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:visibility="gone" />
+
     <LinearLayout
       android:id="@+id/dots"
       android:layout_width="wrap_content"

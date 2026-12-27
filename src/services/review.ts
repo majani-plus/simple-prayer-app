@@ -97,7 +97,7 @@
 
 import { noteSessionMoment } from './supportMoments';
 import { addDays, isValidDay } from '../domain/dates';
-import type { HijriDate } from '../domain/hijri';
+import { RAMADAN_MONTH, type HijriDate } from '../domain/hijri';
 import { PRAYERS, type DayRecord, type PrayerDay, type PrayerStatus } from '../domain/types';
 import {
   DAY_MS,
@@ -284,9 +284,6 @@ export interface ReviewMoment {
 // ---------------------------------------------------------------------------
 // Ramadan
 // ---------------------------------------------------------------------------
-
-/** Ramadan is the ninth Hijri month. */
-const RAMADAN_MONTH = 9;
 
 /**
  * Whether a day is Ramadan's first or last (PRODUCT_SPEC §13).

@@ -153,6 +153,10 @@ internal data class Snapshot(
     val isExempt: Boolean,
     val sunriseAt: Long?,
     val sunriseText: String?,
+    /** "Iftar 5:20 pm" (D220); null outside Ramadan and from older apps. */
+    val iftarText: String?,
+    /** "Suhoor ends 5:35 am" (D220), for the night before a fast. Same rules. */
+    val suhoorText: String?,
     val prayers: List<DayPrayer>
   )
 
@@ -169,6 +173,13 @@ internal data class Snapshot(
 
   /** The segment containing `now` — the same half-open search `segmentAt` runs in TypeScript. */
   fun segmentAt(now: Long): Segment? = segments.firstOrNull { now >= it.from && now < it.to }
+
+  /**
+   * The Ramadan line for a segment, or null on an ordinary day (D220): the end of suhoor from
+   * Maghrib to Fajr, iftar the rest of the day. The twin of TypeScript's `ramadanLineAt`.
+   */
+  fun ramadanLine(day: Day, segment: Segment): String? =
+    if (segment.current == "maghrib" || segment.current == "isha") day.suhoorText else day.iftarText
 
   /** Past this the snapshot must not be drawn (see `WidgetSnapshot.expiresAt`). */
   fun isExpiredAt(now: Long): Boolean = now >= expiresAt
@@ -230,6 +241,8 @@ internal data class Snapshot(
                 isExempt = day.getBoolean("isExempt"),
                 sunriseAt = day.optLongOrNull("sunriseAt"),
                 sunriseText = day.optStringOrNull("sunriseText"),
+                iftarText = day.optStringOrNull("iftarText"),
+                suhoorText = day.optStringOrNull("suhoorText"),
                 prayers = prayers
               )
             )

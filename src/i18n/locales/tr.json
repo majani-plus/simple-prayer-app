@@ -362,6 +362,36 @@
       "closeAction": "Seçenekleri kapat"
     }
   },
+  "ramadan": {
+    "iftar": "İftar",
+    "suhoorEnds": "Sahur bitişi",
+    "arabic": {
+      "iftar": "الإفطار",
+      "suhoorEnds": "السحور"
+    },
+    "seal": {
+      "fast": "Oruç",
+      "taraweeh": "Teravih"
+    },
+    "status": {
+      "marked": "işaretlendi",
+      "unmarked": "işaretlenmedi",
+      "exempt": "gerekmiyor"
+    },
+    "a11y": {
+      "time": "{{name}}, {{time}}",
+      "seal": "{{name}}, {{status}}",
+      "hintMark": "İşaretler",
+      "hintUndo": "İşareti kaldırır",
+      "hintExempt": "Bu gün işaretlenecek bir şey yok",
+      "marked": "{{name}} işaretlendi",
+      "cleared": "{{name}} işareti kaldırıldı"
+    },
+    "widget": {
+      "iftar": "İftar {{time}}",
+      "suhoorEnds": "Sahur bitişi {{time}}"
+    }
+  },
   "qada": {
     "title": "Kaza namazları",
     "back": "Geri",
@@ -726,7 +756,7 @@
         },
         "exemption": {
           "label": "Özel günler",
-          "body": "Adet ve lohusalık günleri içindir; o günlerde namaz senden kaldırılmıştır. Özel günler kaçırılmış sayılmaz, seriyi bozmaz ve o günlerin namazları sonradan kaza edilmez — bütün mezheplerin ortak hükmüdür. Hatırlatmalar bu günler boyunca durur; istersen ezanı duymaya devam edebilirsin. Hastalık ve yolculuk ise farklıdır: o namazlar hâlâ borcundur, o günleri her zamanki gibi işaretle. (Kaçırılan Ramazan oruçları da kaza edilir; oruç bu uygulamanın kapsamı dışındadır.)",
+          "body": "Adet ve lohusalık günleri içindir; o günlerde namaz senden kaldırılmıştır. Özel günler kaçırılmış sayılmaz, seriyi bozmaz ve o günlerin namazları sonradan kaza edilmez — bütün mezheplerin ortak hükmüdür. Hatırlatmalar bu günler boyunca durur; istersen ezanı duymaya devam edebilirsin. Hastalık ve yolculuk ise farklıdır: o namazlar hâlâ borcundur, o günleri her zamanki gibi işaretle. (Ramazan’da tutulmayan oruçlar sonradan kaza edilir. Uygulama bunları senin için saymaz.)",
           "teaser": "Namazın gerekmediği günler. Asla kaçırılmış sayılmaz.",
           "a11yHint": "Özel günler ekranını açar"
         },
@@ -1041,6 +1071,12 @@
         "a11yLabel": "Hicri tarih ayarı",
         "decrease": "Bir gün erken",
         "increase": "Bir gün geç"
+      },
+      "ramadan": {
+        "title": "Ramazan",
+        "label": "Bugün sekmesinde Ramazan’ı göster",
+        "description": "İftar ve sahur vakitleri, bir de her oruç için bir mühür.",
+        "footer": "Ramazan başlayınca görünür, son oruçtan sonra kaybolur. Yaşadığın yerde Ramazan başka bir gün başlıyorsa yukarıdaki hicri tarihi değiştir."
       },
       "sign": {
         "plus": "+{{value}}",

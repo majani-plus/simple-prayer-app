@@ -129,7 +129,22 @@ struct NowSmallView: View {
           .padding(.bottom, 8)
       }
 
-      dotsStrip(c: c)
+      // In Ramadan the foot carries the one time everybody is asking about (D220). It takes the
+      // seals' place rather than a line of its own: this box has no line to give, and the current
+      // prayer keeps its own seal above.
+      if let ramadan = snapshot.ramadanLine(day: day, segment: segment) {
+        Text(ramadan)
+          .font(WidgetFonts.ui(language, 13, weight: .semibold))
+          .foregroundStyle(c("ink"))
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
+          // The seals' height, so nothing above moves. The text keeps its own: Noto Naskh's line is
+          // taller than this box, and a height to fit into would shrink it to 9pt.
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(height: 16)
+      } else {
+        dotsStrip(c: c)
+      }
     }
     // No outer padding: the SYSTEM content margins inset the content (see ScheduleDayView's
     // note) — this also returns the lockscreen accessories their platform insets.
@@ -408,6 +423,9 @@ struct NowStripView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
+        if let ramadan = snapshot.ramadanLine(day: day, segment: segment) {
+          captionText(ramadan, color: c("muted"), language: language)
+        }
       } else if let current, currentStatus == "unlogged", let end = current.windowEndAt {
         // A ticking Text claims the whole proposed width (the classic WidgetKit timer quirk);
         // here that is fine — the seal and badges are fixed, so the timer takes the rest and
@@ -458,7 +476,13 @@ struct NowStripView: View {
     }
   }
 
+  /// The deadline line, with the Ramadan time after it when there is one (D220).
   private func caption(_ text: String, color: Color, language: String) -> some View {
+    let parts = [text, snapshot.ramadanLine(day: day, segment: segment)].compactMap { $0 }
+    return captionText(parts.joined(separator: " · "), color: color, language: language)
+  }
+
+  private func captionText(_ text: String, color: Color, language: String) -> some View {
     Text(text)
       .font(WidgetFonts.ui(language, 14, italic: true))
       .foregroundStyle(color)

@@ -35,7 +35,7 @@ const SHARED: ExportOutcome = {
   fileName: 'simple-prayer-times-2026-08-19.csv',
   uri: 'file:///cache/simple-prayer-times-2026-08-19.csv',
   bytes: 2048,
-  counts: { logs: 12, exemptPeriods: 1, qadaDebts: 5, qadaEvents: 3 },
+  counts: { logs: 12, exemptPeriods: 1, qadaDebts: 5, qadaEvents: 3, ramadanLogs: 0 },
 };
 
 /** Both rows over one controller, exactly as the Settings index composes them. */

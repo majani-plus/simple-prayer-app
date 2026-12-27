@@ -50,8 +50,10 @@ internal object WidgetRenderer {
     if (nowIds.isNotEmpty()) {
       manager.updateAppWidget(nowIds, buildNow(context, snapshot, now, strip = false))
     }
-    if (stripIds.isNotEmpty()) {
-      manager.updateAppWidget(stripIds, buildNow(context, snapshot, now, strip = true))
+    // One at a time: what fits on a strip depends on how wide that one was made.
+    for (id in stripIds) {
+      val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+      manager.updateAppWidget(id, buildNow(context, snapshot, now, strip = true, stripWidthDp = width))
     }
     TransitionAlarms.armNext(context, snapshot, now)
   }
@@ -233,12 +235,14 @@ internal object WidgetRenderer {
    * @param strip the 4×1 face (D182, redesigned by D185): the names over a big countdown on the
    *   leading side, the buddies and a big seal trailing — or the day's five seals when nothing is
    *   markable. No ornament rules. Both layouts share their view ids.
+   * @param stripWidthDp how wide the launcher made this strip; 0 when it does not say.
    */
   private fun buildNow(
     context: Context,
     snapshot: Snapshot?,
     now: Long,
-    strip: Boolean
+    strip: Boolean,
+    stripWidthDp: Int = 0
   ): RemoteViews {
     val usable = usableSnapshot(context, snapshot, now) ?: return buildEmpty(context, stale = snapshot != null)
     val (day, segment) = usable
@@ -430,6 +434,25 @@ internal object WidgetRenderer {
       views.setViewVisibility(R.id.dots, if (sealShown) android.view.View.GONE else android.view.View.VISIBLE)
     }
 
+    // In Ramadan the 2×2's foot carries the iftar or suhoor time in the seals' place, and the 4×1
+    // names it beside the prayer (D220): neither has a line to spare, and the current prayer keeps
+    // its own seal either way.
+    val sealed = current != null && !day.isExempt && heroStatus != null
+    val ramadan = usable.snapshot.ramadanLine(day, segment)?.takeIf { line ->
+      !strip || stripHoldsRamadan(usable, line, subject.name, sealed, arabic, stripWidthDp)
+    }
+    if (ramadan != null) {
+      views.setTextViewText(R.id.ramadan, ramadan)
+      views.setTextColor(R.id.ramadan, palette("ink", night))
+      views.setViewVisibility(R.id.ramadan, android.view.View.VISIBLE)
+      // The 4×1 gives the Arabic companion's room to it: "Suhoor ends 5:35 am" does not fit beside
+      // both names, and a time cut short is worse than no time.
+      views.setViewVisibility(if (strip) R.id.arabic else R.id.dots, android.view.View.GONE)
+    } else {
+      views.setViewVisibility(R.id.ramadan, android.view.View.GONE)
+      if (!strip) views.setViewVisibility(R.id.dots, android.view.View.VISIBLE)
+    }
+
     for ((index, prayer) in day.prayers.withIndex()) {
       val dot = DOTS[index]
       applySealSkin(
@@ -450,6 +473,50 @@ internal object WidgetRenderer {
     }
     views.setOnClickPendingIntent(R.id.root, openAppIntent(context))
     return views
+  }
+
+  /**
+   * Whether a strip this wide can show the Ramadan line with its time whole (D220). The line shrinks
+   * and is then cut from the start, so "…ends 5:35 am" is fine; "…:35 am" is worse than nothing, and
+   * a strip that narrow leaves the line out.
+   *
+   * RemoteViews cannot be asked what fits, so this adds up the row in `widget_now_strip.xml`: the
+   * numbers are that layout's own. The type is measured in the system face, with a little to spare
+   * for the bundled one.
+   */
+  private fun stripHoldsRamadan(
+    usable: Usable,
+    line: String,
+    name: String,
+    sealed: Boolean,
+    arabic: Boolean,
+    widthDp: Int
+  ): Boolean {
+    if (widthDp <= 0) return true
+    val snapshot = usable.snapshot
+    val day = usable.day
+    val segment = usable.segment
+    fun measure(text: String, size: Float, bold: Boolean): Float =
+      android.graphics.Paint().apply {
+        textSize = size
+        typeface = if (bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+      }.measureText(text) * 1.05f
+
+    val buddies = segment.current?.let { snapshot.buddiesFor(it, day.day).size.coerceAtMost(3) } ?: 0
+    val badges = if (buddies == 0) 0f else 10f + (22f + (buddies - 1) * 16f) * 24f / 22f
+    // Padding, the upright rule, then the seal (or the five small ones in its place).
+    val chrome = 36f + 19f + (if (sealed) 64f else 130f) + badges
+    // The mark, the name (which has its own ceiling), and the line's margin.
+    val lead = 35f + measure(name, if (arabic) 23f else 20f, bold = true).coerceAtMost(120f) + 10f
+
+    val night = segment.current == "maghrib" || segment.current == "isha"
+    val time =
+      if (night) snapshot.days.getOrNull(snapshot.days.indexOf(day) + 1)?.prayers?.firstOrNull()?.timeText
+      else day.prayers.firstOrNull { it.prayer == "maghrib" }?.timeText
+    val smallest = if (arabic) 11.5f else 10f
+    val whole = measure(line, smallest, bold = false)
+    val needed = if (time == null) whole else minOf(whole, measure("… $time", smallest, bold = false))
+    return widthDp - chrome - lead >= needed
   }
 
   // -------------------------------------------------------------------------

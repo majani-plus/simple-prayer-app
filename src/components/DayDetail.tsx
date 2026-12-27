@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import type { SealPickMeta } from './PrayerSeal';
 import { PrayerRow } from './PrayerRow';
+import { RamadanFastRow } from './RamadanCard';
 import { SectionDivider } from './SectionDivider';
 import { formatDate, formatNumber } from '@/i18n/numerals';
 import { parseDay } from '@/domain/dates';
@@ -449,6 +450,7 @@ function DayDetailRows({
       {rows === null ? null : (
         <View testID={`${testID}-rows`} style={styles.rows}>
           {rows}
+          {isFuture ? null : <RamadanFastRow day={day} isExempt={isExempt} />}
         </View>
       )}
     </>

@@ -533,6 +533,22 @@ private fun HeroFoot(
     modifier = Modifier.fillMaxWidth(),
     horizontalAlignment = Alignment.CenterHorizontally
   ) {
+    // In Ramadan, the iftar or suhoor time comes before the dates (D220): the hero is the
+    // prayer's and is measured to the point, so this is the first line a scroll reveals.
+    face.snapshot.ramadanLine(face.day, face.segment)?.let { line ->
+      val lineSize = essentialSp(13f)
+      val lineFace = uiFace(arabicPrimary, lineSize, weight = FontWeight.SemiBold)
+      Text(
+        text = line,
+        fontFamily = lineFace.family,
+        fontWeight = lineFace.weight,
+        fontStyle = lineFace.style,
+        fontSize = lineSize.sp,
+        color = pal("ink"),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(start = 26.dp, end = 26.dp, bottom = 3.dp)
+      )
+    }
     if (tier == HeroTier.NO_HEADER) {
       Text(
         text = face.day.hijriText,

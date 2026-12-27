@@ -98,6 +98,7 @@ function snapshot(store: Store): AppSettings {
     trackingMode: s.trackingMode,
     simpleModeSince: s.simpleModeSince,
     simpleQadaMadeUp: s.simpleQadaMadeUp,
+    ramadanMode: s.ramadanMode,
     exemptionModeEnabled: s.exemptionModeEnabled,
   exemptionMuteReminders: true,
     exemptDaysPerMonth: s.exemptDaysPerMonth,
@@ -172,6 +173,7 @@ describe('DEFAULT_SETTINGS', () => {
         'timeFormat',
         'crashReportingEnabled',
         'trackingMode',
+        'ramadanMode',
         'simpleModeSince',
         'simpleQadaMadeUp',
       ])
@@ -1002,5 +1004,18 @@ describe('selector hooks', () => {
     expect(renders).toBe(initial);
     expect(result.current).toBe(actions);
     expect(typeof actions.setReminder).toBe('function');
+  });
+});
+
+describe('Ramadan mode (D220)', () => {
+  it('is on for an install from before the setting, and for a value it does not know', () => {
+    expect(sanitizeSettings({ theme: 'dark' }).ramadanMode).toBe('auto');
+    expect(sanitizeSettings({ ramadanMode: 'sometimes' }).ramadanMode).toBe('auto');
+  });
+
+  it('stays off once turned off', () => {
+    const storage = createMemorySettingsStorage();
+    createSettingsStore(storage).getState().setRamadanMode('off');
+    expect(createSettingsStore(storage).getState().ramadanMode).toBe('off');
   });
 });
