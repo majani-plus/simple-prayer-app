@@ -50,6 +50,9 @@ struct WidgetSnapshot: Decodable {
     let isExempt: Bool
     let sunriseAt: Double?
     let sunriseText: String?
+    /// "Iftar 5:20 pm" / "Suhoor ends 5:35 am" (D220); nil outside Ramadan and from older apps.
+    let iftarText: String?
+    let suhoorText: String?
     let prayers: [DayPrayer]
   }
 
@@ -78,6 +81,13 @@ struct WidgetSnapshot: Decodable {
 
   func day(named name: String) -> Day? {
     days.first { $0.day == name }
+  }
+
+  /// The Ramadan line for a segment, or `nil` on an ordinary day (D220): the end of suhoor from
+  /// Maghrib to Fajr, iftar the rest of the day. The twin of TypeScript's `ramadanLineAt`.
+  func ramadanLine(day: Day, segment: Segment) -> String? {
+    let night = segment.current == "maghrib" || segment.current == "isha"
+    return night ? day.suhoorText : day.iftarText
   }
 
   func segment(at nowMs: Double) -> Segment? {

@@ -124,6 +124,7 @@ export async function syncWidgets(options: SyncWidgetsOptions = {}): Promise<Wid
         timeFormat: settings.timeFormat,
         theme: settings.theme,
         hijriOffset: settings.calculation.hijriOffset,
+        ramadanMode: settings.ramadanMode,
         // As the tracking mode SHOWS them (D192): in simple mode a closed, unmarked prayer reads
         // as missed and a late one as prayed. The snapshot's shape does not change; measured at
         // `now`, the instant this snapshot is built for.

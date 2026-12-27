@@ -430,6 +430,20 @@ internal object WidgetRenderer {
       views.setViewVisibility(R.id.dots, if (sealShown) android.view.View.GONE else android.view.View.VISIBLE)
     }
 
+    // In Ramadan the 2×2's foot carries the iftar or suhoor time in the seals' place, and the 4×1
+    // names it beside the prayer (D220): neither has a line to spare, and the current prayer keeps
+    // its own seal either way.
+    val ramadan = usable.snapshot.ramadanLine(day, segment)
+    if (ramadan != null) {
+      views.setTextViewText(R.id.ramadan, ramadan)
+      views.setTextColor(R.id.ramadan, palette("ink", night))
+      views.setViewVisibility(R.id.ramadan, android.view.View.VISIBLE)
+      if (!strip) views.setViewVisibility(R.id.dots, android.view.View.GONE)
+    } else {
+      views.setViewVisibility(R.id.ramadan, android.view.View.GONE)
+      if (!strip) views.setViewVisibility(R.id.dots, android.view.View.VISIBLE)
+    }
+
     for ((index, prayer) in day.prayers.withIndex()) {
       val dot = DOTS[index]
       applySealSkin(

@@ -304,6 +304,16 @@ private struct RowsBlock: View {
   var body: some View {
     let c = { (role: String) in WidgetPalette.color(role, night: watchNight) }
     VStack(spacing: 2) {
+      // In Ramadan, the iftar or suhoor time comes before the dates (D220): the hero is the
+      // prayer's and is measured to the point, so this is the first line one crown-turn shows.
+      if let ramadan = snapshot.ramadanLine(day: day, segment: segment) {
+        Text(ramadan)
+          .font(WidgetFonts.ui(snapshot.language, 13, weight: .semibold))
+          .foregroundStyle(c("ink"))
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .padding(.bottom, 2)
+      }
       // The hijri date leads the rows (D173): it left the hero's crown so the centre could grow,
       // and it is the first thing one crown-turn reveals — same face, same faint ink it had.
       Text(day.hijriText)
