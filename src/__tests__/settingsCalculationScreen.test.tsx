@@ -26,7 +26,7 @@
  * This file lives outside `src/app/` because every file under the router root becomes a route.
  */
 
-import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, configure, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import CalculationSettingsScreen from '../app/settings/calculation';
 import { initI18n } from '../i18n';
@@ -129,6 +129,19 @@ describe('the authority', () => {
     expect(screen.getByText('Chosen by you')).toBeTruthy();
     // Choosing closes the list again — the screen returns to its overview.
     expect(screen.queryByTestId('method-picker')).toBeNull();
+  });
+});
+
+describe('Umm al-Qura in Ramadan (D223)', () => {
+  it.each([
+    ['SA', true],
+    ['BH', false],
+    ['YE', false],
+  ])('the summary for %s names the later Isha: %s', async (countryCode, later) => {
+    await renderScreen({ ...ISTANBUL, countryCode });
+    const summary = within(screen.getByTestId('calculation-summary'));
+    expect(summary.queryByText(/120 in Ramadan/) !== null).toBe(later);
+    expect(summary.getByText(/90 minutes after Maghrib/)).toBeTruthy();
   });
 });
 

@@ -139,7 +139,7 @@ interface ProbeApi {
   payload: Record<string, unknown>;
 }
 
-const MODULES_UNDER_TEST = ['types', 'dates', 'methods', 'windows', 'prayerTimes'] as const;
+const MODULES_UNDER_TEST = ['types', 'dates', 'hijri', 'methods', 'windows', 'prayerTimes'] as const;
 
 /** Directory holding the transpiled ESM copies + a `node_modules` symlink. Built once. */
 let probeDirectory = '';
@@ -1621,5 +1621,65 @@ describe('DST — America/Santiago spring forward at midnight (2026-09-06, 00:00
   it('keeps the midnight-less day’s own times ordered and on its own date', () => {
     expect(report().nights['2026-09-06'].ordered).toBe(true);
     expect(report().nights['2026-09-06'].markerDays).toEqual(Array(6).fill('2026-09-06'));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Umm al-Qura in Ramadan (D223)
+// ---------------------------------------------------------------------------
+
+describe('Umm al-Qura Isha in Ramadan', () => {
+  // Ramadan 1448: 8 February to 8 March 2027.
+  const EVE = '2027-02-07';
+  const FIRST_FAST = '2027-02-08';
+  const LAST_FAST = '2027-03-08';
+  const EID = '2027-03-09';
+  const MANAMA: TimesLocation = { latitude: 26.2235, longitude: 50.5876, countryCode: 'BH' };
+  const SANAA: TimesLocation = { latitude: 15.3694, longitude: 44.191, countryCode: 'YE' };
+  const DOHA: TimesLocation = { latitude: 25.2854, longitude: 51.531, countryCode: 'QA' };
+
+  const gap = (day: PrayerDay, location: TimesLocation, s = settings()) => {
+    const { times } = computeDayTimes(day, location, s);
+    return (times.isha.getTime() - times.maghrib.getTime()) / MINUTE;
+  };
+
+  it('is 120 minutes after Maghrib from the first fast to the last, and 90 around them', () => {
+    expect([EVE, FIRST_FAST, LAST_FAST, EID].map((day) => gap(day, MECCA))).toEqual([
+      90, 120, 120, 90,
+    ]);
+  });
+
+  it('matches the times published for Makkah on 8 February 2027', () => {
+    const { times } = computeDayTimes(FIRST_FAST, MECCA, settings());
+    expect(times.maghrib.toISOString().slice(11, 16)).toBe('15:15');
+    expect(times.isha.toISOString().slice(11, 16)).toBe('17:15');
+  });
+
+  it('follows the Hijri shift, so it moves on the same days as the Ramadan card', () => {
+    expect(gap(EVE, MECCA, settings({ hijriOffset: 1 }))).toBe(120);
+    expect(gap(LAST_FAST, MECCA, settings({ hijriOffset: 1 }))).toBe(90);
+    expect(gap(FIRST_FAST, MECCA, settings({ hijriOffset: -1 }))).toBe(90);
+    expect(gap(EID, MECCA, settings({ hijriOffset: -1 }))).toBe(120);
+  });
+
+  it('applies anywhere the method is picked by name, and to no other method', () => {
+    expect(gap(FIRST_FAST, ISTANBUL, settings({ method: 'ummAlQura' }))).toBe(120);
+    expect(gap(FIRST_FAST, MANAMA, settings({ method: 'ummAlQura' }))).toBe(120);
+    expect(gap(FIRST_FAST, MECCA, settings({ method: 'qatar' }))).toBe(90);
+    expect(gap(FIRST_FAST, { ...MECCA, countryCode: ' sa ' })).toBe(120);
+  });
+
+  it('leaves the automatic choice in Bahrain, Yemen and Qatar at 90', () => {
+    for (const location of [MANAMA, SANAA, DOHA]) expect(gap(FIRST_FAST, location)).toBe(90);
+  });
+
+  it("adds the user's own Isha offset on top", () => {
+    expect(gap(FIRST_FAST, MECCA, withOffsets({ isha: 5 }))).toBe(125);
+  });
+
+  it('moves the Isha window and what is next with it', () => {
+    const at = new Date('2027-02-08T17:00:00Z'); // 20:00 in Makkah: past the 90, before the 120.
+    expect(getCurrentPrayer(at, MECCA, settings())?.prayer).toBe('maghrib');
+    expect(getNextPrayer(at, MECCA, settings())).toMatchObject({ prayer: 'isha', day: FIRST_FAST });
   });
 });

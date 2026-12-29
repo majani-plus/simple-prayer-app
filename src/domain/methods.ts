@@ -84,7 +84,8 @@ export const COUNTRY_METHOD_MAP: Readonly<Record<string, ConcreteMethodId>> = Ob
 
   // --- Arabian Peninsula ----------------------------------------------------------------
   SA: 'ummAlQura',
-  // Bahrain and Yemen follow the Umm al-Qura shape (18°-ish Fajr, fixed 90-minute Isha).
+  // Bahrain and Yemen follow the Umm al-Qura shape (18°-ish Fajr, fixed 90-minute Isha). They do
+  // not get Saudi Arabia's later Isha in Ramadan: see `usesRamadanIsha`.
   BH: 'ummAlQura',
   YE: 'ummAlQura',
   AE: 'dubai',
@@ -237,6 +238,25 @@ export function resolveMethod(method: CalculationMethodId, countryCode?: string)
   const code = typeof countryCode === 'string' ? countryCode.trim().toUpperCase() : '';
   if (code.length !== 2) return DEFAULT_METHOD;
   return COUNTRY_METHOD_MAP[code] ?? DEFAULT_METHOD;
+}
+
+/**
+ * Minutes from Maghrib to Isha on a Ramadan day of the Umm al-Qura calendar; 90 on other days (D223).
+ * adhan leaves this to its callers (METHODS.md: "add a +30 minute custom adjustment for Isha during
+ * Ramadan").
+ */
+export const UMM_AL_QURA_RAMADAN_ISHA_MINUTES = 120;
+
+/**
+ * Whether Isha moves to {@link UMM_AL_QURA_RAMADAN_ISHA_MINUTES} in Ramadan (D223).
+ *
+ * Yes for anyone who picked Umm al-Qura by name, and for `'auto'` in Saudi Arabia, whose ministry
+ * sets the rule. No for `'auto'` in the other countries that borrow the method (Bahrain, Yemen):
+ * no timetable found for them moves Isha in Ramadan.
+ */
+export function usesRamadanIsha(method: CalculationMethodId, countryCode?: string): boolean {
+  if (method !== 'auto') return method === 'ummAlQura';
+  return typeof countryCode === 'string' && countryCode.trim().toUpperCase() === 'SA';
 }
 
 // ---------------------------------------------------------------------------
