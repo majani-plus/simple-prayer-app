@@ -11,6 +11,7 @@ are **rendered from the repo's audited sources**, so they cannot drift from the 
 | `/` | Landing page — Paper & Seal design language, real screenshots, an interactive replica of the seal interaction |
 | `/times` | Today's prayer times, computed in the visitor's own browser from a coordinate they choose (D147–D149) |
 | `/qibla` | The qibla direction and the distance to Makkah, from the same location (D150). Both tool pages are installable (D151) |
+| `/ramadan` | Suhoor and iftar for all 30 days of the coming Ramadan, for the same location, with a print layout and a table of large cities (D224). The dates come from the app's Hijri calendar at build time, so the first deploy after Eid moves the page to the next year. What the *app* does in Ramadan appears here and on `/` only when `site.ramadanInStores` is `true` |
 | `/install` | Detects the OS and goes to that store's listing (D156). `noindex`, out of the sitemap, in no nav list — it exists to be printed on things and put behind a QR code |
 | `/privacy` | **Rendered at build time from `../docs/PRIVACY_POLICY.md`** — the URL both app stores require. Never edit the page; edit the policy |
 | `/terms` | **Rendered at build time from `../docs/TERMS_OF_USE.md`.** English-only, like `/privacy`: both are operative text |

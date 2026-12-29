@@ -268,6 +268,7 @@ const jsonLdBlocks = jsonLd.map((obj) => JSON.stringify(obj).replace(/</g, '\\u0
                 <ul class="menu-list">
                   <li><a href={pagePath('times', locale)}>{dict.timesPage.navLabel}</a></li>
                   <li><a href={pagePath('qibla', locale)}>{dict.qiblaPage.navLabel}</a></li>
+                  <li><a href={pagePath('ramadan', locale)}>{dict.ramadanPage.navLabel}</a></li>
                   <li><a href={`${home}#features`}>{dict.chrome.nav.features}</a></li>
                   <li><a href={`${home}#how`}>{dict.chrome.nav.how}</a></li>
                   <li><a href={pagePath('support', locale)}>{dict.chrome.nav.support}</a></li>
@@ -303,6 +304,7 @@ const jsonLdBlocks = jsonLd.map((obj) => JSON.stringify(obj).replace(/</g, '\\u0
         </p>
         <p class="footer-pledge">{dict.chrome.footer.pledge}</p>
         <ul class="footer-links">
+          <li><a href={pagePath('ramadan', locale)}>{dict.ramadanPage.navLabel}</a></li>
           <li><a href="/privacy">{dict.chrome.footer.privacyPolicy}</a></li>
           <li><a href="/terms">{dict.chrome.footer.terms}</a></li>
           <li><a href={pagePath('support', locale)}>{dict.chrome.footer.support}</a></li>

@@ -1,0 +1,66 @@
+---
+/**
+ * `/ramadan`: the suhoor and iftar timetable for the coming Ramadan, for any place.
+ *
+ * Two parts with different clocks. The timetable, the dates and the questions are the site's own
+ * and true today. What the *app* does in Ramadan is shown only once the stores carry it
+ * (`site.ramadanInStores`), because a visitor who installs it for that must find it there.
+ *
+ * The year and the dates are worked out at build time from the app's Hijri calendar, so the first
+ * deploy after Eid moves the whole page to the next Ramadan, title included.
+ */
+import Base from '../layouts/Base.astro';
+import RamadanApp from './RamadanApp.astro';
+import RamadanTimetable from './RamadanTimetable.astro';
+import ToolFaq from './ToolFaq.astro';
+import ToolTabs from './ToolTabs.astro';
+import { site } from '../config';
+import { pagePath, t, type Locale } from '../i18n';
+import { faqJsonLd } from '../lib/faq';
+import { dateFormatter, fill, todayInZone } from '../lib/format';
+import { dayInstant, ramadanFrom } from '../lib/ramadan';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).ramadanPage;
+
+const dates = ramadanFrom(todayInZone('UTC'));
+const date = dateFormatter(locale, 'UTC');
+const vars = {
+  year: String(dates.year),
+  taraweeh: date.format(dayInstant(dates.taraweeh)),
+  first: date.format(dayInstant(dates.first)),
+  last: date.format(dayInstant(dates.last)),
+  eid: date.format(dayInstant(dates.eid)),
+};
+const questions = [...dict.about.items, ...(site.ramadanInStores ? dict.about.appItems : [])];
+const items = questions.map((it) => ({ q: fill(it.q, vars), a: fill(it.a, vars) }));
+---
+
+<Base
+  title={fill(dict.title, vars)}
+  description={fill(dict.description, vars)}
+  path={pagePath('ramadan', locale)}
+  locale={locale}
+  page="ramadan"
+  jsonLd={[faqJsonLd(items)]}
+>
+  <div class="section container tabs-wrap"><ToolTabs locale={locale} current="ramadan" /></div>
+  <RamadanTimetable locale={locale} dates={dates} vars={vars} />
+  {site.ramadanInStores && <RamadanApp locale={locale} stores />}
+  <ToolFaq heading={fill(dict.about.heading, vars)} items={items} />
+</Base>
+
+<style>
+  .tabs-wrap {
+    max-width: 640px;
+    padding-block: clamp(2.5rem, 7vw, 5rem) 0;
+  }
+  @media print {
+    .tabs-wrap {
+      display: none;
+    }
+  }
+</style>

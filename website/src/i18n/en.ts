@@ -532,6 +532,87 @@ export const en = {
     },
   },
 
+  /** The Ramadan timetable at /ramadan. `app` and `about.appItems` wait for `site.ramadanInStores`. */
+  ramadanPage: {
+    navLabel: 'Ramadan',
+    title: 'Ramadan {year} timetable: suhoor and iftar times — Simple Prayer',
+    description: 'Suhoor and iftar times for every day of Ramadan {year}, for your city. Free to use and print. No account and no ads, and your location stays on your device.',
+    heading: 'Ramadan {year}: suhoor and iftar times',
+    lead: 'Choose your city to see when each fast begins and ends. The times are worked out on your device, and your location is not sent anywhere.',
+    dates: {
+      taraweeh: 'First Taraweeh, in the evening',
+      first: 'First fast',
+      last: 'Last fast',
+      eid: 'Eid al-Fitr',
+    },
+    moonNote: 'These are the dates of the Umm al-Qura calendar. In many countries the first day is announced after the moon is sighted, so it can be a day later where you live.',
+    startsOn: 'Ramadan starts on',
+    firstFast: 'The first fast: {date}',
+    today: 'Today: {date}',
+    tableCaption: 'Ramadan {year}, day by day',
+    dayColumn: 'Day',
+    dateColumn: 'Date',
+    suhoorColumn: 'Suhoor ends (Fajr)',
+    iftarColumn: 'Iftar (Maghrib)',
+    thirtieth: 'Ramadan has 29 or 30 days. The last row is for a year with 30.',
+    print: 'Print this timetable',
+    citiesHeading: 'The first fast in large cities',
+    citiesLead: 'Suhoor and iftar on {first}, in each city’s own time.',
+    cityColumn: 'City',
+    homeNotice: 'Ramadan is expected to start on {first}.',
+    homeLink: 'See suhoor and iftar times for your city',
+    about: {
+      heading: 'About Ramadan {year}',
+      items: [
+        {
+          q: 'When does Ramadan {year} start?',
+          a: 'Ramadan {year} is expected to start on {first}. The first Taraweeh is the evening before, on {taraweeh}. In many countries the date is confirmed only after the moon is sighted, so it can be a day later there. Follow the announcement where you live.',
+        },
+        {
+          q: 'When is Eid al-Fitr {year}?',
+          a: 'Eid al-Fitr is expected on {eid}. If Ramadan has 30 days where you live, or starts a day later, Eid is a day later too.',
+        },
+        {
+          q: 'When does the fast begin and end each day?',
+          a: 'The fast begins at Fajr, when dawn starts, and ends at Maghrib, when the sun sets. So suhoor ends at Fajr, and iftar is at Maghrib.',
+        },
+        {
+          q: 'What is imsak?',
+          a: 'Some timetables print a time called imsak, often about 10 minutes before Fajr, so that people finish eating early. In Türkiye the word imsak means Fajr itself. This page shows Fajr.',
+        },
+        {
+          q: 'Why are the times different from my mosque’s timetable?',
+          a: 'Your mosque may use another calculation method, or add a few minutes to be careful. This page uses the method of your country and shows its name under the table. If the two are different, follow your mosque.',
+        },
+        {
+          q: 'Can I print the timetable?',
+          a: 'Yes. Choose your city, then press “Print this timetable” under the table. It fits on one sheet of paper.',
+        },
+      ],
+      appItems: [
+        {
+          q: 'Does the Simple Prayer app have a Ramadan mode?',
+          a: 'Yes, and it is free, with no ads. When Ramadan starts, the Today screen shows the iftar time by day and the end of suhoor at night. You can mark each fast and each Taraweeh with one tap. It goes away by itself after the last fast.',
+        },
+      ],
+    },
+    app: {
+      heading: 'Ramadan in the app',
+      lead: 'When Ramadan starts, a card for the fast appears on the Today screen by itself.',
+      points: [
+        'By day it counts down to iftar. After Maghrib it shows when suhoor ends.',
+        'Tap the seal when you have fasted. From Isha there is a second seal for Taraweeh.',
+        'A day you did not mark is never shown as missed. On excused days the app says the fast is “not required”.',
+        'The iftar and suhoor times are also on the home screen widget and on your watch.',
+        'If Ramadan starts on another day where you live, change the Hijri date in Settings. You can also turn the card off there.',
+      ],
+      byDay: 'By day',
+      byNight: 'After Isha',
+      hint: 'Try it: tap a seal to mark it, and tap again to clear it.',
+      timetableLink: 'See the Ramadan timetable for your city',
+    },
+  },
+
   /** The qibla tool at /qibla. */
   qiblaPage: {
     navLabel: 'Qibla',

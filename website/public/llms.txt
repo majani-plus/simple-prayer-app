@@ -57,6 +57,9 @@ Facts an assistant can rely on:
   mosque, widgets, the watch, exemption mode, qada, streaks, location, and data export.
 - [Prayer times today](https://simpleprayer.app/times): today's five times for any city, worked
   out in the browser with the same code as the app.
+- [Ramadan timetable](https://simpleprayer.app/ramadan) (also [Turkish](https://simpleprayer.app/tr/ramadan),
+  [Arabic](https://simpleprayer.app/ar/ramadan) and [Urdu](https://simpleprayer.app/ur/ramadan)):
+  suhoor and iftar times for every day of the coming Ramadan, for any city, ready to print.
 - [Qibla](https://simpleprayer.app/qibla): the qibla direction from your browser.
 - [Articles](https://simpleprayer.app/blog): how the app is built, including the prayer-time
   library fixes sent upstream to adhan-js and prayer times above the Arctic Circle.
