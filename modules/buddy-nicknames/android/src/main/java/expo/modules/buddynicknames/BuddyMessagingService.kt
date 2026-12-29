@@ -1,7 +1,7 @@
 package expo.modules.buddynicknames
 
 import android.content.Context
-import com.google.firebase.messaging.RemoteMessage
+import android.content.Intent
 import expo.modules.notifications.service.ExpoFirebaseMessagingService
 import org.json.JSONObject
 
@@ -14,8 +14,15 @@ import org.json.JSONObject
  * `<intent-filter android:priority="-1">` — deliberately below the default, so that an app can put
  * a service of its own in front. Firebase delivers to the single highest-priority match, so ours
  * (registered at the default priority in this module's manifest) receives every push, rewrites the
- * one kind it cares about, and hands the result to `super`. Everything downstream — the channel,
- * the tray behaviour, the tap, the JS listeners — stays Expo's code on Expo's path.
+ * one kind it cares about, and hands the result to `super`.
+ *
+ * ## Why `handleIntent` and not `onMessageReceived` (D228)
+ *
+ * Expo sends a push that has a title as an FCM *notification message*. While the app is not on
+ * screen, Firebase shows those itself, inside `handleIntent`, and `onMessageReceived` never runs.
+ * While it is, Expo reads the title from the notification part and ignores the data. So the
+ * rewrite has to happen before Firebase looks at the push at all, and on the notification part's
+ * own keys. Those are Firebase's internal names: check them when firebase-messaging is upgraded.
  *
  * ## Why the rewrite happens here and not on the sender
  *
@@ -34,15 +41,23 @@ import org.json.JSONObject
  * that fails to arrive.
  */
 class BuddyMessagingService : ExpoFirebaseMessagingService() {
-  override fun onMessageReceived(remoteMessage: RemoteMessage) {
-    super.onMessageReceived(rechanneled(named(this, remoteMessage)))
+  override fun handleIntent(intent: Intent) {
+    rewrite(this, intent)
+    super.handleIntent(intent)
   }
 
   internal companion object {
-    /** Where Expo puts the developer payload, and the two visible lines, in an Android push. */
+    /** Where Expo puts the developer payload in an Android push. */
     private const val DATA_KEY = "body"
-    private const val TITLE_KEY = "title"
-    private const val MESSAGE_KEY = "message"
+
+    /**
+     * Every key a visible line or a channel can arrive under: the notification part's (Firebase's
+     * current prefix, then its old one), then the plain one Expo reads from a data-only push.
+     */
+    private val TITLE_KEYS = listOf("gcm.n.title", "gcm.notification.title", "title")
+    private val BODY_KEYS = listOf("gcm.n.body", "gcm.notification.body", "message")
+    private val CHANNEL_KEYS =
+      listOf("gcm.n.android_channel_id", "gcm.notification.android_channel_id", "channelId")
 
     /**
      * The two characters the sender left where a name belongs.
@@ -56,9 +71,6 @@ class BuddyMessagingService : ExpoFirebaseMessagingService() {
      */
     private const val HOLE = "{}"
 
-    /** Expo reads a data push's channel from this key (`FirebaseNotificationTrigger`). */
-    private const val CHANNEL_KEY = "channelId"
-
     /**
      * The relay names the first buddy channel, which was created LOW and cannot be raised; this
      * build's channel is the HIGH one (D196). Old app versions still have only the first, so the
@@ -67,53 +79,51 @@ class BuddyMessagingService : ExpoFirebaseMessagingService() {
     private const val LEGACY_CHANNEL = "buddies"
     private const val CHANNEL = "buddies_v2"
 
-    /** The same push on the current buddy channel, or the push untouched. */
-    fun rechanneled(remoteMessage: RemoteMessage): RemoteMessage {
-      return try {
-        if (remoteMessage.data[CHANNEL_KEY] != LEGACY_CHANNEL) return remoteMessage
-        val bundle = remoteMessage.toIntent().extras ?: return remoteMessage
-        bundle.putString(CHANNEL_KEY, CHANNEL)
-        RemoteMessage(bundle)
+    /** Rewrites the push in place. The two halves fail separately, and a failure changes nothing. */
+    fun rewrite(context: Context, intent: Intent) {
+      try {
+        rechannel(intent)
       } catch (_: Exception) {
-        remoteMessage
+        // Shown on whatever channel Android falls back to.
+      }
+      try {
+        name(context, intent)
+      } catch (_: Exception) {
+        // Shown as the sender wrote it.
+      }
+    }
+
+    private fun rechannel(intent: Intent) {
+      for (key in CHANNEL_KEYS) {
+        if (intent.getStringExtra(key) == LEGACY_CHANNEL) intent.putExtra(key, CHANNEL)
       }
     }
 
     /**
-     * The same notification with the buddy's nickname in it, or the notification untouched.
+     * Puts the nickname into a buddy mark.
      *
      * A buddy mark is one line — the title — so `titleNamed` is the template that matters;
      * `bodyNamed` is read too, for a sender on an older app version that still writes one.
-     *
-     * Rebuilt rather than mutated: `RemoteMessage`'s data map is derived from its bundle and is not
-     * ours to change in place. `toIntent().extras` and `RemoteMessage(Bundle)` are both public and
-     * round-trip everything else — message id, sent time, priority, the rest of the payload.
      */
-    fun named(context: Context, remoteMessage: RemoteMessage): RemoteMessage {
-      return try {
-        val data = remoteMessage.data
-        val payload = data[DATA_KEY]?.let { JSONObject(it) } ?: return remoteMessage
-        if (payload.optString("type") != "mark") return remoteMessage
+    private fun name(context: Context, intent: Intent) {
+      val payload = intent.getStringExtra(DATA_KEY)?.let { JSONObject(it) } ?: return
+      if (payload.optString("type") != "mark") return
 
-        val pairId = payload.optString("pairId").ifBlank { null } ?: return remoteMessage
-        val nickname = NicknameStore.nicknameFor(context, pairId) ?: return remoteMessage
+      val pairId = payload.optString("pairId").ifBlank { null } ?: return
+      val nickname = NicknameStore.nicknameFor(context, pairId) ?: return
 
-        // Only ever rewrites a line that was already going to be shown. A silent push has neither,
-        // and giving it one here would turn a data push into a visible one.
-        val title =
-          if (data[TITLE_KEY].isNullOrBlank()) null
-          else filled(payload.optString("titleNamed"), nickname)
-        val message =
-          if (data[MESSAGE_KEY].isNullOrBlank()) null
-          else filled(payload.optString("bodyNamed"), nickname)
-        if (title == null && message == null) return remoteMessage
+      replace(intent, TITLE_KEYS, filled(payload.optString("titleNamed"), nickname))
+      replace(intent, BODY_KEYS, filled(payload.optString("bodyNamed"), nickname))
+    }
 
-        val bundle = remoteMessage.toIntent().extras ?: return remoteMessage
-        title?.let { bundle.putString(TITLE_KEY, it) }
-        message?.let { bundle.putString(MESSAGE_KEY, it) }
-        RemoteMessage(bundle)
-      } catch (_: Exception) {
-        remoteMessage
+    /**
+     * Only ever rewrites a line that was already going to be shown. A silent push has none, and
+     * giving it one here would turn a data push into a visible one.
+     */
+    private fun replace(intent: Intent, keys: List<String>, line: String?) {
+      if (line == null) return
+      for (key in keys) {
+        if (!intent.getStringExtra(key).isNullOrBlank()) intent.putExtra(key, line)
       }
     }
 
