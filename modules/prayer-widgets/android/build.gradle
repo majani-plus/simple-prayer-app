@@ -21,4 +21,7 @@ dependencies {
   // local module on the settings.gradle graph, so the project reference resolves in the generated
   // android project the same way `:expo-notifications` does next door.
   implementation project(':buddy-nicknames')
+
+  // A seal tap also moves the always-on notification to the next prayer (`OngoingRow`, D226).
+  implementation project(':prayer-marks')
 }

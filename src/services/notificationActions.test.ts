@@ -252,6 +252,77 @@ describe('the upgrade path — a held reminder scheduled before the button exist
   });
 });
 
+describe('what the adhan carries about its end and the next prayer (D226)', () => {
+  /** Echoes key and params, so both the wording's key and its times are assertable. */
+  const echoAll = (key: string, params?: Record<string, unknown>): string =>
+    params === undefined ? key : `${key}(${Object.values(params).join('|')})`;
+
+  function fullService() {
+    const adapter = createFakeNotificationAdapter();
+    const service = createNotificationService(adapter, {
+      translate: echoAll,
+      formatClock: (date: Date) => date.toISOString().slice(11, 16),
+    });
+    return { adapter, service };
+  }
+
+  it('says until when each prayer can be prayed', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const body = (prayer: string) => adapter.scheduled.get(`adhan:2026-08-19:${prayer}`)?.body;
+    const text = (to: string) => `notifications.adhan.bodyUntil(today.hero.until(${to}))`;
+    expect(body('fajr')).toBe(text('06:00')); // Sunrise, not Dhuhr.
+    expect(body('dhuhr')).toBe(text('16:00'));
+    expect(body('asr')).toBe(text('19:00'));
+    expect(body('maghrib')).toBe(text('21:00'));
+    expect(body('isha')).toBe(text('05:00')); // The next day's Fajr.
+  });
+
+  it('gives the confirmation the next prayer, across the night too', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const next = (key: string) => adapter.scheduled.get(key)?.data.nextText;
+    expect(next('adhan:2026-08-19:fajr')).toBe('notifications.ongoing.bodyNext(prayers.dhuhr|13:00)');
+    expect(next('adhan:2026-08-19:dhuhr')).toBe('notifications.ongoing.bodyNext(prayers.asr|16:00)');
+    expect(next('adhan:2026-08-19:isha')).toBe('notifications.ongoing.bodyNext(prayers.fajr|05:00)');
+  });
+
+  it('leaves both out at the end of the planned days, rather than guessing', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const last = adapter.scheduled.get('adhan:2026-08-20:isha');
+    expect(last?.body).toContain('notifications.adhan.body(');
+    expect(last?.data.nextText).toBeUndefined();
+  });
+
+  it('rewrites a held Dhuhr when only Asr moves, and then settles', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const days = planDays();
+    days[0].times.asr = new Date('2026-08-19T17:00:00.000Z');
+    const outcome = await service.sync({ ...syncInput(), days });
+
+    expect(outcome.scheduled).toContain('adhan:2026-08-19:dhuhr');
+    expect(adapter.scheduled.get('adhan:2026-08-19:dhuhr')?.body).toContain('17:00');
+    expect((await service.sync({ ...syncInput(), days })).scheduled).toEqual([]);
+  });
+
+  it('rewrites a held Fajr when only Dhuhr moves', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const days = planDays();
+    days[0].times.dhuhr = new Date('2026-08-19T13:10:00.000Z');
+    await service.sync({ ...syncInput(), days });
+
+    expect(adapter.scheduled.get('adhan:2026-08-19:fajr')?.data.nextText).toContain('13:10');
+  });
+});
+
 describe('the test notification is a dress rehearsal (D93)', () => {
   it('carries the Prayed button and the test flag, so a press proves the loop and records nothing', async () => {
     const { service, adapter } = makeService();
@@ -355,6 +426,73 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
     };
   }
 
+  /** The scheduled changes, soonest first. */
+  const steps = (adapter: FakeNotificationAdapter) =>
+    [...adapter.scheduled.values()]
+      .filter((request) => request.identifier.startsWith('ongoing'))
+      .sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
+
+  it('hands over every change of the days ahead, all on one row (D226)', async () => {
+    const { service, adapter } = androidService();
+
+    await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
+
+    const held = steps(adapter);
+    expect(held.map((step) => step.fireAt.toISOString().slice(8, 16))).toEqual([
+      '19T16:00', '19T19:00', '19T21:00',
+      '20T05:00', '20T06:00', '20T13:00', '20T16:00', '20T19:00',
+    ]);
+    expect(new Set(held.map((step) => (step.data as Record<string, unknown>).postAs))).toEqual(new Set(['ongoing']));
+    // Each due prayer brings what to show once it is marked, so a second and a third mark with the
+    // app closed work as the first one does.
+    expect(held[1].data).toMatchObject({ prayer: 'maghrib' });
+    expect(held[1].data).toMatchObject({ afterTitle: 'notifications.ongoing.title[prayers.isha]' });
+    // Sunrise ends Fajr: nothing to mark, and no remainder that would be false an hour later.
+    expect(held[4].title).toBe('notifications.ongoing.title[prayers.dhuhr]');
+    expect(held[4].body).toBe('notifications.ongoing.body');
+    expect(held[4].categoryId).toBeUndefined();
+  });
+
+  it('leaves the held changes alone when nothing moved, and when a prayer is marked', async () => {
+    const { service, adapter } = androidService();
+    const input = { ...syncInput(), now: DUE_NOW, persistentNotification: true };
+    await service.sync(input);
+    const { schedule, cancel } = adapter.calls;
+
+    await service.sync(input);
+    expect([adapter.calls.schedule, adapter.calls.cancel]).toEqual([schedule, cancel]);
+
+    const before = steps(adapter).map((step) => step.identifier);
+    await service.sync({ ...input, statuses: { '2026-08-19': { dhuhr: 'prayed' } } });
+    expect(steps(adapter).map((step) => step.identifier)).toEqual(before);
+  });
+
+  it('drops the held changes with everything else, so a rebuild re-arms them exactly (D91)', async () => {
+    const { service, adapter } = androidService();
+    await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
+    expect(steps(adapter).length).toBeGreaterThan(0);
+
+    await service.cancelAll();
+
+    expect(steps(adapter)).toEqual([]);
+  });
+
+  it('replaces only what a moved prayer touches, and the one an older build left', async () => {
+    const { service, adapter } = androidService();
+    const input = { ...syncInput(), now: DUE_NOW, persistentNotification: true };
+    await service.sync(input);
+    adapter.scheduled.set('ongoing', { ...steps(adapter)[0], identifier: 'ongoing' });
+
+    const days = planDays();
+    days[0].times.isha = new Date('2026-08-19T21:30:00.000Z');
+    await service.sync({ ...input, days });
+
+    const held = steps(adapter);
+    expect(held).toHaveLength(8);
+    expect(adapter.scheduled.has('ongoing')).toBe(false);
+    expect(held[2].fireAt.toISOString()).toBe('2026-08-19T21:30:01.000Z');
+  });
+
   it('pre-schedules the next redraw: the OS swaps to the NEXT due prayer, button included', async () => {
     const { service, adapter } = androidService();
 
@@ -362,7 +500,7 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
 
     // Dhuhr's window shuts when Asr begins (16:00); the swap fires a beat past it and shows
     // Asr's own due phase — with the button, because at that instant Asr can be marked.
-    const swap = adapter.scheduled.get('ongoing');
+    const swap = steps(adapter)[0];
     expect(swap).toBeDefined();
     expect(swap?.fireAt.toISOString()).toBe('2026-08-19T16:00:01.000Z');
     expect(swap?.title).toBe('notifications.ongoing.titleNow[prayers.asr]');
@@ -376,7 +514,7 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
     const { service, adapter } = androidService();
 
     await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
-    const swap = adapter.scheduled.get('ongoing');
+    const swap = steps(adapter)[0];
     expect(swap).toBeDefined();
     // No `kind` means parsePayload rejects it — the property the whole design rests on.
     expect(swap?.data.kind).toBeUndefined();
@@ -384,7 +522,7 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
     // A steady-state sync neither cancels it as unwanted nor counts it as a reminder.
     const outcome = await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
     expect(outcome.cancelled).toEqual([]);
-    expect(adapter.scheduled.get('ongoing')).toBeDefined();
+    expect(steps(adapter)[0]).toBeDefined();
   });
 
   it('an upcoming prayer swaps into its own due phase at its start', async () => {
@@ -395,7 +533,7 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
     await service.sync({ ...syncInput(), persistentNotification: true });
 
     expect(adapter.presented.get('ongoing')?.categoryId).toBeUndefined();
-    const swap = adapter.scheduled.get('ongoing');
+    const swap = steps(adapter)[0];
     expect(swap?.fireAt.toISOString()).toBe('2026-08-19T05:00:01.000Z');
     expect(swap?.title).toBe('notifications.ongoing.titleNow[prayers.fajr]');
     expect(swap?.categoryId).toBe('prayerAdhan');
@@ -406,11 +544,11 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
     const { service, adapter } = androidService();
 
     await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
-    expect(adapter.scheduled.get('ongoing')).toBeDefined();
+    expect(steps(adapter)[0]).toBeDefined();
 
     await service.sync({ ...syncInput(), now: DUE_NOW });
 
-    expect(adapter.scheduled.get('ongoing')).toBeUndefined();
+    expect(steps(adapter)[0]).toBeUndefined();
     expect(adapter.presented.has('ongoing')).toBe(false);
   });
 
@@ -420,7 +558,7 @@ describe('the ongoing notification advances with the app asleep (D95 extended)',
 
     await service.sync({ ...syncInput(), now: DUE_NOW, persistentNotification: true });
 
-    const swap = adapter.scheduled.get('ongoing');
+    const swap = steps(adapter)[0];
     expect(swap).toBeDefined();
     expect(swap?.categoryId).toBeUndefined();
   });

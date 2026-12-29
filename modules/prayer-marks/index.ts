@@ -92,6 +92,13 @@ export const MARK_AFTER_BODY_FIELD = 'afterBody';
 export const MARK_CHANNEL_FIELD = 'channelId';
 
 /**
+ * Payload field on the adhan reminder: the finished "The next prayer is Asr · 4:00 pm" line the
+ * confirmation shows under "You marked Dhuhr as prayed" (D226). It travels with the reminder
+ * because it holds a time, which the stored copy ({@link PrayerMarksCopy}) cannot.
+ */
+export const MARK_NEXT_TEXT_FIELD = 'nextText';
+
+/**
  * Everything the native side needs to write a confirmation, already translated.
  *
  * Every string is user-visible and comes from `src/i18n`; nothing here is composed natively beyond

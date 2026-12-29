@@ -61,7 +61,11 @@ describe('the (tag, id) convention we dismiss by', () => {
 
   it('still posts every notification under our own identifier as the tag', () => {
     // SDK 58: val tag = request.identifier; val id = getNotifyId(request); notify(tag, id, …)
-    expect(delegate).toMatch(/val tag = request\.identifier\b/);
+    // Our patch (D226) lets the payload name another row first, for the always-on notification's
+    // scheduled changes; everything else falls through to the identifier.
+    expect(delegate).toMatch(
+      /val tag = request\.content\.body\?\.optString\("postAs"\)\?\.takeIf \{ it\.isNotEmpty\(\) \}\s*\?: request\.identifier\b/
+    );
     expect(delegate).toMatch(/val id = getNotifyId\(request\)/);
     expect(delegate).toMatch(/notificationManager\.notify\(tag, id, androidNotification\)/);
   });

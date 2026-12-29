@@ -1437,7 +1437,8 @@
       "muslimWorldLeague": "Muslim World League · Fajr 18° · Isha 17°",
       "turkey": "Diyanet İşleri Başkanlığı · Fajr 18° · Isha 17°",
       "egyptian": "Egyptian General Authority of Survey · Fajr 19.5° · Isha 17.5°",
-      "ummAlQura": "Umm al-Qura, Makkah · Fajr 18.5° · Isha 90 minutes after Maghrib",
+      "ummAlQura": "Umm al-Qura, Makkah · Fajr 18.5° · Isha 90 minutes after Maghrib, 120 in Ramadan",
+      "ummAlQuraFixed": "Umm al-Qura, Makkah · Fajr 18.5° · Isha 90 minutes after Maghrib",
       "dubai": "United Arab Emirates · Fajr 18.2° · Isha 18.2°",
       "qatar": "Qatar · Fajr 18° · Isha 90 minutes after Maghrib",
       "kuwait": "Kuwait · Fajr 18° · Isha 17.5°",
@@ -1475,7 +1476,8 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "It's time to pray · {{time}}"
+      "body": "It's time to pray · {{time}}",
+      "bodyUntil": "It's time to pray · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",
@@ -1490,6 +1492,8 @@
       "title": "Next prayer: {{prayer}} · {{time}}",
       "titleNow": "It's time to pray {{prayer}} · {{time}}",
       "bodyNext": "The next prayer is {{prayer}} · {{time}}",
+      "bodyUntil": "You can pray until {{prayer}} · {{time}}",
+      "bodyUntilSunrise": "You can pray until sunrise · {{time}}",
       "body": "Tap to see today's times",
       "bodyRemaining": "{{remaining}} · tap to see today’s times",
       "remaining": "About {{duration}} left",

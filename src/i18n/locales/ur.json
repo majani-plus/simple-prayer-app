@@ -1437,7 +1437,8 @@
       "muslimWorldLeague": "Muslim World League · فجر 18° · عشاء 17°",
       "turkey": "Diyanet İşleri Başkanlığı · فجر 18° · عشاء 17°",
       "egyptian": "Egyptian General Authority of Survey · فجر 19.5° · عشاء 17.5°",
-      "ummAlQura": "Umm al-Qura، مکہ · فجر 18.5° · عشاء مغرب کے 90 منٹ بعد",
+      "ummAlQura": "Umm al-Qura، مکہ · فجر 18.5° · عشاء مغرب کے 90 منٹ بعد، رمضان میں 120",
+      "ummAlQuraFixed": "Umm al-Qura، مکہ · فجر 18.5° · عشاء مغرب کے 90 منٹ بعد",
       "dubai": "متحدہ عرب امارات · فجر 18.2° · عشاء 18.2°",
       "qatar": "قطر · فجر 18° · عشاء مغرب کے 90 منٹ بعد",
       "kuwait": "کویت · فجر 18° · عشاء 17.5°",
@@ -1475,7 +1476,8 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "نماز کا وقت ہو گیا · {{time}}"
+      "body": "نماز کا وقت ہو گیا · {{time}}",
+      "bodyUntil": "نماز کا وقت ہو گیا · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",
@@ -1490,6 +1492,8 @@
       "title": "اگلی نماز: {{prayer}} · {{time}}",
       "titleNow": "{{prayer}} کا وقت ہو گیا · {{time}}",
       "bodyNext": "اگلی نماز: {{prayer}} · {{time}}",
+      "bodyUntil": "آپ {{prayer}} تک پڑھ سکتے ہیں · {{time}}",
+      "bodyUntilSunrise": "آپ طلوعِ آفتاب تک پڑھ سکتے ہیں · {{time}}",
       "body": "آج کے اوقات دیکھنے کے لیے دبائیں",
       "bodyRemaining": "{{remaining}} · آج کے اوقات دیکھنے کے لیے دبائیں",
       "remaining": "تقریباً {{duration}} باقی",

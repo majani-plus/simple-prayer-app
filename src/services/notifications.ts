@@ -148,13 +148,14 @@ import {
   MARK_AFTER_BODY_FIELD,
   MARK_AFTER_TITLE_FIELD,
   MARK_CHANNEL_FIELD,
+  MARK_NEXT_TEXT_FIELD,
   MARK_ONGOING_FIELD,
   MARK_PRAYED_ACTION,
   MARK_UNDO_ACTION,
   isSupported as prayerMarksSupported,
 } from '../../modules/prayer-marks';
 
-import { buildOngoingContent, ONGOING_REFRESH_GRACE_MS, selectOngoingState } from './ongoingNotification';
+import { buildOngoingContent, ongoingSteps, selectOngoingState } from './ongoingNotification';
 
 import type { SoundPlatform } from '../domain/adhanVoices';
 import type {
@@ -201,6 +202,20 @@ export const ONGOING_CHANNEL_ID = `ongoing-v${CHANNEL_VERSION}`;
 
 /** Identifier of the Android ongoing notification. Fixed, so re-presenting it replaces it. */
 export const ONGOING_NOTIFICATION_ID = 'ongoing';
+
+/**
+ * Payload field naming the row in the shade a request is shown on, when that is not its own
+ * identifier. Read by our patch to `expo-notifications`' `ExpoPresentationDelegate` (D226).
+ */
+export const ONGOING_ROW_FIELD = 'postAs';
+
+/** Whether a request is the ongoing notification or one of its scheduled changes. */
+function isOngoingIdentifier(identifier: string | null | undefined): boolean {
+  return (
+    identifier === ONGOING_NOTIFICATION_ID ||
+    identifier?.startsWith(`${ONGOING_NOTIFICATION_ID}:`) === true
+  );
+}
 
 /** Identifier of the reminder-health screen's test notification. */
 export const TEST_NOTIFICATION_ID = 'test';
@@ -457,13 +472,22 @@ export interface NotificationPayload {
    * as "rebuild this one", and one sync repairs the schedule the OS is already holding.
    */
   androidCategory?: string;
+  /** Epoch ms of the deadline an adhan's body names (D226), so {@link isStale} sees it move. */
+  windowEnd?: number;
+  /** Epoch ms of the next prayer that {@link NotificationPayload.nextText} names. */
+  nextAt?: number;
+  /**
+   * The finished "next prayer" line the native confirmation shows once this adhan's "I prayed" is
+   * pressed (`MARK_NEXT_TEXT_FIELD`, D226). Read natively only.
+   */
+  nextText?: string;
   /** Deep link opened when the notification is tapped. Always {@link TODAY_ROUTE} for now. */
   url: string;
 }
 
 /**
- * The payload of the pre-scheduled ongoing-notification swap (D95 extended): the OS re-posts the
- * sticky notification at the next prayer transition with no process awake. Deliberately NOT a
+ * The payload of a pre-scheduled ongoing-notification change (D95 extended, D226): the OS re-posts
+ * the sticky notification at a prayer transition with no process awake. Deliberately NOT a
  * {@link NotificationPayload} — it has no `kind`, so {@link parsePayload} rejects it and the
  * diff-sync neither counts nor cancels it; `applyOngoing` alone manages its lifecycle.
  */
@@ -908,7 +932,7 @@ function nameKeyFor(prayer: Prayer, day: PrayerDay): string {
  * | kind          | title                    | body                            |
  * | ------------- | ------------------------ | ------------------------------- |
  * | `preReminder` | the prayer               | when it starts                  |
- * | `adhan`       | the prayer               | that it is time, and when       |
+ * | `adhan`       | the prayer               | that it is time, and until when |
  * | `nudge`       | the prayer               | when the time runs out          |
  * | `expiry`      | that Fajr ended, and why | which prayer is next, and when  |
  *
@@ -941,7 +965,7 @@ export function buildContent(
     formatClock: (date: Date, timeFormat?: TimeFormatPreference) => string;
     prayerTime: Date;
     timeFormat?: TimeFormatPreference;
-    /** When the prayer's window closes — the deadline a `nudge` quotes. */
+    /** When the prayer's window closes — the deadline an `adhan` and a `nudge` quote. */
     windowEnd?: Date;
     /** The prayer an `expiry` points forward to, and when it starts. */
     nextPrayer?: Prayer;
@@ -990,12 +1014,20 @@ export function buildContent(
           prayer,
           time: formatClock(deps.windowEnd, timeFormat),
         });
-  const body =
-    notification.kind === 'nudge'
-      ? nudgeBody
-      : translate(`notifications.${notification.kind}.body`, { prayer, arabic, time });
+  if (notification.kind === 'nudge') return { title, body: nudgeBody };
 
-  return { title, body };
+  // The adhan says until when, in the words Today uses for the same fact (D226). It leaves its own
+  // start out: the system prints when the notification arrived, and that is the same time. Isha included:
+  // the rule above is about a *last* call, where a time hours away would argue against itself.
+  if (notification.kind === 'adhan' && deps.windowEnd instanceof Date) {
+    const until = translate('today.hero.until', { time: formatClock(deps.windowEnd, timeFormat) });
+    return { title, body: translate('notifications.adhan.bodyUntil', { until }) };
+  }
+
+  return {
+    title,
+    body: translate(`notifications.${notification.kind}.body`, { prayer, arabic, time }),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1126,6 +1158,14 @@ function instantMoved(held: number | undefined, wanted: number | undefined): boo
   return Math.abs(held - wanted) > DRIFT_TOLERANCE_MS;
 }
 
+/** The times, beside its own, that an adhan's text names (D226). Empty for every other kind. */
+export interface QuotedTimes {
+  /** Until when the prayer can be prayed. */
+  windowEnd?: Date;
+  /** When the prayer after it starts, for the confirmation's "next prayer" line. */
+  nextAt?: Date;
+}
+
 export function isStale(
   held: ScheduledNotification,
   wanted: PlannedNotification,
@@ -1133,7 +1173,8 @@ export function isStale(
   voice: AdhanVoice = DEFAULT_ADHAN_VOICE,
   category?: string,
   pauseAudio?: boolean,
-  androidCategory?: string
+  androidCategory?: string,
+  quoted: QuotedTimes = {}
 ): boolean {
   const heldAt = held.fireAt?.getTime();
   if (heldAt === undefined || !Number.isFinite(heldAt)) return true;
@@ -1153,6 +1194,10 @@ export function isStale(
   // And again for the declared Android category (D146): stamped at schedule time, invisible to
   // the key, and the whole point is that it reaches the reminders the OS is already holding.
   if (held.payload.androidCategory !== androidCategory) return true;
+  // And for the times the text itself quotes (D226): the prayer can keep its own time while the
+  // one that ends it moves — changing the Asr method moves Dhuhr's end and nothing else about it.
+  if (instantMoved(held.payload.windowEnd, quoted.windowEnd?.getTime())) return true;
+  if (instantMoved(held.payload.nextAt, quoted.nextAt?.getTime())) return true;
   return held.payload.lang !== lang;
 }
 
@@ -1200,7 +1245,7 @@ export function foregroundPresentation(request: {
   identifier?: string | null;
   data?: unknown;
 }): ForegroundPresentation {
-  if (request.identifier === ONGOING_NOTIFICATION_ID) {
+  if (isOngoingIdentifier(request.identifier)) {
     return {
       shouldShowBanner: false,
       shouldShowList: true,
@@ -1275,6 +1320,10 @@ export function parsePayload(data: unknown): NotificationPayload | null {
     ...(record.pauseAudio === true ? { pauseAudio: true } : {}),
     // Absent on iOS and on everything scheduled before D146; `isStale` reads the gap directly.
     ...(typeof androidCategory === 'string' ? { androidCategory } : {}),
+    // Absent on every kind but the adhan, and on adhans scheduled before D226.
+    ...(typeof record.windowEnd === 'number' ? { windowEnd: record.windowEnd } : {}),
+    ...(typeof record.nextAt === 'number' ? { nextAt: record.nextAt } : {}),
+    ...(typeof record.nextText === 'string' ? { nextText: record.nextText } : {}),
   };
 }
 
@@ -1479,6 +1528,43 @@ export function createNotificationService(
   }
 
   /**
+   * The prayer after an adhan's own, crossing into the next prayer day after Isha — what the
+   * confirmation points forward to (D226). `null` at the far end of the planned window.
+   */
+  function prayerAfter(
+    days: readonly DayTimes[],
+    notification: PlannedNotification
+  ): { prayer: Prayer; day: PrayerDay; time: Date } | null {
+    if (notification.prayer !== 'isha') {
+      const next = nextPrayerFor(days, notification);
+      return next === null ? null : { ...next, day: notification.day };
+    }
+    const index = days.findIndex((entry) => entry.day === notification.day);
+    const following = index < 0 ? undefined : days[index + 1];
+    const start = following?.times?.fajr;
+    if (following === undefined || !(start instanceof Date) || Number.isNaN(start.getTime())) {
+      return null;
+    }
+    return { prayer: 'fajr', day: following.day, time: start };
+  }
+
+  /** The times an adhan's text names; nothing for the other kinds. See {@link QuotedTimes}. */
+  function quotedTimesFor(
+    days: readonly DayTimes[],
+    notification: PlannedNotification
+  ): QuotedTimes {
+    if (notification.kind !== 'adhan') return {};
+    return {
+      windowEnd: windowEndFor(days, notification.day, notification.prayer),
+      // Only the button's confirmation names the next prayer, so no button means nothing to keep.
+      nextAt:
+        actionCategoryFor(notification.kind) === undefined
+          ? undefined
+          : prayerAfter(days, notification)?.time,
+    };
+  }
+
+  /**
    * Takes out of the tray everything the user no longer needs to see — the app's only way to act
    * on "don't stack notifications", since neither platform can dismiss anything while the app is
    * closed (see {@link selectStaleDelivered}). Runs at the end of every sync, so a stale banner
@@ -1546,8 +1632,9 @@ export function createNotificationService(
    */
   function composeOngoing(
     input: SyncInput,
-    at: Date
-  ): { title: string; body: string; data: Record<string, unknown>; categoryId?: string; until: Date } | null {
+    at: Date,
+    { frozen = false }: { frozen?: boolean } = {}
+  ): { title: string; body: string; data: Record<string, unknown>; categoryId?: string } | null {
     const state = selectOngoingState(input.days, at, {
       statuses: input.statuses,
       exemptDays: input.exemptDays,
@@ -1560,7 +1647,7 @@ export function createNotificationService(
       timeFormat: input.timeFormat,
       locale: input.locale,
     };
-    const content = buildOngoingContent(state, at, contentDeps);
+    const content = buildOngoingContent(state, at, { ...contentDeps, frozen });
 
     let action: Record<string, unknown> = {};
     let categoryId: string | undefined;
@@ -1572,7 +1659,11 @@ export function createNotificationService(
         },
         exemptDays: input.exemptDays,
       });
-      const after = afterState === null ? null : buildOngoingContent(afterState, at, contentDeps);
+      // Always frozen: it is shown whenever the prayer is marked, which nobody knows now.
+      const after =
+        afterState === null
+          ? null
+          : buildOngoingContent(afterState, at, { ...contentDeps, frozen: true });
       categoryId = ADHAN_CATEGORY_ID;
       action = {
         prayer: state.prayer,
@@ -1592,97 +1683,128 @@ export function createNotificationService(
       body: content.body,
       data: { url: TODAY_ROUTE, androidCategory: ANDROID_CATEGORY_STATUS, ...action },
       ...(categoryId === undefined ? {} : { categoryId }),
-      until: state.until,
     };
   }
 
   /**
-   * The Android ongoing notification: present it (and pre-schedule its next redraw), or take both
-   * down.
+   * The Android ongoing notification: present it and hand the operating system its next changes, or
+   * take all of it down.
    *
-   * The pre-scheduled half is what makes the settings screen's "redrawn when a prayer begins"
-   * true with the app asleep: content only ever changed on a JS redraw, so a phone left in a
-   * pocket kept showing "Next: Maghrib" — button-less — long into Maghrib's own window, which is
-   * exactly when the button matters (owner report, 2026-08-25). Now every sync also schedules ONE
-   * DATE-triggered re-post under the same identifier, carrying the content composed FOR the next
-   * transition instant; the OS swaps the sticky notification then, no process needed. One step
-   * only, by design — each fired swap is a step the next sync (foreground, a reminder landing, a
-   * log) rebuilds from — the same one-step honesty D95 already accepts for the press path.
+   * The handed-over half is what keeps it true with the app asleep: content otherwise only changes
+   * on a JS redraw, so a phone left in a pocket kept showing "Next: Maghrib" — button-less — long
+   * into Maghrib's own window (owner report, 2026-08-25). It used to be ONE change ahead, which
+   * went wrong at the second prayer for anyone who marks from a reminder or a widget and does not
+   * open the app (D226). Now it is every change of the next two days ({@link ongoingSteps}).
+   *
+   * Each change is a request of its own, because the library holds one request per identifier. They
+   * all land on the same row in the shade: the payload's {@link ONGOING_ROW_FIELD} is read by our
+   * `expo-notifications` patch and becomes the Android tag.
    */
   async function applyOngoing(input: SyncInput, held: readonly ScheduledNotification[]): Promise<number> {
     if (adapter.platform !== 'android') return 0;
-    // Whether the OS is already holding a pre-scheduled swap — consulted so a cancel is only ever
-    // issued against a request that exists, keeping the steady state free of no-op platform calls.
-    const swapHeld = held.some((entry) => entry.identifier === ONGOING_NOTIFICATION_ID);
-    if (input.persistentNotification !== true) {
-      let failures = 0;
+    const on = input.persistentNotification === true;
+    let failures = 0;
+
+    if (on) {
+      const current = composeOngoing(input, input.now);
+      if (current !== null) {
+        try {
+          await adapter.ensureChannel(ongoingChannelSpec(translate));
+          await adapter.present({
+            identifier: ONGOING_NOTIFICATION_ID,
+            title: current.title,
+            body: current.body,
+            data: current.data,
+            sound: null,
+            channelId: ONGOING_CHANNEL_ID,
+            ongoing: true,
+            ...(current.categoryId === undefined ? {} : { categoryId: current.categoryId }),
+          });
+        } catch {
+          return 1;
+        }
+      }
+    } else {
       try {
-        // Dismissal for the presented one; the cancel reaches the pre-scheduled swap, which IS a
-        // pending request (unlike the presented notification, which never was).
         await adapter.dismiss(ONGOING_NOTIFICATION_ID);
       } catch {
         failures += 1;
       }
-      if (swapHeld) {
-        try {
-          await adapter.cancel(ONGOING_NOTIFICATION_ID);
-        } catch {
-          failures += 1;
-        }
+    }
+
+    const wanted = new Map(
+      (on ? ongoingSteps(input.days, input.now) : []).flatMap((at) => {
+        const identifier = ongoingStepId(input, at);
+        return identifier === null ? [] : [[identifier, at] as const];
+      })
+    );
+    // The identifier says everything the step's words depend on, so one the OS already holds is
+    // right as it stands, and a steady-state sync composes nothing and calls nothing.
+    const heldSteps = new Set(
+      held.map((entry) => entry.identifier).filter((identifier) => isOngoingIdentifier(identifier))
+    );
+    for (const identifier of heldSteps) {
+      if (wanted.has(identifier)) continue;
+      try {
+        await adapter.cancel(identifier);
+      } catch {
+        failures += 1;
       }
-      return failures;
     }
-
-    const current = composeOngoing(input, input.now);
-    if (current === null) return 0;
-
-    let failures = 0;
-    try {
-      await adapter.ensureChannel(ongoingChannelSpec(translate));
-      await adapter.present({
-        identifier: ONGOING_NOTIFICATION_ID,
-        title: current.title,
-        body: current.body,
-        data: current.data,
-        sound: null,
-        channelId: ONGOING_CHANNEL_ID,
-        ongoing: true,
-        ...(current.categoryId === undefined ? {} : { categoryId: current.categoryId }),
-      });
-    } catch {
-      return 1;
-    }
-
-    // The swap: whatever should be on screen the moment the current content stops being true —
-    // nudged past the boundary so it draws the far side, exactly like `nextOngoingRefreshAt`.
-    const transition = new Date(current.until.getTime() + ONGOING_REFRESH_GRACE_MS);
-    const future = composeOngoing(input, transition);
-    try {
-      // Cancel-then-schedule under one identifier, the same discipline the reminder loop uses —
-      // but only when the OS actually holds one, so the steady state costs no extra calls.
-      if (swapHeld) await adapter.cancel(ONGOING_NOTIFICATION_ID);
-      if (future !== null) {
-        const data: OngoingSwapData = {
-          ...future.data,
-          url: TODAY_ROUTE,
-          fireAt: transition.getTime(),
-        };
+    for (const [identifier, at] of wanted) {
+      if (heldSteps.has(identifier)) continue;
+      const step = composeOngoing(input, at, { frozen: true });
+      if (step === null) continue;
+      const data: OngoingSwapData = {
+        ...step.data,
+        url: TODAY_ROUTE,
+        fireAt: at.getTime(),
+        [ONGOING_ROW_FIELD]: ONGOING_NOTIFICATION_ID,
+      };
+      try {
         await adapter.schedule({
-          identifier: ONGOING_NOTIFICATION_ID,
-          title: future.title,
-          body: future.body,
+          identifier,
+          title: step.title,
+          body: step.body,
           data,
           sound: null,
           channelId: ONGOING_CHANNEL_ID,
           ongoing: true,
-          ...(future.categoryId === undefined ? {} : { categoryId: future.categoryId }),
-          fireAt: transition,
+          ...(step.categoryId === undefined ? {} : { categoryId: step.categoryId }),
+          fireAt: at,
         });
+      } catch {
+        failures += 1;
       }
-    } catch {
-      failures += 1;
     }
     return failures;
+  }
+
+  /**
+   * The identifier of the change due at `at`: when it happens and everything its words are built
+   * from — the subject, what follows it, the language and the clock format. A change to any of them
+   * is a different identifier, which is how the old one gets replaced. `null` when there will be
+   * nothing to say.
+   */
+  function ongoingStepId(input: SyncInput, at: Date): string | null {
+    const state = selectOngoingState(input.days, at, {
+      statuses: input.statuses,
+      exemptDays: input.exemptDays,
+    });
+    if (state === null) return null;
+    const minute = (date: Date | undefined): number | string =>
+      date === undefined ? '' : Math.round(date.getTime() / 60_000);
+    return [
+      ONGOING_NOTIFICATION_ID,
+      minute(at),
+      state.phase,
+      state.prayer,
+      minute(state.at),
+      minute(state.until),
+      minute(state.next?.at),
+      input.locale ?? '',
+      input.timeFormat ?? '',
+    ].join(':');
   }
 
   async function runSync(input: SyncInput): Promise<SyncOutcome> {
@@ -1788,7 +1910,8 @@ export function createNotificationService(
           voice,
           actionCategoryFor(wanted.kind),
           wanted.kind === 'adhan' && pauseAudio,
-          androidCategory
+          androidCategory,
+          quotedTimesFor(input.days, wanted)
         )
       ) {
         drifted.add(key);
@@ -1832,6 +1955,8 @@ export function createNotificationService(
         nextPrayerTime: next?.time,
       });
       const category = actionCategoryFor(notification.kind);
+      const quoted = quotedTimesFor(input.days, notification);
+      const after = quoted.nextAt === undefined ? null : prayerAfter(input.days, notification);
       try {
         await adapter.schedule({
           identifier: notification.key,
@@ -1861,6 +1986,16 @@ export function createNotificationService(
             // Read by the patched `ExpoNotificationBuilder` and stamped onto the Android
             // notification itself (D146). Omitted off Android for the reason above.
             ...(androidCategory === undefined ? {} : { androidCategory }),
+            ...(quoted.windowEnd === undefined ? {} : { windowEnd: quoted.windowEnd.getTime() }),
+            ...(after === null
+              ? {}
+              : {
+                  nextAt: after.time.getTime(),
+                  [MARK_NEXT_TEXT_FIELD]: translate('notifications.ongoing.bodyNext', {
+                    prayer: translate(`prayers.${nameKeyFor(after.prayer, after.day)}`),
+                    time: formatClock(after.time, input.timeFormat),
+                  }),
+                }),
           },
           sound: soundValue(notification.sound, voice, adapter.platform),
           channelId: channelIdFor(notification.kind, notification.sound, voice),
@@ -2068,7 +2203,9 @@ export function createNotificationService(
           return;
         }
         for (const entry of held) {
-          if (entry.payload === null) continue;
+          // The ongoing notification's changes carry no payload of ours but are ours all the same:
+          // left alone, they would keep the inexact alarms this call exists to replace (D91, D226).
+          if (entry.payload === null && !isOngoingIdentifier(entry.identifier)) continue;
           try {
             await adapter.cancel(entry.identifier);
           } catch {

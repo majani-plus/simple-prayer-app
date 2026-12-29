@@ -1437,7 +1437,8 @@
       "muslimWorldLeague": "Dünya İslam Birliği · İmsak 18° · Yatsı 17°",
       "turkey": "Diyanet İşleri Başkanlığı · İmsak 18° · Yatsı 17°",
       "egyptian": "Mısır Genel Ölçüm Kurumu · İmsak 19,5° · Yatsı 17,5°",
-      "ummAlQura": "Mekke Ümmü’l-Kurâ · İmsak 18,5° · Yatsı akşamdan 90 dakika sonra",
+      "ummAlQura": "Mekke Ümmü’l-Kurâ · İmsak 18,5° · Yatsı akşamdan 90 dakika sonra, Ramazan’da 120",
+      "ummAlQuraFixed": "Mekke Ümmü’l-Kurâ · İmsak 18,5° · Yatsı akşamdan 90 dakika sonra",
       "dubai": "Birleşik Arap Emirlikleri · İmsak 18,2° · Yatsı 18,2°",
       "qatar": "Katar · İmsak 18° · Yatsı akşamdan 90 dakika sonra",
       "kuwait": "Kuveyt · İmsak 18° · Yatsı 17,5°",
@@ -1475,7 +1476,8 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "Vakit girdi · {{time}}"
+      "body": "Vakit girdi · {{time}}",
+      "bodyUntil": "Vakit girdi · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",
@@ -1490,6 +1492,8 @@
       "title": "Sıradaki namaz: {{prayer}} · {{time}}",
       "titleNow": "{{prayer}} vakti girdi · {{time}}",
       "bodyNext": "Sıradaki namaz: {{prayer}} · {{time}}",
+      "bodyUntil": "{{prayer}} vaktine kadar kılabilirsin · {{time}}",
+      "bodyUntilSunrise": "Güneş doğana kadar kılabilirsin · {{time}}",
       "body": "Bugünün vakitleri için dokun",
       "bodyRemaining": "{{remaining}} · bugünün vakitleri için dokun",
       "remaining": "Yaklaşık {{duration}} kaldı",
