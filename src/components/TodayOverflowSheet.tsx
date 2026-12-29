@@ -40,6 +40,8 @@ export interface TodayOverflowSheetProps {
    * what excused days are, because this is then somebody's first meeting with the idea.
    */
   modeEnabled: boolean;
+  /** Offers "Not fasting today": a Ramadan day whose fast has no such mark yet. */
+  onNotFasting?: () => void;
   onBegin: () => void;
   onEndPeriod: () => void;
   onOpenSettings: () => void;
@@ -56,6 +58,7 @@ export function TodayOverflowSheet({
   visible,
   hasOngoingPeriod,
   modeEnabled,
+  onNotFasting,
   onBegin,
   onEndPeriod,
   onOpenSettings,
@@ -76,6 +79,13 @@ export function TodayOverflowSheet({
           {t('exemption.overflow.intro')}
         </AppText>
       ) : null}
+      {onNotFasting === undefined ? null : (
+        <SheetAction
+          testID={`${testID}-not-fasting`}
+          label={t('ramadan.notFasting.today')}
+          onPress={onNotFasting}
+        />
+      )}
       {hasOngoingPeriod ? (
         <SheetAction
           testID={`${testID}-end`}

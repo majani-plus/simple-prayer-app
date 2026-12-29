@@ -13,6 +13,14 @@ would recognise, not commit subjects.
 
 ### Added
 
+- **Days fasted:** History now shows how many days you fasted this Ramadan, and how many nights you
+  prayed Taraweeh.
+- **Fasts to make up:** a new screen counts the fasts you owe, and one tap takes one off as you make it
+  up. Excused days in Ramadan are counted for you. You can add fasts from earlier years. A day you did
+  not mark is never counted.
+- **Not fasting today:** if you are ill or travelling in Ramadan, say so from the ⋯ menu on Today, or on
+  any past day in History. You choose whether the fast is made up later.
+
 ### Changed
 
 ### Fixed
