@@ -14,7 +14,7 @@ const c = pressCopy[locale];
 
 // This language's store screens, shown small here; the full-size files are in the zips
 // (scripts/build-press-kit.ts). The glob is static (Vite needs a literal) and filtered per locale.
-const all = import.meta.glob<{ default: ImageMetadata }>('../../../docs/store-screens/*/0[1-7]-*.png', {
+const all = import.meta.glob<{ default: ImageMetadata }>('../../../docs/store-screens/*/[01][0-9]-*.png', {
   eager: true,
 });
 const shots = await Promise.all(

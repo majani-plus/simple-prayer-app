@@ -84,12 +84,17 @@ def set_profile(device: str) -> None:
         EYEBROW_TOP, CAPTION_MAX_W = 128, W - 420
         DEVICE_TOP, DEVICE_W, CORNER, T = 812, 1560, 58, 1.35
 
-# --- the eight slots: seven with a device on them, and the one that is not -----------------
+# --- the ten slots: nine with a device on them, and the one that is not --------------------
+# Ten is the App Store's limit. Play takes eight: leave out the ones PLAY_SKIPS names.
 # (key, source, capture): source "6.5" reads docs/screenshots/<locale>/light/6.5/<capture>.png,
+# "6.5-dark" the same under dark/,
 # "watch" reads docs/screenshots/<locale>/watch/<capture>.png, None is the pledge card.
 # The output name is the slot's position — that is the upload order on both stores.
 SLOTS = [
+    ("ramadan", "6.5", "06-ramadan-iftar"),
     ("today", "6.5", "01-today-seal"),
+    ("suhoor", "6.5-dark", "07-ramadan-suhoor"),
+    ("fasts", "6.5", "08-ramadan-fasts"),
     ("watch", "watch", "today"),
     ("history", "6.5", "02-history"),
     ("qibla", "6.5", "03-qibla"),
@@ -101,6 +106,7 @@ SLOTS = [
 # The tablet set: the same story minus the watch (it has its own slide in the phone set) and
 # minus the pledge (its card metrics are phone-tuned; six slides carry the listing fine).
 SLOTS_IPAD = [
+    ("ramadan", "ipad13", "06-ramadan-iftar"),
     ("today", "ipad13", "01-today-seal"),
     ("history", "ipad13", "02-history"),
     ("qibla", "ipad13", "03-qibla"),
@@ -111,7 +117,10 @@ SLOTS_IPAD = [
 # The two newest captures come out of a capture matrix that takes minutes per locale. A slot
 # whose capture has not landed yet is skipped with a warning rather than failing the build,
 # so the six that exist still compose; re-run once the matrix finishes.
-OPTIONAL = {"watch"}
+OPTIONAL = {"watch", "fasts"}
+
+# Not uploaded to Play, which allows eight phone screenshots.
+PLAY_SKIPS = {"history", "qada"}
 
 # One Arabic word per screen, set in Amiri — the same decorative register the app itself uses
 # above its hero (الظهر over "Dhuhr until 4:58 pm"). It is embellishment, not information: it
@@ -119,6 +128,9 @@ OPTIONAL = {"watch"}
 # The Arabic locale keeps it for exactly the reason the app does — there it reads as calligraphy
 # over its own heading, not as a repetition.
 EYEBROWS = {
+    "ramadan": "رَمَضان",
+    "suhoor": "السَّحور",
+    "fasts": "الصِّيام",
     "today": "الصَّلاة",
     "watch": "المِعْصَم",
     "history": "السِّجِلّ",
@@ -131,6 +143,12 @@ EYEBROWS = {
 
 CAPTIONS = {
     "en": {
+        "fasts": "See how many days\nyou fasted",
+        "pill_fasts": "And how many fasts you have left to make up",
+        "ramadan": "See when iftar is,\nevery day of Ramadan",
+        "suhoor": "At night, see when\nsuhoor ends",
+        "pill_ramadan": "One tap marks the day you fasted",
+        "pill_suhoor": "You can mark Taraweeh too",
         "today": "Today\u2019s five prayers.\nTap one to mark it.",
         "watch": "Your prayers, on your wrist.",
         "travel": "Travel days are understood.",
@@ -156,6 +174,12 @@ CAPTIONS = {
         ],
     },
     "tr": {
+        "fasts": "Kaç gün oruç\ntuttuğunu gör",
+        "pill_fasts": "Kaç kaza orucun kaldığını da gösterir",
+        "ramadan": "Ramazan’ın her günü\niftar vaktini gör",
+        "suhoor": "Gece, sahurun ne zaman\nbittiğini gör",
+        "pill_ramadan": "Tuttuğun orucu tek dokunuşla işaretle",
+        "pill_suhoor": "Teravihi de işaretleyebilirsin",
         "today": "Bugünün beş vakti.\nİşaretlemek için birine dokun.",
         "watch": "Namazın, bileğinde.",
         "travel": "Yolculuk günlerini anlar.",
@@ -181,6 +205,12 @@ CAPTIONS = {
         ],
     },
     "ur": {
+        "fasts": "دیکھیں کہ آپ نے\nکتنے روزے رکھے",
+        "pill_fasts": "اور کتنے قضا روزے باقی ہیں",
+        "ramadan": "رمضان کے ہر دن\nافطار کا وقت دیکھیں",
+        "suhoor": "رات کو دیکھیں کہ\nسحری کب ختم ہوتی ہے",
+        "pill_ramadan": "ایک بار دبا کر اپنا روزہ درج کریں",
+        "pill_suhoor": "تراویح بھی درج کر سکتے ہیں",
         "today": "آج کی پانچ نمازیں۔\nدرج کرنے کے لیے ایک کو دبائیں۔",
         "watch": "آپ کی نمازیں، آپ کی کلائی پر۔",
         "history": "دیکھیں مہینہ کیسا گزرا",
@@ -204,6 +234,12 @@ CAPTIONS = {
         ],
     },
     "ar": {
+        "fasts": "عدد أيام صيامك\nفي رمضان",
+        "pill_fasts": "وعدد الأيام الباقية للقضاء",
+        "ramadan": "في رمضان،\nوقت الإفطار كل يوم",
+        "suhoor": "وفي الليل،\nوقت نهاية السحور",
+        "pill_ramadan": "نقرة واحدة تسجّل صيام يومك",
+        "pill_suhoor": "ويمكنك تسجيل التراويح أيضًا",
         "today": "صلوات اليوم الخمس.\nنقرة واحدة تسجّلها.",
         "watch": "صلاتك على معصمك.",
         "travel": "أيام السفر مفهومة.",
@@ -665,15 +701,18 @@ def build(locale: str, out_root: Path, device: str = "phone") -> None:
     slots = SLOTS if device == "phone" else SLOTS_IPAD
     out = out_root / locale if device == "phone" else out_root / locale / "ipad"
     out.mkdir(parents=True, exist_ok=True)
+    watch_index = next((i for i, slot in enumerate(slots, start=1) if slot[0] == "watch"), 0)
     expected = {f"{i:02d}-{key}.png" for i, (key, _, _) in enumerate(slots, start=1)}
     if device == "phone":
-        expected.add("02-watch-play.png")
+        expected.add(f"{watch_index:02d}-watch-play.png")
     for index, (key, source, shot_name) in enumerate(slots, start=1):
         shot = None
         if source == "watch":
             shot = SHOTS / locale / "watch" / f"{shot_name}.png"
         elif source == "ipad13":
             shot = SHOTS / locale / "light" / "ipad13" / f"{shot_name}.png"
+        elif source == "6.5-dark":
+            shot = SHOTS / locale / "dark" / "6.5" / f"{shot_name}.png"
         elif source is not None:
             shot = SHOTS / locale / "light" / "6.5" / f"{shot_name}.png"
         if shot is not None and not shot.exists():
@@ -717,7 +756,7 @@ def build(locale: str, out_root: Path, device: str = "phone") -> None:
         print(f"  → {target}")
 
     # The Play listing shows the watch slide with a ROUND Wear case (the watch a Play user
-    # will wear); swap it in for 02-watch.png when uploading to Play (handoff §3).
+    # will wear); swap it in for the watch slide when uploading to Play (handoff §3).
     if device == "phone":
         wear_shot = SHOTS / locale / "wear" / "today.png"
         if wear_shot.exists():
@@ -728,11 +767,11 @@ def build(locale: str, out_root: Path, device: str = "phone") -> None:
             draw_ornament(canvas, rule_y)
             pill_bottom = draw_pill(canvas, CAPTIONS[locale]["pill_watch"], locale, rule_y + 54)
             draw_wear_device(canvas, wear_shot, pill_bottom + 40)
-            target = out / "02-watch-play.png"
+            target = out / f"{watch_index:02d}-watch-play.png"
             canvas.save(target, "PNG", optimize=True)
             print(f"  → {target}")
         else:
-            print(f"  !! skipping 02-watch-play: no capture at {wear_shot.relative_to(ROOT)}")
+            print(f"  !! skipping watch-play: no capture at {wear_shot.relative_to(ROOT)}")
 
     # The slot set has changed once already; a leftover from the old numbering sitting next to
     # the new set would upload in the wrong order, so anything not in the plan is removed.

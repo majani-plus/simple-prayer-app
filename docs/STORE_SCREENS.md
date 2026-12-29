@@ -64,32 +64,58 @@ can honestly show. The qibla pill carries the hold-detection differentiator.
 
 ---
 
-## The seven screens
+## The ten screens (Ramadan 2027)
 
 Order matters more than count. The App Store shows the first three in search results and Play
-shows roughly the first three or four, so the pitch is front-loaded: what it is, what it feels
-like to use, and that it is free — before anything niche.
+shows roughly the first three or four. For Ramadan 2027 the first and third are about Ramadan, because
+that is what people will be searching for (`docs/STORE_LISTINGS.md`, "Ramadan 2027"). The second stays
+the plain Today screen, so the app does not look like it is only for one month.
 
 Each screen is a caption and, under the ornament, one short supporting fact in a pill.
 
-| # | Frame | Caption (en) | Pill (en) |
-|---|---|---|---|
-| 1 | Today, Fajr's seal open on Prayed · Late · Missed | **Today's five prayers. Tap one to mark it.** | Works without internet |
-| 2 | The watch's Today screen, in a drawn watch case | **Your prayers, on your wrist.** | You can mark a prayer from the watch, without your phone |
-| 3 | History — month calendar, streak, completion | **See how the month has gone** | You can change any day later |
-| 4 | Qibla — dial, Makkah on the ring, turn guidance | **Know which way to face** | It even senses how you hold the phone |
-| 5 | Reminders, a REAL adhan notification banner in frame | **A reminder for each prayer** | You can mark the prayer right from the notification |
-| 6 | Qada — per-prayer counters, pace, clear date | **Make up what you missed, one at a time** | The number only goes down |
-| 7 | Designed card (no device frame) | **No ads. No account. Every feature is free.** | — |
+| # | Frame | Caption (en) | Pill (en) | Play |
+|---|---|---|---|---|
+| 1 | Today on 11 Ramadan, the iftar card above the prayers | **See when iftar is, every day of Ramadan** | One tap marks the day you fasted | yes |
+| 2 | Today, Fajr's seal open on Prayed · Late · Missed | **Today's five prayers. Tap one to mark it.** | Works without internet | yes |
+| 3 | Today that night in the dark theme, suhoor and Taraweeh under Isha | **At night, see when suhoor ends** | You can mark Taraweeh too | yes |
+| 4 | History during Ramadan: the month, days fasted, nights of Taraweeh, fasts to make up (D223) | **See how many days you fasted** | And how many fasts you have left to make up | yes |
+| 5 | The watch's Today screen, in a drawn watch case | **Your prayers, on your wrist.** | You can mark a prayer from the watch, without your phone | yes, `05-watch-play.png` |
+| 6 | History — month calendar, streak, completion | **See how the month has gone** | You can change any day later | no |
+| 7 | Qibla — dial, Makkah on the ring, turn guidance | **Know which way to face** | It even senses how you hold the phone | yes |
+| 8 | Reminders, a REAL adhan notification banner in frame | **A reminder for each prayer** | You can mark the prayer right from the notification | yes |
+| 9 | Qada — per-prayer counters, pace, clear date | **Make up what you missed, one at a time** | The number only goes down | no |
+| 10 | Designed card (no device frame) | **No ads. No account. Every feature is free.** | — | yes |
 
-Slot 2 consumes the watch capture (`docs/screenshots/<locale>/watch/today.png`, the watch's
+Ten is the App Store's limit. Play takes eight, so it leaves out 6 and 9. After Eid, take 1, 3 and 4 out
+of `SLOTS` in the script and the set is the old seven again.
+
+The captions of the three Ramadan screens in the other languages:
+
+| | Türkçe | العربية | اردو |
+|---|---|---|---|
+| 1 | Ramazan’ın her günü iftar vaktini gör | في رمضان، وقت الإفطار كل يوم | رمضان کے ہر دن افطار کا وقت دیکھیں |
+| 1, pill | Tuttuğun orucu tek dokunuşla işaretle | نقرة واحدة تسجّل صيام يومك | ایک بار دبا کر اپنا روزہ درج کریں |
+| 3 | Gece, sahurun ne zaman bittiğini gör | وفي الليل، وقت نهاية السحور | رات کو دیکھیں کہ سحری کب ختم ہوتی ہے |
+| 3, pill | Teravihi de işaretleyebilirsin | ويمكنك تسجيل التراويح أيضًا | تراویح بھی درج کر سکتے ہیں |
+| 4 | Kaç gün oruç tuttuğunu gör | عدد أيام صيامك في رمضان | دیکھیں کہ آپ نے کتنے روزے رکھے |
+| 4, pill | Kaç kaza orucun kaldığını da gösterir | وعدد الأيام الباقية للقضاء | اور کتنے قضا روزے باقی ہیں |
+
+**How the Ramadan frames were captured.** They are the app's own code drawing its own screens, but run in
+a browser at 414 × 896 (web export) and not in the iOS simulator: the phone date has to be February 2027.
+That is why they have no status bar. The clock is set to 18 February 2027, the log is the usual seed plus
+the fasts since 8 February, two of them marked to make up later. Mirroring for Arabic and Urdu is switched on by hand, because React Native
+Web does not do it. Replace them with simulator captures under the same file names when one is at hand.
+
+The tables below keep the numbers of the seven-screen set.
+
+The watch slot consumes the watch capture (`docs/screenshots/<locale>/watch/today.png`, the watch's
 real 416 × 496 display); the build skips it with a warning — never a failure — while the
-capture has not landed. Slot 5's banner is pushed by `scripts/reshoot-reminders.sh` (the app's
+capture has not landed. The reminders banner is pushed by `scripts/reshoot-reminders.sh` (the app's
 own notification copy, permission pre-granted with applesimutils).
 
-**Per-store variants.** `02-watch-play.png` is the same slide with the WEAR capture in a round
-drawn case — upload it in place of `02-watch.png` on Play, so each store shows the watch its
-users wear. The **tablet set** (`<locale>/ipad/01…05`, 2064 × 2752) reuses the phone captions
+**Per-store variants.** `05-watch-play.png` is the same slide with the WEAR capture in a round
+drawn case — upload it in place of `05-watch.png` on Play, so each store shows the watch its
+users wear. The **tablet set** (`<locale>/ipad/01…06`, 2064 × 2752) reuses the phone captions
 at tablet scale; its qibla pill says "tablet", never "phone", and the same files serve ASC's
 13" slot and Play's 7"/10" slots.
 

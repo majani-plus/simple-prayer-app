@@ -11,6 +11,53 @@ Finalize + screenshot production happens in M10; copy below is considered final-
 
 ---
 
+## Ramadan 2027
+
+First Taraweeh is 7 February 2027, the first fast is 8 February, Eid is 9 March (the app's own calendar).
+The listing on this page leads with Ramadan until then. **It goes live together with the release that has
+Ramadan in it, never before:** the stores still serve 1.8.0, which has none of it. Text to paste:
+`docs/STORE_DESCRIPTIONS.md`. Images: `docs/STORE_SCREENS.md`.
+
+**What people type** (Google monthly searches, peak month of Ramadan 2026 and January 2026; web searches,
+so read them as which words people use and not as store numbers):
+
+| Market | Words | Ramadan peak | January |
+|---|---|---|---|
+| UK, English | iftar time / iftar times | 40,500 each | 720 |
+| UK, English | ramadan timetable · ramadan calendar | 33,100 · 27,100 | 3,600 · 8,100 |
+| UK, English | suhoor · taraweeh | 22,200 · 33,100 | 1,300 · 1,600 |
+| Türkiye | iftar saati · iftar vakti | 5,000,000 · 1,000,000 | 49,500 · 12,100 |
+| Türkiye | imsakiye · sahur vakti | 1,500,000 · 673,000 | 49,500 · 18,100 |
+| Saudi Arabia | صلاة التراويح · إمساكية رمضان | 90,500 · 18,100 | 1,300 · 2,900 |
+| Pakistan | iftar time today · sehri time today | 823,000 · 246,000 | 18,100 · 40,500 |
+
+What follows from it:
+
+- "Ramadan app" is almost never typed (390). People type the time they need, so the words are iftar and
+  suhoor, and *sehri* in Pakistan and among South Asians in the UK.
+- **We do not use "timetable", "calendar" or "imsakiye" as a promise.** Those searches want the whole
+  month in one table, and the app has none.
+- Searches start in January and jump in the week before the first fast, so the listing should be live by
+  about 1 February.
+
+**Fields that change for the season, and what to put back after Eid:**
+
+| Field | Ramadan | After Eid (the text of 1.8.0) |
+|---|---|---|
+| Subtitle, en | `Ramadan, Iftar & Salah Tracker` (30) | `Salah Tracker, Athan & Qada` |
+| Subtitle, tr | `Ramazan, İftar, Sahur, Ezan` (27) | `Ezan, Cuma, Hicri Takvim` |
+| Subtitle, ar | `رمضان، الإفطار والسحور، أذان` (28) | `أذان، متابعة لطيفة، جمعة` |
+| Subtitle, ur | `رمضان، سحری، افطار اور اذان` (27) | `اذان، قبلہ اور نماز کا اندراج` |
+| Keywords, en | `athan,adhan,azan,qada,suhoor,sehri,ramzan,roza,fasting,taraweeh,namaz,fajr,imsak,hijri,muslim,islam` (99) | the lists further down |
+| Keywords, tr | `imsak,oruç,teravih,hicri,takvim,cuma,müslüman,akşam,yatsı,öğle,ikindi,diyanet,cami,simple,prayer` (96) | " |
+| Keywords, ar | `صيام,تراويح,افطار,امساك,سحور,اذان,صلاة,فجر,مسجد,هجري,تقويم,مسلم,فوائت,جمعة,متابعة,simple,prayer` (95) | " |
+| Keywords, ur | `namaz,qibla,azan,ramzan,sehri,iftar,roza,روزہ,تراویح,قبلہ,فجر,ظہر,عصر,مغرب,عشاء,قضا,ہجری,حنفی,اسلام` (99) | " |
+
+The names stay as they are. The promotional text, Play short descriptions and descriptions are in
+`docs/STORE_DESCRIPTIONS.md`; the earlier ones are in its git history. The Ramadan paragraph of the
+description can stay all year. To make room for it under Play's 4,000 characters, a few sentences were
+cut (the far-north rule, true north, the tablet layout, the longer list of who a buddy can be).
+
 ## Apple App Store
 
 - **Name (≤30):** `Simple Prayer: Times & Qibla` (28) — owner's decision, 2026-08-20, resolving the conflict this file used to carry. `Simple Prayer & Tracker` was a mechanical-rename remnant that predated D47 and was never actually chosen.

@@ -9,9 +9,9 @@ license, so anyone can read it, build it and learn from it. There is an optional
 unlocks nothing.
 
 <p>
-  <img src="docs/store-screens/en/01-today.png" alt="The Today screen: today's five prayers, the next prayer and a countdown" width="240">
-  <img src="docs/store-screens/en/03-history.png" alt="The History screen: a calendar of the month with each day's prayers" width="240">
-  <img src="docs/store-screens/en/04-qibla.png" alt="The qibla compass, showing which way to turn" width="240">
+  <img src="docs/store-screens/en/02-today.png" alt="The Today screen: today's five prayers, the next prayer and a countdown" width="240">
+  <img src="docs/store-screens/en/06-history.png" alt="The History screen: a calendar of the month with each day's prayers" width="240">
+  <img src="docs/store-screens/en/07-qibla.png" alt="The qibla compass, showing which way to turn" width="240">
 </p>
 
 [App Store](https://apps.apple.com/us/app/simple-prayer-times-qibla/id6803004652) ·
