@@ -17,6 +17,10 @@ would recognise, not commit subjects.
 
 ### Fixed
 
+## [1.10.1] - 2026-12-29
+
+### Fixed
+
 - **Buddy notifications on Android now use the name you gave your buddy.** Before, they said "Your
   buddy prayed Isha" even when you had given your buddy a name.
 

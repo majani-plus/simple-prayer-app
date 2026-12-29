@@ -1,0 +1,6 @@
+• During Ramadan, Today shows when iftar is, and at night when suhoor ends. You can mark each fast, and Taraweeh.
+• History shows how many days you fasted. A new screen counts the fasts you still have to make up.
+• In Ramadan, Isha is now two hours after Maghrib with the Umm al-Qura method.
+• The prayer reminder says until when you can pray.
+• Home screen widgets no longer cut off prayer names and times.
+• Buddy notifications now show the nickname you gave your buddy.
