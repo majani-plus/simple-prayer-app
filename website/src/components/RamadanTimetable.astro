@@ -1,0 +1,651 @@
+---
+/**
+ * Thirty days of suhoor and iftar for the visitor's own place, worked out in their browser.
+ *
+ * Shares the location with /times and /qibla. The rows render on the server with their dates, and
+ * only the times arrive from script, so nothing moves when they fill. The table of cities under it
+ * is computed at build time: it answers the question without JavaScript, and it is what a search
+ * engine can read.
+ */
+import LocationPicker from './LocationPicker.astro';
+import { t, type Locale } from '../i18n';
+import { appStrings } from '../lib/appStrings.generated';
+import { fill, formatNumber, localeTag, timeFormatter } from '../lib/format';
+import { loadCities } from '../lib/location';
+import { addDays } from '../lib/domain/dates';
+import { dayInstant, fastTimes, type RamadanDates } from '../lib/ramadan';
+
+interface Props {
+  locale: Locale;
+  dates: RamadanDates;
+  /** The same dates in words, for the copy. */
+  vars: Record<'year' | 'taraweeh' | 'first' | 'last' | 'eid', string>;
+}
+const { locale, dates, vars } = Astro.props;
+const dict = t(locale).ramadanPage;
+const times = t(locale).timesPage;
+const app = appStrings[locale];
+
+const weekday = new Intl.DateTimeFormat(localeTag(locale), { weekday: 'long', timeZone: 'UTC' });
+const rowDate = new Intl.DateTimeFormat(localeTag(locale), {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const dayMonth = new Intl.DateTimeFormat(localeTag(locale), {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+const facts = [
+  { label: dict.dates.taraweeh, day: dates.taraweeh },
+  { label: dict.dates.first, day: dates.first },
+  { label: dict.dates.last, day: dates.last },
+  { label: dict.dates.eid, day: dates.eid },
+];
+
+// Both possible first days, and a row for a thirtieth fast: a month is 29 or 30 days, and which
+// one is only known on its last evening where the moon is watched for.
+const starts = [dates.first, addDays(dates.first, 1)];
+const ROWS = 30;
+
+/** The large cities this page's readers live in, by the name in the city list (its Latin one). */
+const CITIES: Record<Locale, [string, string][]> = {
+  en: [
+    ['London', 'GB'], ['Birmingham', 'GB'], ['New York City', 'US'], ['Chicago', 'US'],
+    ['Houston', 'US'], ['Toronto', 'CA'], ['Sydney', 'AU'], ['Kuala Lumpur', 'MY'],
+    ['Lagos', 'NG'], ['Johannesburg', 'ZA'], ['Dubai', 'AE'], ['Karachi', 'PK'],
+  ],
+  tr: [
+    ['Istanbul', 'TR'], ['Ankara', 'TR'], ['İzmir', 'TR'], ['Bursa', 'TR'], ['Konya', 'TR'],
+    ['Antalya', 'TR'], ['Adana', 'TR'], ['Gaziantep', 'TR'], ['Diyarbakır', 'TR'],
+    ['Berlin', 'DE'], ['Köln', 'DE'], ['London', 'GB'],
+  ],
+  ar: [
+    ['Makkah', 'SA'], ['Riyadh', 'SA'], ['Cairo', 'EG'], ['Alexandria', 'EG'], ['Dubai', 'AE'],
+    ['Kuwait City', 'KW'], ['Doha', 'QA'], ['Amman', 'JO'], ['Baghdad', 'IQ'],
+    ['Casablanca', 'MA'], ['Algiers', 'DZ'], ['Tunis', 'TN'],
+  ],
+  ur: [
+    ['Karachi', 'PK'], ['Lahore', 'PK'], ['Islamabad', 'PK'], ['Rawalpindi', 'PK'],
+    ['Faisalabad', 'PK'], ['Peshawar', 'PK'], ['Multan', 'PK'], ['Quetta', 'PK'],
+    ['Sialkot', 'PK'], ['Gujranwala', 'PK'], ['Dubai', 'AE'], ['London', 'GB'],
+  ],
+};
+// The names are found in the English list and shown from this page's own: same cities, same order
+// of coordinates, another language.
+const { packed: enPacked } = await import('../lib/cities/en');
+const own = await loadCities(locale);
+const cityRows = CITIES[locale].map(([name, countryCode]) => {
+  const line = enPacked
+    .split('\n')
+    .map((l) => l.split('\t'))
+    .find((c) => c[2] === countryCode && (c[0] === name || c[1] === name));
+  const city = line && own.find((c) => c.lat === Number(line[3]) && c.lon === Number(line[4]));
+  if (!city) throw new Error(`/ramadan: ${name} (${countryCode}) is not in the city list`);
+  const fast = fastTimes(dates.first, city);
+  const clock = timeFormatter(locale, city.tz);
+  return { name: city.name, suhoorEnds: clock.format(fast.suhoorEnds), iftar: clock.format(fast.iftar) };
+});
+
+const strings = JSON.stringify({
+  app: { location: app.location, methods: app.methods, time: app.time },
+  ui: {
+    denied: times.denied,
+    unavailable: times.unavailable,
+    unsupported: times.unsupported,
+    calculatedWith: times.calculatedWith,
+    zoneNote: times.zoneNote,
+    today: dict.today,
+    firstFast: dict.firstFast,
+  },
+  names: { iftar: app.ramadan.iftar, suhoorEnds: app.ramadan.suhoorEnds },
+});
+---
+
+<section
+  class="section rt"
+  data-ramadan
+  data-locale={locale}
+  data-strings={strings}
+  data-first={dates.first}
+>
+  <div class="container rt-wrap">
+    <h1>{fill(dict.heading, vars)}</h1>
+    <p class="rt-lead">{fill(dict.lead, vars)}</p>
+
+    <dl class="rt-dates">
+      {
+        facts.map((f) => (
+          <div class="rt-fact">
+            <dt>{f.label}</dt>
+            <dd>
+              <strong>{dayMonth.format(dayInstant(f.day))}</strong>
+              <span>{weekday.format(dayInstant(f.day))}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="hint rt-moon">{dict.moonNote}</p>
+
+    <div class="card rt-card">
+      <LocationPicker locale={locale} idPrefix="ramadan" />
+
+      <div class="rt-hero" data-hero hidden>
+        <p class="rt-hero-day" data-hero-day></p>
+        <div class="rt-hero-times">
+          <p>
+            <span class="rt-hero-label">{app.ramadan.suhoorEnds}</span>
+            <strong data-hero-suhoor></strong>
+          </p>
+          <p>
+            <span class="rt-hero-label">{app.ramadan.iftar}</span>
+            <strong data-hero-iftar></strong>
+          </p>
+        </div>
+        <p class="rt-hero-count" data-hero-count hidden></p>
+      </div>
+
+      <fieldset class="rt-start">
+        <legend>{dict.startsOn}</legend>
+        {
+          starts.map((day, i) => (
+            <label>
+              <input type="radio" name="ramadan-start" value={day} checked={i === 0} />
+              <span>{dayMonth.format(dayInstant(day))}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <table class="rt-table">
+        <caption>{fill(dict.tableCaption, vars)}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{dict.dayColumn}</th>
+            <th scope="col">{dict.dateColumn}</th>
+            <th scope="col">{dict.suhoorColumn}</th>
+            <th scope="col">{dict.iftarColumn}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            Array.from({ length: ROWS }, (_, i) => (
+              <tr data-row={i}>
+                <th scope="row">
+                  {formatNumber(i + 1, locale)}
+                  {i === ROWS - 1 && <span aria-hidden="true">*</span>}
+                </th>
+                <td data-date>{rowDate.format(dayInstant(addDays(dates.first, i)))}</td>
+                <td class="rt-time" data-suhoor>–</td>
+                <td class="rt-time" data-iftar>–</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="hint rt-thirty">* {dict.thirtieth}</p>
+
+      <p class="hint rt-zone" data-zone hidden></p>
+      <p class="hint rt-method" data-method hidden></p>
+      <noscript><p class="rt-noscript">{times.noScript}</p></noscript>
+      <button type="button" class="rt-print" data-print hidden>{dict.print}</button>
+    </div>
+    <p class="hint rt-credit">{times.credit}</p>
+  </div>
+
+  <div class="container rt-wrap rt-cities">
+    <h2>{fill(dict.citiesHeading, vars)}</h2>
+    <p class="rt-lead">{fill(dict.citiesLead, vars)}</p>
+    <table class="rt-table">
+      <thead>
+        <tr>
+          <th scope="col">{dict.cityColumn}</th>
+          <th scope="col">{dict.suhoorColumn}</th>
+          <th scope="col">{dict.iftarColumn}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          cityRows.map((c) => (
+            <tr>
+              <th scope="row">{c.name}</th>
+              <td class="rt-time">{c.suhoorEnds}</td>
+              <td class="rt-time">{c.iftar}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .rt {
+    padding-block-start: 1rem;
+  }
+  .rt-wrap {
+    max-width: 640px;
+  }
+  .rt h1 {
+    margin-bottom: 0.35em;
+  }
+  .rt-lead {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+  }
+  .rt [hidden] {
+    display: none !important;
+  }
+
+  /* ---- the four dates ---- */
+  .rt-dates {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 0;
+  }
+  .rt-fact {
+    border: 1px solid var(--border-faint);
+    border-radius: 14px;
+    background: var(--card-quiet);
+    padding: 10px 12px;
+  }
+  .rt-fact dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .rt-fact dd {
+    margin: 2px 0 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .rt-fact strong {
+    color: var(--ink-strong);
+  }
+  .rt-fact dd span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .rt-moon {
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .rt-card {
+    padding: clamp(14px, 3vw, 20px);
+  }
+
+  /* ---- the day that matters now ---- */
+  .rt-hero {
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--card-bright);
+    box-shadow: 0 2px 10px -4px var(--shadow-gold);
+    padding: 14px 16px;
+    margin-bottom: 1.1rem;
+  }
+  .rt-hero p {
+    margin: 0;
+  }
+  .rt-hero-day {
+    font-size: 0.9rem;
+    color: var(--header);
+    font-weight: 600;
+  }
+  .rt-hero-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 36px;
+    margin-top: 6px;
+  }
+  .rt-hero-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .rt-hero-times strong {
+    font-size: 1.6rem;
+    line-height: 1.25;
+    color: var(--ink-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .rt-hero-count {
+    color: var(--accent);
+    font-weight: 600;
+    padding-top: 4px;
+  }
+
+  /* ---- the first day ---- */
+  .rt-start {
+    border: 0;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rt-start legend {
+    float: inline-start;
+    padding: 0;
+    margin-inline-end: 4px;
+    font-size: 0.9rem;
+    color: var(--header);
+  }
+  .rt-start label {
+    position: relative;
+    cursor: pointer;
+  }
+  .rt-start input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .rt-start span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 16px;
+    border: 1px solid var(--border-faint);
+    border-radius: 999px;
+    background: var(--card-quiet);
+    font-size: 0.92rem;
+    color: var(--header);
+  }
+  .rt-start input:checked + span {
+    border-color: var(--border-strong);
+    background: var(--card-elevated);
+    color: var(--ink-strong);
+    font-weight: 600;
+  }
+  .rt-start input:checked + span::before {
+    content: '✓';
+    margin-inline-end: 6px;
+    color: var(--accent);
+  }
+  .rt-start input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- tables ---- */
+  .rt-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .rt-table caption {
+    text-align: start;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-bottom: 6px;
+  }
+  .rt-table th,
+  .rt-table td {
+    text-align: start;
+    padding: 9px 6px;
+    border-top: 1px solid var(--border-faint);
+    font-weight: 400;
+  }
+  .rt-table thead th {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--header);
+    border-top: 0;
+    vertical-align: bottom;
+  }
+  .rt-table tbody th {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .rt-table td {
+    white-space: nowrap;
+  }
+  .rt-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-strong);
+  }
+  .rt-table tr[data-today] {
+    background: var(--card-bright);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  .rt-thirty,
+  .rt-zone,
+  .rt-method,
+  .rt-credit {
+    margin: 0.6rem 0 0;
+  }
+  .rt-noscript {
+    color: var(--muted);
+  }
+  .rt-print {
+    font: inherit;
+    margin-top: 1rem;
+    min-height: 48px;
+    padding: 8px 20px;
+    border: 1px solid var(--border-mid);
+    border-radius: 999px;
+    background: var(--card-elevated);
+    color: var(--accent-deep);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rt-cities {
+    margin-top: clamp(2rem, 6vw, 3.5rem);
+  }
+
+  @media (max-width: 560px) {
+    .rt-dates {
+      grid-template-columns: 1fr 1fr;
+    }
+    .rt-table th,
+    .rt-table td {
+      padding-inline: 4px;
+      font-size: 0.94rem;
+    }
+    .rt-start legend {
+      width: 100%;
+    }
+  }
+
+  /* One sheet of paper for the kitchen door: the month, the place, and nothing else. */
+  @media print {
+    :global(body) {
+      background: none;
+      box-shadow: none;
+    }
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.tool-faq),
+    :global(.loc-change),
+    .rt-dates,
+    .rt-moon,
+    .rt-lead,
+    .rt-hero,
+    .rt-start,
+    .rt-print,
+    .rt-credit,
+    .rt-table caption,
+    .rt-cities {
+      display: none !important;
+    }
+    .rt,
+    .rt-card {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    .rt h1 {
+      font-size: 1.4rem;
+    }
+    .rt-table th,
+    .rt-table td {
+      padding-block: 2px;
+      font-size: 10pt;
+      line-height: 1.35;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Fills the timetable. Same rules as the times card: no request is made, and the city list comes
+   * by dynamic `import()`, which is `script-src`.
+   */
+  import type { AppStrings } from '../lib/appStrings.generated';
+  import { addDays } from '../lib/domain/dates';
+  import { computeDayTimes } from '../lib/domain/prayerTimes';
+  import { fill, formatDuration, localeTag, timeFormatter, todayInZone, type Locale } from '../lib/format';
+  import { loadLocation, type StoredLocation } from '../lib/location';
+  import { setupLocationPicker } from '../lib/locationUi';
+  import { dayInstant, fastTimes } from '../lib/ramadan';
+  import { WEB_SETTINGS } from '../lib/schedule';
+
+  const root = document.querySelector<HTMLElement>('[data-ramadan]');
+  if (root) setup(root);
+
+  function setup(root: HTMLElement) {
+    const locale = root.dataset.locale as Locale;
+    const { app, ui, names } = JSON.parse(root.dataset.strings!) as {
+      app: AppStrings;
+      ui: Record<
+        'denied' | 'unavailable' | 'unsupported' | 'calculatedWith' | 'zoneNote' | 'today' | 'firstFast',
+        string
+      >;
+      names: { iftar: string; suhoorEnds: string };
+    };
+    const $ = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const starts = [...root.querySelectorAll<HTMLInputElement>('[name="ramadan-start"]')];
+    const tag = localeTag(locale);
+    const rowDate = new Intl.DateTimeFormat(tag, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    const longDate = new Intl.DateTimeFormat(tag, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    });
+
+    let place: StoredLocation | null = null;
+    let timer: number | undefined;
+    const first = () => starts.find((s) => s.checked)?.value ?? root.dataset.first!;
+
+    const picker = setupLocationPicker(root.querySelector<HTMLElement>('[data-loc]')!, {
+      locale,
+      app,
+      strings: ui,
+      onLocation: (loc) => {
+        place = loc;
+        render();
+        void picker.relabelIfNeeded(loc);
+      },
+      onCleared: clear,
+    });
+
+    function clear() {
+      place = null;
+      window.clearInterval(timer);
+      for (const id of ['[data-hero]', '[data-zone]', '[data-method]', '[data-print]']) $(id).hidden = true;
+      render();
+    }
+
+    /** The day in the box on top: today's fast in Ramadan, tomorrow's after iftar, else the first. */
+    function hero(loc: StoredLocation, clock: Intl.DateTimeFormat) {
+      const now = Date.now();
+      const today = todayInZone(loc.tz);
+      const start = first();
+      const end = addDays(start, rows.length - 1);
+      let day = today < start || today > end ? start : today;
+      if (day === today && day < end && now >= fastTimes(day, loc).iftar.getTime()) day = addDays(day, 1);
+      const fast = fastTimes(day, loc);
+
+      $('[data-hero-day]').textContent = fill(day === today ? ui.today : day === start ? ui.firstFast : '{date}', {
+        date: longDate.format(dayInstant(day)),
+      });
+      $('[data-hero-suhoor]').textContent = clock.format(fast.suhoorEnds);
+      $('[data-hero-iftar]').textContent = clock.format(fast.iftar);
+
+      // A countdown only in the last day before the moment it names; "in 980 hours" helps nobody.
+      const [name, at] =
+        now < fast.suhoorEnds.getTime() ? [names.suhoorEnds, fast.suhoorEnds] : [names.iftar, fast.iftar];
+      const left = at.getTime() - now;
+      const count = $('[data-hero-count]');
+      count.hidden = left <= 0 || left > 24 * 3600_000;
+      if (!count.hidden) {
+        const text = `${name} · ${fill(app.time.countdown, {
+          duration: formatDuration(left, locale, app.time, 'compact'),
+        })}`;
+        if (count.textContent !== text) count.textContent = text;
+      }
+      $('[data-hero]').hidden = false;
+    }
+
+    function render() {
+      const start = first();
+      const clock = place && timeFormatter(locale, place.tz);
+      const today = todayInZone(place?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+      try {
+        rows.forEach((row, i) => {
+          const day = addDays(start, i);
+          const fast = place && fastTimes(day, place);
+          row.querySelector('[data-date]')!.textContent = rowDate.format(dayInstant(day));
+          row.querySelector('[data-suhoor]')!.textContent = fast ? clock!.format(fast.suhoorEnds) : '–';
+          row.querySelector('[data-iftar]')!.textContent = fast ? clock!.format(fast.iftar) : '–';
+          row.toggleAttribute('data-today', day === today);
+        });
+      } catch {
+        // The domain refuses rather than answering wrongly, far north for example.
+        clear();
+        picker.showChooser();
+        picker.setStatus(ui.unavailable);
+        return;
+      }
+      if (!place || !clock) return;
+
+      hero(place, clock);
+      const where = { latitude: place.lat, longitude: place.lon, countryCode: place.countryCode };
+      const { method } = computeDayTimes(start, where, WEB_SETTINGS);
+      $('[data-method]').textContent = fill(ui.calculatedWith, { method: app.methods[method] ?? method });
+      $('[data-method]').hidden = false;
+
+      // The place's own clock (D148), said out loud when this device is on another one.
+      const at = dayInstant(start);
+      const zoned = (timeZone?: string) =>
+        new Intl.DateTimeFormat('en', { timeZone, dateStyle: 'short', timeStyle: 'short' }).format(at);
+      $('[data-zone]').textContent = fill(ui.zoneNote, { city: place.city || place.label });
+      $('[data-zone]').hidden = zoned() === zoned(place.tz);
+
+      $('[data-print]').hidden = false;
+      picker.showChosen(place);
+
+      window.clearInterval(timer);
+      const loc = place;
+      let shown = today;
+      timer = window.setInterval(() => {
+        // Past midnight the highlighted row moves too.
+        if (todayInZone(loc.tz) !== shown) return render();
+        hero(loc, clock);
+      }, 10_000);
+    }
+
+    for (const s of starts) s.addEventListener('change', render);
+    $('[data-print]').addEventListener('click', () => window.print());
+
+    place = loadLocation();
+    if (place) {
+      render();
+      if (place) void picker.relabelIfNeeded(place);
+    } else picker.showChooser();
+  }
+</script>

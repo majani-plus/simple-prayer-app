@@ -6,6 +6,8 @@ import Base from '../layouts/Base.astro';
 import Logo from './Logo.astro';
 import SealDemo from './SealDemo.astro';
 import PrayerSchedule from './PrayerSchedule.astro';
+import RamadanApp from './RamadanApp.astro';
+import RamadanNotice from './RamadanNotice.astro';
 import SealIcon from './SealIcon.astro';
 import StoreButtons from './StoreButtons.astro';
 import PhoneFrame from './PhoneFrame.astro';
@@ -324,6 +326,8 @@ const jsonLd = [
     </div>
   </section>
 
+  <RamadanNotice locale={locale} />
+
   <div class="container"><div class="ornament" aria-hidden="true"><span>◆</span></div></div>
 
   {/* ——— The times, live ———
@@ -411,6 +415,13 @@ const jsonLd = [
   </section>
 
   <div class="container"><div class="ornament" aria-hidden="true"><span>◆</span></div></div>
+
+  {site.ramadanInStores && (
+    <>
+      <RamadanApp locale={locale} />
+      <div class="container"><div class="ornament" aria-hidden="true"><span>◆</span></div></div>
+    </>
+  )}
 
   {/* ——— Everywhere: the app's surfaces beyond the app itself ——— */}
   <section class="section" id="everywhere" aria-labelledby="everywhere-title">
