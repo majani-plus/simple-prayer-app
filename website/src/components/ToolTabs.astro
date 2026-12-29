@@ -1,22 +1,23 @@
 ---
 /**
- * The one-tap switch between the two tools.
+ * The one-tap switch between the three tools.
  *
  * On the site as well as in an installed copy, not only in standalone: the header nav collapses to
- * a hamburger under 1080px, which is far too much work for the single move these two pages need
+ * a hamburger under 1080px, which is far too much work for the single move these pages need
  * from each other.
  */
 import { pagePath, t, type Locale, type PageId } from '../i18n';
 
 interface Props {
   locale: Locale;
-  current: Extract<PageId, 'times' | 'qibla'>;
+  current: Extract<PageId, 'times' | 'qibla' | 'ramadan'>;
 }
 const { locale, current } = Astro.props;
 const dict = t(locale).qiblaPage;
 const tabs = [
   { id: 'times' as const, label: dict.tabTimes },
   { id: 'qibla' as const, label: dict.tabQibla },
+  { id: 'ramadan' as const, label: t(locale).ramadanPage.navLabel },
 ];
 ---
 

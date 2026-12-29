@@ -1,5 +1,5 @@
 /**
- * The offline shell for the two tools.
+ * The offline shell for the three tools.
  *
  * Deliberately hand-written and deliberately small. Workbox would be a dependency and a build step
  * for a cache whose contents fit on one screen, and the failure mode it is easiest to ship — a
@@ -7,7 +7,7 @@
  *
  * The rules:
  *   - The tool pages and their assets are cached as they are used, then served cache-first. Once
- *     a location is chosen, `/times` and `/qibla` need nothing from the network ever again: the
+ *     a location is chosen, `/times`, `/qibla` and `/ramadan` need nothing from the network ever again: the
  *     computation is local and the city list is a static module.
  *   - Everything is scoped to one versioned cache. Bumping VERSION drops the old one whole, which
  *     is the only cache invalidation strategy that cannot go subtly wrong.
@@ -42,7 +42,7 @@ const VERSION = 'v2';
 const CACHE = `simple-prayer-${VERSION}`;
 
 /** The minimum that makes an installed copy useful with no network at all. */
-const SHELL = ['/times', '/qibla'];
+const SHELL = ['/times', '/qibla', '/ramadan'];
 
 /**
  * Whether this worker is allowed to fetch at all: `null` until the probe answers, then a boolean.
