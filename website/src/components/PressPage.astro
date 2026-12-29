@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Logo from './Logo.astro';
 import { site } from '../config';
 import { pagePath, type Locale } from '../i18n';
-import { developer, pressContact, pressCopy, pressFiles } from '../press';
+import { developer, pressContact, pressCopy, pressFiles, ramadanScreen } from '../press';
 
 interface Props {
   locale: Locale;
@@ -20,6 +20,8 @@ const all = import.meta.glob<{ default: ImageMetadata }>('../../../docs/store-sc
 const shots = await Promise.all(
   Object.entries(all)
     .filter(([path]) => path.includes(`/store-screens/${locale}/`) && !path.includes('-play'))
+    // The Ramadan screens wait until people can download an app that has them.
+    .filter(([path]) => site.ramadanInStores || !ramadanScreen.test(path))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(async ([path, mod]) => ({
       name: path.split('/').pop()!.replace('.png', '').replace(/^\d+-/, ''),

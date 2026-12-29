@@ -14,9 +14,10 @@ Finalize + screenshot production happens in M10; copy below is considered final-
 ## Ramadan 2027
 
 First Taraweeh is 7 February 2027, the first fast is 8 February, Eid is 9 March (the app's own calendar).
-The listing on this page leads with Ramadan until then. **It goes live together with the release that has
-Ramadan in it, never before:** the stores still serve 1.8.0, which has none of it. Text to paste:
-`docs/STORE_DESCRIPTIONS.md`. Images: `docs/STORE_SCREENS.md`.
+The listing on this page leads with Ramadan until then. **It goes out with the public
+release of 1.10.0, the first public version with Ramadan in it.** Text to paste:
+`docs/STORE_DESCRIPTIONS.md`. Images: `docs/STORE_SCREENS.md`. `python3 scripts/build-store-upload.py` turns
+both into one file per field.
 
 **What people type** (Google monthly searches, peak month of Ramadan 2026 and January 2026; web searches,
 so read them as which words people use and not as store numbers):

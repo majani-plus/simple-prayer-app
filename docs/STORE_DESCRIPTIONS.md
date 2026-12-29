@@ -1,8 +1,9 @@
 # Store descriptions — paste-ready
 
-> **Ramadan 2027 version. Do not paste it before the release with Ramadan in it is public.** The
-> stores still serve 1.8.0, which has none of this. What changes back after Eid, and why the search
-> words are what they are: `docs/STORE_LISTINGS.md`, "Ramadan 2027".
+> **Ramadan 2027 version, for the public release of 1.10.0.** What changes back after Eid, and why the
+> search words are what they are: `docs/STORE_LISTINGS.md`, "Ramadan 2027". To get one file per field,
+> run `python3 scripts/build-store-upload.py`. The Play text does not say that the watch app shows iftar
+> and suhoor: the public Wear OS app is still 1.8.0. Add it when Wear 1.9.0 or later is public.
 
 Everything on this page is copy you paste into a store console, in console order, nothing else.
 The reasoning, keywords, category picks, privacy forms and screenshot plans stay in
@@ -468,7 +469,7 @@ Identical to the App Store description except two sections; paste this full vers
 Simple Prayer shows your five daily prayer times, points you to the Qibla, and records a prayer with one tap. In Ramadan it also shows when iftar is and when suhoor ends. Every feature is free. No ads, no account, and your log stays on your phone unless you add a prayer buddy.
 
 Ramadan
-Today's screen shows when iftar is, and at night when suhoor ends. Tap once to mark a day you fasted, and once for Taraweeh. A fast you do not mark is never called missed. History adds up the days you fasted, and the fasts to make up after illness, travel or menstruation. The home screen widgets and the watch app show these times too. It all goes away by itself after the last fast, and you can turn it off in Settings.
+Today's screen shows when iftar is, and at night when suhoor ends. Tap once to mark a day you fasted, and once for Taraweeh. A fast you do not mark is never called missed. History adds up the days you fasted, and the fasts to make up after illness, travel or menstruation. The home screen widgets show these times too. It all goes away by itself after the last fast, and you can turn it off in Settings.
 
 Prayer times
 Times are calculated on your phone, so the app works with no internet at all. It picks the method used in your country: Diyanet, ISNA, Umm al-Qura, Egyptian, Karachi, Moonsighting Committee, Jafari and others. You can change it, and you can shift any prayer by a few minutes to match your mosque. Choose Hanafi or Shafi Asr. Move the Hijri date if it reads a day out.
@@ -809,7 +810,7 @@ App Store açıklamasıyla iki bölüm dışında aynı; bu tam sürümü yapı�
 Simple Prayer doğru namaz vakitlerini gösterir, namazlarını takip etmene yardım eder ve kıbleyi bulur. Ramazan’da iftar vaktini ve sahurun ne zaman bittiğini de gösterir. Ücretsizdir; reklam da hesap da yoktur. Namaz arkadaşı eklemezsen namaz kaydın telefonunda kalır.
 
 Ramazan
-Bugünün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösterir. Tuttuğun orucu tek dokunuşla işaretlersin, teravihi de öyle. İşaretlemediğin bir oruç asla kaçırıldı diye yazılmaz. Geçmiş, tuttuğun oruçları ve hastalık, yolculuk ya da adet yüzünden kazaya kalanları sayar. Bu vakitler ana ekran widget'larında ve saat uygulamasında da var. Son oruçtan sonra hepsi kendiliğinden kalkar. İstemezsen Ayarlar'dan kapatırsın.
+Bugünün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösterir. Tuttuğun orucu tek dokunuşla işaretlersin, teravihi de öyle. İşaretlemediğin bir oruç asla kaçırıldı diye yazılmaz. Geçmiş, tuttuğun oruçları ve hastalık, yolculuk ya da adet yüzünden kazaya kalanları sayar. Bu vakitler ana ekran widget'larında da var. Son oruçtan sonra hepsi kendiliğinden kalkar. İstemezsen Ayarlar'dan kapatırsın.
 
 Namaz vakitleri
 Vakitler telefonunda hesaplanır, bu yüzden uygulama internetsiz çalışır. Hesaplama yöntemi ülkene göre kendiliğinden seçilir: Diyanet, ISNA, Ümmü'l-Kurâ, Mısır, Karaçi, Hilal Gözlem Komitesi, Caferî ve diğerleri. İstediğin zaman değiştirebilirsin. Her namazı camine uysun diye dakika dakika ayarlayabilir, ikindi için Hanefî ya da Şâfiî usulünü seçebilir, hicri tarihi düzeltebilirsin.
@@ -1013,7 +1014,7 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 يعرض «مواقيت الصلاة» مواقيت دقيقة، ويعينك على متابعة صلاتك، ويدلّك على القبلة. وفي رمضان يعرض أيضًا وقت الإفطار ووقت نهاية السحور. مجاني، بلا إعلانات وبلا حساب، وسجل صلاتك يبقى على هاتفك ما لم تُضف رفيقًا للصلاة.
 
 رمضان
-تعرض شاشة اليوم وقت الإفطار، وفي الليل وقت نهاية السحور. نقرة واحدة تسجّل صيام يومك، ونقرة أخرى تسجّل التراويح. واليوم الذي لا تسجّله لا يُكتب أبدًا أنه فات. ويجمع السجلّ أيام صيامك، وما عليك قضاؤه بعد مرض أو سفر أو حيض. ويظهر الوقتان أيضًا في أدوات الشاشة الرئيسية وفي تطبيق الساعة. يختفي كل هذا من تلقاء نفسه بعد آخر يوم صيام، ويمكنك إيقافه من الإعدادات.
+تعرض شاشة اليوم وقت الإفطار، وفي الليل وقت نهاية السحور. نقرة واحدة تسجّل صيام يومك، ونقرة أخرى تسجّل التراويح. واليوم الذي لا تسجّله لا يُكتب أبدًا أنه فات. ويجمع السجلّ أيام صيامك، وما عليك قضاؤه بعد مرض أو سفر أو حيض. ويظهر الوقتان أيضًا في أدوات الشاشة الرئيسية. يختفي كل هذا من تلقاء نفسه بعد آخر يوم صيام، ويمكنك إيقافه من الإعدادات.
 
 المواقيت
 تُحسب المواقيت على هاتفك، فيعمل التطبيق دون إنترنت. تُختار طريقة الحساب تلقائيًا حسب بلدك: أم القرى، المصرية، رابطة العالم الإسلامي، كراتشي، لجنة رؤية الهلال، الجعفري وغيرها. ويمكنك تغييرها متى شئت، وضبط كل صلاة بالدقيقة لتوافق مسجدك، واختيار مذهبك في وقت العصر، وتعديل التاريخ الهجري.
@@ -1164,7 +1165,7 @@ App Store کی تفصیل جیسی ہے، سوائے دو حصوں کے۔ یہ �
 Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قبلہ کی سمت بتاتی ہے، اور ایک بار دبانے سے نماز درج کرتی ہے۔ رمضان میں یہ افطار کا وقت اور سحری ختم ہونے کا وقت بھی دکھاتی ہے۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔ آپ کا ریکارڈ آپ کے فون پر رہتا ہے، جب تک آپ نماز کا کوئی ساتھی شامل نہ کریں۔
 
 رمضان
-آج کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ ایک بار دبا کر روزہ درج کریں، اور ایک بار دبا کر تراویح۔ جو روزہ آپ درج نہ کریں، اسے کبھی چھوٹا ہوا نہیں لکھا جاتا۔ ریکارڈ میں آپ کے رکھے ہوئے روزے گنے جاتے ہیں، اور وہ قضا روزے بھی جو بیماری، سفر یا ماہواری کی وجہ سے باقی ہیں۔ یہ اوقات ہوم اسکرین کے وجٹ اور گھڑی کی ایپ میں بھی نظر آتے ہیں۔ آخری روزے کے بعد یہ سب خود ہٹ جاتا ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔
+آج کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ ایک بار دبا کر روزہ درج کریں، اور ایک بار دبا کر تراویح۔ جو روزہ آپ درج نہ کریں، اسے کبھی چھوٹا ہوا نہیں لکھا جاتا۔ ریکارڈ میں آپ کے رکھے ہوئے روزے گنے جاتے ہیں، اور وہ قضا روزے بھی جو بیماری، سفر یا ماہواری کی وجہ سے باقی ہیں۔ یہ اوقات ہوم اسکرین کے وجٹ میں بھی نظر آتے ہیں۔ آخری روزے کے بعد یہ سب خود ہٹ جاتا ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔
 
 نماز کے اوقات
 اوقات آپ کے فون پر ہی نکالے جاتے ہیں، اس لیے ایپ انٹرنیٹ کے بغیر بھی چلتی ہے۔ ایپ وہ حساب کا طریقہ خود چنتی ہے جو آپ کے ملک میں رائج ہے: Karachi، ISNA، Umm al-Qura، Diyanet، Egyptian، Moonsighting Committee، Jafari اور دوسرے۔ آپ اسے جب چاہیں بدل سکتے ہیں۔ اپنی مسجد کے مطابق کسی بھی نماز کو چند منٹ آگے پیچھے بھی کر سکتے ہیں۔ عصر کے لیے حنفی یا جمہور چن سکتے ہیں۔ ہجری تاریخ ایک دن آگے یا پیچھے ہو تو اسے ٹھیک کر لیں۔

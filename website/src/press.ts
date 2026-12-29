@@ -461,3 +461,6 @@ export const pressFiles = {
     { lang: 'tr', label: 'Türkçe', href: '/press/files/simple-prayer-screenshots-tr.zip' },
   ],
 } as const;
+
+/** The captures and store screens that show Ramadan mode, by file name. Hidden until `site.ramadanInStores`. */
+export const ramadanScreen = /-(ramadan|suhoor|fasts)\b[^/]*\.png$/;
