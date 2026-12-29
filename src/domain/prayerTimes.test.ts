@@ -1625,7 +1625,7 @@ describe('DST — America/Santiago spring forward at midnight (2026-09-06, 00:00
 });
 
 // ---------------------------------------------------------------------------
-// Umm al-Qura in Ramadan (D223)
+// Umm al-Qura in Ramadan (D224)
 // ---------------------------------------------------------------------------
 
 describe('Umm al-Qura Isha in Ramadan', () => {

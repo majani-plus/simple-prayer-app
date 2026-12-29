@@ -306,7 +306,7 @@ export default function CalculationSettingsScreen() {
               {t(METHOD_LABEL_KEYS[resolvedMethod])}
             </AppText>
             <AppText variant="caption" tone="header">
-              {/* Bahrain and Yemen borrow Umm al-Qura without its later Ramadan Isha (D223). */}
+              {/* Bahrain and Yemen borrow Umm al-Qura without its later Ramadan Isha (D224). */}
               {resolvedMethod === 'ummAlQura' &&
               !usesRamadanIsha(calculation.method, location?.countryCode)
                 ? t('methods.descriptions.ummAlQuraFixed')

@@ -132,7 +132,7 @@ describe('the authority', () => {
   });
 });
 
-describe('Umm al-Qura in Ramadan (D223)', () => {
+describe('Umm al-Qura in Ramadan (D224)', () => {
   it.each([
     ['SA', true],
     ['BH', false],
