@@ -1476,7 +1476,7 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "It's time to pray · {{time}}",
+      "body": "It's time to pray",
       "bodyUntil": "It's time to pray · {{until}}"
     },
     "preReminder": {
@@ -1490,7 +1490,7 @@
     },
     "ongoing": {
       "title": "Next prayer: {{prayer}} · {{time}}",
-      "titleNow": "It's time to pray {{prayer}} · {{time}}",
+      "titleNow": "It's time to pray {{prayer}}",
       "bodyNext": "The next prayer is {{prayer}} · {{time}}",
       "bodyUntil": "You can pray until {{prayer}} · {{time}}",
       "bodyUntilSunrise": "You can pray until sunrise · {{time}}",

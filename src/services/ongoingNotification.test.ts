@@ -268,12 +268,12 @@ describe('the redraw schedule', () => {
 describe('the copy while a prayer is due', () => {
   const state = selectOngoingState(PLAN, at('2026-08-19T14:00:00.000Z'))!;
 
-  it('says which prayer it is, and when it came in', () => {
+  it('says which prayer it is, and leaves out when it came in (D226)', () => {
     const content = buildOngoingContent(state, at('2026-08-19T14:00:00.000Z'), deps);
 
     expect(content.title).toContain('notifications.ongoing.titleNow');
     expect(content.title).toContain('prayers.dhuhr');
-    expect(content.title).toContain('13:00');
+    expect(content.title).not.toContain('13:00');
   });
 
   // D226, the owner: "until when we can pray (time of Asr for example)".

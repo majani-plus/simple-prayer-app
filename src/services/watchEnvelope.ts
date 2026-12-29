@@ -149,7 +149,7 @@ export function buildWatchEnvelope(
         // `untilText` is missing only when the window end could not be worked out.
         body:
           prayer.untilText == null
-            ? deps.translate('notifications.adhan.body', { time: prayer.timeText })
+            ? deps.translate('notifications.adhan.body')
             : deps.translate('notifications.adhan.bodyUntil', { until: prayer.untilText }),
         markedTitle: deps.translate('notifications.marked.title', { prayer: prayer.name }),
       });

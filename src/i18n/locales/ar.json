@@ -1568,7 +1568,7 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}}",
-      "body": "حان وقت الصلاة · {{time}}",
+      "body": "حان وقت الصلاة",
       "bodyUntil": "حان وقت الصلاة · {{until}}"
     },
     "preReminder": {
@@ -1582,7 +1582,7 @@
     },
     "ongoing": {
       "title": "الصلاة التالية: {{prayer}} · {{time}}",
-      "titleNow": "حان وقت {{prayer}} · {{time}}",
+      "titleNow": "حان وقت {{prayer}}",
       "bodyNext": "الصلاة التالية: {{prayer}} · {{time}}",
       "bodyUntil": "يمكنك الصلاة حتى {{prayer}} · {{time}}",
       "bodyUntilSunrise": "يمكنك الصلاة حتى الشروق · {{time}}",
