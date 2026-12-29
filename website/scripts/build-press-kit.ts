@@ -17,7 +17,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { zipSync, type Zippable } from 'fflate';
-import { pressContact, pressCopy } from '../src/press';
+import { site } from '../src/config';
+import { pressContact, pressCopy, ramadanScreen } from '../src/press';
 import type { Locale } from '../src/i18n';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -31,7 +32,7 @@ const MTIME = new Date('2026-11-08T00:00:00Z');
 mkdirSync(OUT, { recursive: true });
 
 const pngs = (dir: string) =>
-  existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.png')).sort() : [];
+  existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.png') && (site.ramadanInStores || !ramadanScreen.test(f))).sort() : [];
 
 const jpeg = (file: string) => sharp(file).flatten({ background: '#ece1c5' }).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 

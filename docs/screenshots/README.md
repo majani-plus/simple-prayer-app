@@ -1,7 +1,7 @@
 # Store screenshots — what each file is, and how it was made
 
-Every PNG under this directory is a **real capture of the real app** running on an iOS
-simulator. Nothing is composited, retouched, or drawn in an image editor. The data on screen is
+Every PNG under this directory is a **real capture of the real app**, running on an iOS
+simulator (the Ramadan ones: in a browser). Nothing is composited, retouched, or drawn in an image editor. The data on screen is
 seeded (`scripts/seed-screenshot-data.py`) but internally consistent: the streak, the calendar,
 the percentages, the qada count and its projected clear date all agree with one another because
 the app computed every one of them from the same seeded log.
@@ -53,6 +53,9 @@ travel, qada, pledge). Raw capture files per locale/theme:
 | `03-qibla.png` | Qibla, aligned (green dial) | heading pinned to Istanbul's bearing |
 | `04-reminders.png` | Settings → Reminders, voices open | |
 | `05-qada.png` | Qada: 52 owed, 46 made up, projected clear date | |
+| `light/…/06-ramadan-iftar.png` | Today on 11 Ramadan, with the iftar card | browser capture, see `docs/STORE_SCREENS.md` |
+| `dark/6.5/07-ramadan-suhoor.png` | The same night, with suhoor and Taraweeh | browser capture |
+| `light/6.5/08-ramadan-fasts.png` | History in Ramadan: days fasted, fasts to make up | browser capture |
 
 ### Localized captions
 
