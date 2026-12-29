@@ -42,7 +42,7 @@ export const site = {
    * Whether the app people can download from the stores has Ramadan mode (D220). While `false`,
    * nothing on the site says that the app does anything special in Ramadan; the /ramadan
    * timetable is the site's own and is true either way. Turn it on in the same hour as the
-   * production release, never before (D224).
+   * production release, never before (D225).
    */
   ramadanInStores: false as boolean,
   faceStoreUrl: 'https://play.google.com/store/apps/details?id=app.simpleprayer.face',
