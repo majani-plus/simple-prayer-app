@@ -91,6 +91,42 @@ The app and its relay are open source. Anyone can read the code to see what they
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
+### App Store — What's New (1.10.0)
+
+```
+• During Ramadan, Today shows when iftar is, and at night when suhoor ends. You can mark each fast, and Taraweeh.
+• History shows how many days you fasted. A new screen counts the fasts you still have to make up.
+• In Ramadan, Isha is now two hours after Maghrib with the Umm al-Qura method.
+• The prayer reminder says until when you can pray.
+```
+
+Arabic:
+
+```
+• في رمضان تعرض شاشة «اليوم» وقت الإفطار، وفي الليل وقت نهاية السحور. ويمكنك تسجيل الصيام والتراويح.
+• يعرض «السجلّ» عدد الأيام التي صمتها. وشاشة جديدة تعدّ الأيام الباقية عليك للقضاء.
+• في رمضان أصبح العشاء بعد المغرب بساعتين في طريقة أم القرى.
+• يذكر تنبيه الصلاة آخر وقت يمكنك أن تصلي فيه.
+```
+
+Turkish:
+
+```
+• Ramazan’da Bugün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösteriyor. Orucunu ve teravihi işaretleyebilirsin.
+• Geçmiş ekranı kaç gün oruç tuttuğunu gösteriyor. Yeni bir ekran da kalan kaza oruçlarını sayıyor.
+• Ümmü’l-Kurâ yönteminde yatsı artık Ramazan’da akşamdan iki saat sonra.
+• Namaz hatırlatması, namazı ne zamana kadar kılabileceğini söylüyor.
+```
+
+Urdu:
+
+```
+• رمضان میں «آج» کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ آپ روزہ اور تراویح درج کر سکتے ہیں۔
+• «ریکارڈ» میں نظر آتا ہے کہ آپ نے کتنے روزے رکھے۔ ایک نئی اسکرین باقی قضا روزے گنتی ہے۔
+• رمضان میں Umm al-Qura کے طریقے سے عشاء اب مغرب کے دو گھنٹے بعد ہے۔
+• نماز کی یاد دہانی بتاتی ہے کہ نماز کب تک پڑھی جا سکتی ہے۔
+```
+
 ### App Store — What's New (1.9.1)
 
 ```

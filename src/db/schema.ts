@@ -103,7 +103,7 @@ export const qadaEvents = sqliteTable(
   'qada_events',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    /** `tick` | `add` | `estimateSet` | `manualSet` | `forgive` | `forgiveUndo`. */
+    /** `tick` | `add` | `estimateSet` | `manualSet` | `forgive` | `forgiveUndo` | `fastTick` | `fastAdd`. */
     type: text('type').$type<QadaEventType>().notNull(),
     /** The affected prayer, or `null` for events that span all prayers. */
     prayer: text('prayer').$type<Prayer>(),
