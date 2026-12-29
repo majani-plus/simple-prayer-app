@@ -592,7 +592,7 @@ export const en = {
       appItems: [
         {
           q: 'Does the Simple Prayer app have a Ramadan mode?',
-          a: 'Yes, and it is free, with no ads. When Ramadan starts, the Today screen shows the iftar time by day and the end of suhoor at night. You can mark each fast and each Taraweeh with one tap. It goes away by itself after the last fast.',
+          a: 'Yes, and it is free, with no ads. When Ramadan starts, the Today screen shows the iftar time by day and the end of suhoor at night. You can mark each fast and each Taraweeh with one tap. The app shows how many days you fasted, and it can count the fasts you make up later. The card goes away by itself after the last fast.',
         },
       ],
     },
@@ -602,12 +602,15 @@ export const en = {
       points: [
         'By day it counts down to iftar. After Maghrib it shows when suhoor ends.',
         'Tap the seal when you have fasted. From Isha there is a second seal for Taraweeh.',
-        'A day you did not mark is never shown as missed. On excused days the app says the fast is “not required”.',
+        'History shows how many days you fasted and how many nights you prayed Taraweeh.',
+        'If you could not fast, the app can count the fasts you make up later. Your excused days in Ramadan are counted for you. When you make one up, one tap takes it off.',
+        'A day you did not mark is never shown as missed, and never counted as a fast to make up.',
         'The iftar and suhoor times are also on the home screen widget and on your watch.',
         'If Ramadan starts on another day where you live, change the Hijri date in Settings. You can also turn the card off there.',
       ],
       byDay: 'By day',
       byNight: 'After Isha',
+      inHistory: 'In History',
       hint: 'Try it: tap a seal to mark it, and tap again to clear it.',
       timetableLink: 'See the Ramadan timetable for your city',
     },

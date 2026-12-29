@@ -118,8 +118,8 @@ export const qadaEvents = sqliteTable(
 );
 
 /**
- * Marked fasts and Taraweeh prayers (D220). `status` only ever holds `done`; no row means not
- * marked, exactly as in `prayer_logs`. Deliberately a table of its own: nothing that computes
+ * Marked fasts and Taraweeh prayers (D220). No row means not marked, exactly as in
+ * `prayer_logs`. Deliberately a table of its own: nothing that computes
  * streaks, stats or qada reads it, so a fast can never be counted by any of them.
  */
 export const ramadanLogs = sqliteTable(
@@ -130,7 +130,7 @@ export const ramadanLogs = sqliteTable(
     day: text('day').$type<PrayerDay>().notNull(),
     /** `fast` | `taraweeh`. */
     kind: text('kind').$type<RamadanLog['kind']>().notNull(),
-    /** Always `done` today. */
+    /** `done`, or for a fast `owed` | `notOwed` (D223). */
     status: text('status').$type<RamadanLog['status']>().notNull(),
     /** Epoch ms the row was first written. */
     loggedAt: integer('logged_at').notNull(),

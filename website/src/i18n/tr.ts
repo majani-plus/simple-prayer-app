@@ -578,7 +578,7 @@ export const tr: SiteDict = {
       appItems: [
         {
           q: 'Simple Prayer uygulamasında Ramazan için bir şey var mı?',
-          a: 'Evet. Ücretsizdir ve reklam yoktur. Ramazan başlayınca Bugün ekranı gündüz iftar vaktini, gece sahurun bitişini gösterir. Her orucu ve her teravihi tek dokunuşla işaretleyebilirsin. Son oruçtan sonra kendiliğinden kaybolur.',
+          a: 'Evet. Ücretsizdir ve reklam yoktur. Ramazan başlayınca Bugün ekranı gündüz iftar vaktini, gece sahurun bitişini gösterir. Her orucu ve her teravihi tek dokunuşla işaretleyebilirsin. Uygulama kaç gün oruç tuttuğunu gösterir, kaza oruçlarını da sayabilir. Kart son oruçtan sonra kendiliğinden kaybolur.',
         },
       ],
     },
@@ -588,12 +588,15 @@ export const tr: SiteDict = {
       points: [
         'Gündüz iftara ne kadar kaldığını gösterir. Akşamdan sonra sahurun ne zaman bittiğini gösterir.',
         'Orucunu tuttuğunda mühre dokun. Yatsıdan sonra teravih için ikinci bir mühür çıkar.',
-        'İşaretlemediğin gün hiçbir zaman kaçırılmış görünmez. Özel günlerde uygulama oruç için “gerekmiyor” der.',
+        'Geçmiş ekranında kaç gün oruç tuttuğunu ve kaç gece teravih kıldığını görürsün.',
+        'Oruç tutamadıysan uygulama kaza oruçlarını sayabilir. Ramazan’daki özel günlerin kendiliğinden sayılır. Kaza ettikçe tek dokunuşla bir gün düşersin.',
+        'İşaretlemediğin gün hiçbir zaman kaçırılmış görünmez ve kaza orucu olarak sayılmaz.',
         'İftar ve sahur vakitleri ana ekrandaki widget’ta ve saatinde de görünür.',
         'Yaşadığın yerde Ramazan başka bir gün başlıyorsa Ayarlar’dan hicri tarihi değiştir. Kartı da oradan kapatabilirsin.',
       ],
       byDay: 'Gündüz',
       byNight: 'Yatsıdan sonra',
+      inHistory: 'Geçmiş ekranında',
       hint: 'Dene: işaretlemek için mühre dokun, kaldırmak için yeniden dokun.',
       timetableLink: 'Şehrinin Ramazan imsakiyesine bak',
     },

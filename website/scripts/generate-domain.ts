@@ -123,6 +123,8 @@ interface AppStrings {
   qibla: Record<string, unknown>;
   /** "Iftar", "Suhoor ends", and the words under the two seals (D220). */
   ramadan: Record<string, unknown>;
+  /** The Ramadan card in History, with its plural forms (D223). */
+  fastsCard: Record<string, string>;
 }
 
 /**
@@ -191,6 +193,7 @@ function stringsFor(locale: string): AppStrings {
     ramadan: Object.fromEntries(
       ['iftar', 'suhoorEnds', 'arabic', 'seal', 'status'].map((k) => [k, raw.ramadan[k]])
     ),
+    fastsCard: raw.fasts.card,
   };
 }
 
@@ -213,9 +216,10 @@ export interface AppStrings {
     iftar: string;
     suhoorEnds: string;
     arabic: { iftar: string; suhoorEnds: string };
-    seal: { fast: string; taraweeh: string };
-    status: { marked: string; unmarked: string; exempt: string };
+    seal: { fast: string; taraweeh: string; notFasting: string };
+    status: Record<'marked' | 'unmarked' | 'owed' | 'notOwed', string>;
   };
+  fastsCard: Record<string, string>;
   caption: Record<string, string>;
   sunrise: string;
   time: {

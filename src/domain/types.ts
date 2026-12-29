@@ -202,13 +202,21 @@ export const RAMADAN_KINDS = ['fast', 'taraweeh'] as const;
 export type RamadanKind = (typeof RAMADAN_KINDS)[number];
 
 /**
- * One marked fast or Taraweeh. There is only "done": no row means not marked, and nothing here
- * is ever counted as missed, or counted in streaks, stats or qada.
+ * What a mark says. `done`: fasted, or prayed Taraweeh. The other two are for a fast alone, and
+ * only ever chosen by the person (D223): `owed` is a day not fasted that they will make up,
+ * `notOwed` one they do not need to.
+ */
+export const RAMADAN_STATUSES = ['done', 'owed', 'notOwed'] as const;
+export type RamadanStatus = (typeof RAMADAN_STATUSES)[number];
+
+/**
+ * One mark. No row means not marked, which is never read as missed and never as owed. Nothing
+ * here is counted in prayer streaks, prayer stats or prayer qada.
  */
 export interface RamadanLog {
   day: PrayerDay;
   kind: RamadanKind;
-  status: 'done';
+  status: RamadanStatus;
   loggedAt: number;
   updatedAt: number;
 }
@@ -276,6 +284,9 @@ export const QADA_EVENT_TYPES = [
   'manualSet',
   'forgive',
   'forgiveUndo',
+  // Fasts, not prayers (D223): their `prayer` is null and no prayer counter reads them.
+  'fastTick',
+  'fastAdd',
 ] as const;
 export type QadaEventType = (typeof QADA_EVENT_TYPES)[number];
 

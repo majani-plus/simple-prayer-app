@@ -1,6 +1,12 @@
 import { addDays, daysBetween } from './dates';
 import { isRamadan } from './hijri';
-import { NOT_RAMADAN, ramadanDay, ramadanMoment, type RamadanTimes } from './ramadan';
+import {
+  NOT_RAMADAN,
+  ramadanDay,
+  ramadanMoment,
+  type RamadanTimes,
+  fastingSummary,
+} from './ramadan';
 
 const FIRST = '2027-02-08'; // 1 Ramadan 1448, Umm al-Qura
 const LAST = '2027-03-08'; // 29 Ramadan; 9 March is Eid
@@ -106,5 +112,90 @@ describe('ramadanMoment', () => {
 
   it('is nothing on an ordinary day', () => {
     expect(ramadanMoment(NOT_RAMADAN, times, times.isha.getTime())).toBeNull();
+  });
+});
+
+describe('fastingSummary', () => {
+  // 1 Ramadan 1448 is 8 February 2027; the last fast is 8 March.
+  const base = {
+    marks: {},
+    periods: [],
+    exemptionEnabled: true,
+    hijriOffset: 0,
+    today: '2027-02-20',
+  };
+  const period = (startDay: string, endDay: string | null) => ({ startDay, endDay, createdAt: 0 });
+
+  it('owes nothing for days nobody marked', () => {
+    expect(fastingSummary({ ...base, today: '2027-04-01' })).toEqual({
+      year: null,
+      fasted: 0,
+      taraweeh: 0,
+      owed: 0,
+    });
+  });
+
+  it('counts fasts, Taraweeh from the evening before, and only the fasts to make up', () => {
+    const marks = {
+      '2027-02-07': { taraweeh: 'done' },
+      '2027-02-08': { fast: 'done', taraweeh: 'done' },
+      '2027-02-09': { fast: 'owed' },
+      '2027-02-10': { fast: 'notOwed' },
+      '2027-02-11': {},
+    } as const;
+    expect(fastingSummary({ ...base, marks })).toEqual({
+      year: 1448,
+      fasted: 1,
+      taraweeh: 2,
+      owed: 1,
+    });
+  });
+
+  it('owes excused Ramadan days up to today, and none outside Ramadan', () => {
+    expect(fastingSummary({ ...base, periods: [period('2027-02-18', null)] }).owed).toBe(3);
+    expect(fastingSummary({ ...base, periods: [period('2027-02-18', '2027-02-25')] }).owed).toBe(3);
+    expect(fastingSummary({ ...base, periods: [period('2027-02-05', '2027-02-09')] }).owed).toBe(2);
+    expect(
+      fastingSummary({
+        ...base,
+        today: '2027-04-01',
+        periods: [period('2027-03-07', '2027-03-12')],
+      }).owed
+    ).toBe(2);
+  });
+
+  it('lets an excused day win over its mark, and counts it once', () => {
+    const marks = { '2027-02-18': { fast: 'done' }, '2027-02-19': { fast: 'owed' } } as const;
+    const periods = [period('2027-02-18', '2027-02-19')];
+    expect(fastingSummary({ ...base, marks, periods })).toMatchObject({ fasted: 0, owed: 2 });
+  });
+
+  it('keeps what is owed when excused days are switched off, but then believes a mark', () => {
+    const periods = [period('2027-02-18', '2027-02-19')];
+    const off = { ...base, exemptionEnabled: false, periods };
+    expect(fastingSummary(off).owed).toBe(2);
+    expect(fastingSummary({ ...off, marks: { '2027-02-18': { fast: 'done' } } })).toMatchObject({
+      fasted: 1,
+      owed: 1,
+    });
+  });
+
+  it('makes no debt out of a Ramadan before the app counted fasts', () => {
+    // 1447 began on 18 February 2026.
+    expect(fastingSummary({ ...base, periods: [period('2026-02-20', '2026-02-26')] }).owed).toBe(0);
+  });
+
+  it('shows the latest year but owes from every year', () => {
+    const marks = {
+      '2027-02-09': { fast: 'owed' },
+      '2027-02-10': { fast: 'done' },
+      '2028-02-05': { fast: 'done' },
+    } as const;
+    expect(fastingSummary({ ...base, marks, today: '2028-02-05' })).toEqual({
+      year: 1449,
+      fasted: 1,
+      taraweeh: 0,
+      owed: 1,
+    });
   });
 });

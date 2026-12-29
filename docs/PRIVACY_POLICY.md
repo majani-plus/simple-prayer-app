@@ -66,8 +66,9 @@ uploaded anywhere:
 - **Exempt periods** — the start and end days you mark when exemption mode is on. These are
   health-related, and they are treated exactly like everything else here: written to your device,
   read only by the app on your device, never transmitted.
-- **Ramadan marks** — the days you marked as fasted, and the nights you marked Taraweeh. A day you do
-  not mark is simply not stored.
+- **Ramadan marks** — the days you marked as fasted, and the nights you marked Taraweeh. If you
+  say you are not fasting on a day, the app stores whether you will make it up, never the reason. It
+  also stores the fasts you add or make up. A day you do not mark is simply not stored.
 - **Qada counters and their history** — the per-prayer debt, and the record of increases,
   make-ups and "start fresh" resets that lets the app undo one.
 - **Your settings** — calculation method, madhab, offsets, reminder configuration, theme,

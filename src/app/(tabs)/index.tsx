@@ -20,6 +20,7 @@ import { PrayerRow } from '@/components/PrayerRow';
 import type { SealPickMeta } from '@/components/PrayerSeal';
 import { SunriseMarker } from '@/components/SunriseMarker';
 import { QadaCard } from '@/components/QadaCard';
+import { NotFastingSheet } from '@/components/NotFastingChoices';
 import { RamadanCard } from '@/components/RamadanCard';
 import { SealDismissBoundary } from '@/components/SealDismiss';
 import { TodayGlancePane } from '@/components/TodayGlancePane';
@@ -27,6 +28,7 @@ import { TodayHeader } from '@/components/TodayHeader';
 import { TwoPaneLayout } from '@/components/TwoPaneLayout';
 import { YesterdayCard } from '@/components/YesterdayCard';
 import { addDays } from '@/domain/dates';
+import { ramadanDay } from '@/domain/ramadan';
 import { findOngoingPeriod } from '@/domain/exemptions';
 import { afterSheetDismissed } from '@/utils/sheetTransition';
 import { prayerNameKey } from '@/domain/prayerNames';
@@ -52,8 +54,10 @@ import {
   useCalculationSettings,
   useExemptionSettings,
   useLocation,
+  useRamadanMode,
   useSettingsActions,
 } from '@/stores/settingsStore';
+import { useRamadanStore } from '@/stores/ramadanStore';
 import { useBuddiesByPrayer, useBuddyEnabled } from '@/stores/buddyStore';
 import {
   useExemptPeriods,
@@ -90,7 +94,7 @@ import { spacing } from '@/theme';
 const ROW_GAP = 9;
 
 /** The sheet the screen is showing, if any. Exactly one at a time. */
-type TodaySheet = 'none' | 'overflow' | 'begin' | 'end';
+type TodaySheet = 'none' | 'overflow' | 'notFasting' | 'begin' | 'end';
 
 export default function TodayScreen() {
   const { t } = useTranslation();
@@ -143,6 +147,11 @@ export default function TodayScreen() {
   const ongoingPeriod =
     exemptionEnabled && day !== null ? findOngoingPeriod(exemptPeriods, day) : null;
   const [sheet, setSheet] = useState<TodaySheet>('none');
+  // "Not fasting today" (D223) sits in the ⋯ menu, so nobody is asked: only on a Ramadan day, and
+  // not on an excused one, whose fast is counted as one to make up already.
+  const ramadanMode = useRamadanMode();
+  const markNotFasting = useRamadanStore((state) => state.markNotFasting);
+  const fastMark = useRamadanStore((state) => (day === null ? undefined : state.marks[day]?.fast));
   /**
    * A sheet's dismissal closes ONLY that sheet. The ⋯ menu unmounts when it hands off to
    * another sheet, and the library reports that dismissal afterwards — a blanket "close
@@ -155,6 +164,7 @@ export default function TodayScreen() {
       setSheet((current) => afterSheetDismissed(current, kind, 'none'));
     return {
       overflow: make('overflow'),
+      notFasting: make('notFasting'),
       begin: make('begin'),
       end: make('end'),
     };
@@ -200,6 +210,11 @@ export default function TodayScreen() {
   // first mark of the morning brings the card with it.
   const hydrated = useTrackingHydrated();
   const calculation = useCalculationSettings();
+  const canSayNotFasting =
+    day !== null &&
+    !today.isExempt &&
+    (fastMark === undefined || fastMark === 'done') &&
+    ramadanDay(day, calculation.hijriOffset, ramadanMode).fasting;
   const yesterday = day === null ? null : addDays(day, -1);
   const yesterdayRecord = useTrackingStore((state) =>
     yesterday === null ? undefined : state.dayRecords[yesterday]
@@ -679,6 +694,13 @@ export default function TodayScreen() {
             visible={sheet === 'overflow'}
             hasOngoingPeriod={ongoingPeriod !== null}
             modeEnabled={exemptionEnabled}
+            onNotFasting={
+              canSayNotFasting
+                ? () => {
+                    setSheet('notFasting');
+                  }
+                : undefined
+            }
             onBegin={() => {
               setSheet('begin');
             }}
@@ -690,6 +712,14 @@ export default function TodayScreen() {
               router.push('/settings/exemption');
             }}
             onClose={closeSheetIf.overflow}
+          />
+          <NotFastingSheet
+            visible={sheet === 'notFasting'}
+            onPick={(status) => {
+              setSheet('none');
+              if (markNotFasting(day, status, errorHaptic)) tickHaptic();
+            }}
+            onClose={closeSheetIf.notFasting}
           />
           <BeginExemptionSheet
             visible={sheet === 'begin'}
