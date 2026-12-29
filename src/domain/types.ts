@@ -203,7 +203,7 @@ export type RamadanKind = (typeof RAMADAN_KINDS)[number];
 
 /**
  * What a mark says. `done`: fasted, or prayed Taraweeh. The other two are for a fast alone, and
- * only ever chosen by the person (D223): `owed` is a day not fasted that they will make up,
+ * only ever chosen by the person (D224): `owed` is a day not fasted that they will make up,
  * `notOwed` one they do not need to.
  */
 export const RAMADAN_STATUSES = ['done', 'owed', 'notOwed'] as const;
@@ -284,7 +284,7 @@ export const QADA_EVENT_TYPES = [
   'manualSet',
   'forgive',
   'forgiveUndo',
-  // Fasts, not prayers (D223): their `prayer` is null and no prayer counter reads them.
+  // Fasts, not prayers (D224): their `prayer` is null and no prayer counter reads them.
   'fastTick',
   'fastAdd',
 ] as const;

@@ -36,7 +36,7 @@ import { errorHaptic, markHaptic, tickHaptic } from '@/utils/haptics';
  *
  * Both render nothing outside Ramadan or with the setting off. An unmarked seal says "not marked"
  * and never "missed", on any day and in either tracking mode. A day not fasted is only ever the
- * person's own word (D223), or an excused day, whose fast is made up later.
+ * person's own word (D224), or an excused day, whose fast is made up later.
  */
 
 /** Room for the longest seal word at the default text size, and no less than the seal. */
@@ -54,7 +54,7 @@ function useMark(day: PrayerDay, kind: RamadanKind): RamadanStatus | undefined {
 
 type SealState = 'marked' | 'unmarked' | 'owed' | 'notOwed';
 
-/** What the seal says. An excused day's fast is owed, whatever is stored for it (D223). */
+/** What the seal says. An excused day's fast is owed, whatever is stored for it (D224). */
 function sealState(mark: RamadanStatus | undefined, isExempt: boolean): SealState {
   if (isExempt) return 'owed';
   return mark === undefined ? 'unmarked' : mark === 'done' ? 'marked' : mark;

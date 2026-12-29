@@ -1,5 +1,5 @@
 /**
- * Days fasted and fasts to make up (D223): the screen and History's card, on the real store with
+ * Days fasted and fasts to make up (D224): the screen and History's card, on the real store with
  * its database writes held back.
  */
 

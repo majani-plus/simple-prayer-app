@@ -1,5 +1,5 @@
 /**
- * Marked fasts and Taraweeh prayers (D220), and the fasts to make up (D223).
+ * Marked fasts and Taraweeh prayers (D220), and the fasts to make up (D224).
  *
  * A store of its own, apart from `trackingStore`, for the reason `ramadan_logs` is a table of its
  * own: a fast never touches streaks, stats or qada. Nothing here bumps the tracking revision those

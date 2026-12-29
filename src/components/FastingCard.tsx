@@ -12,7 +12,7 @@ import { formatNumber } from '@/i18n/numerals';
 import { spacing, useTheme } from '@/theme';
 
 /**
- * Ramadan in History (D223): days fasted, nights of Taraweeh, and fasts to make up.
+ * Ramadan in History (D224): days fasted, nights of Taraweeh, and fasts to make up.
  *
  * A figure at zero is left out rather than shown, and with none left there is no card. So somebody
  * who never marks a fast never meets it, and it never says how many days were not marked.

@@ -130,7 +130,7 @@ export const ramadanLogs = sqliteTable(
     day: text('day').$type<PrayerDay>().notNull(),
     /** `fast` | `taraweeh`. */
     kind: text('kind').$type<RamadanLog['kind']>().notNull(),
-    /** `done`, or for a fast `owed` | `notOwed` (D223). */
+    /** `done`, or for a fast `owed` | `notOwed` (D224). */
     status: text('status').$type<RamadanLog['status']>().notNull(),
     /** Epoch ms the row was first written. */
     loggedAt: integer('logged_at').notNull(),
