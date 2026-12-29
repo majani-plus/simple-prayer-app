@@ -484,6 +484,8 @@ testable, and the line is announced to a screen reader rather than carried by an
     one line therefore says both how long there is and what comes next.
   - **`upcoming`** — everything else. Reads *"Next prayer: Asr · 4:00 pm"* over the approximate remainder,
     redrawn at the coarse checkpoints (`ONGOING_LEAD_CHECKPOINTS_MS`), never on a tick.
+  The operating system holds its changes for the next two days (`ongoingSteps`, D226), so it stays
+  right with the app closed.
   Marking the due prayer moves it on at once; it **asks for nothing**, and it stops naming a prayer
   when the window closes rather than when the user answers, because after sunrise the app does not
   know whether Fajr was prayed — only whether it was told. (iOS's counterpart surface is the

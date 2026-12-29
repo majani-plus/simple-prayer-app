@@ -1476,7 +1476,7 @@
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
       "body": "نماز کا وقت ہو گیا · {{time}}",
-      "bodyUntil": "نماز کا وقت ہو گیا · {{time}} · {{until}}"
+      "bodyUntil": "نماز کا وقت ہو گیا · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",

@@ -1613,9 +1613,11 @@ describe('the declared android category', () => {
     await service.sync(syncInput({ persistentNotification: true }));
 
     expect(adapter.presented.get(ONGOING_NOTIFICATION_ID)?.data.androidCategory).toBe('status');
-    // And on the pre-scheduled swap too (D107) — the one the OS re-posts with no process awake,
-    // which is exactly the case where nothing else can put the category on it.
-    expect(adapter.scheduled.get(ONGOING_NOTIFICATION_ID)?.data.androidCategory).toBe('status');
+    // And on every pre-scheduled change too (D107) — the ones the OS re-posts with no process awake,
+    // which is exactly the case where nothing else can put the category on them.
+    const steps = [...adapter.scheduled.values()].filter((request) => request.ongoing === true);
+    expect(steps.length).toBeGreaterThan(0);
+    for (const step of steps) expect(step.data.androidCategory).toBe('status');
   });
 
   it('makes the test notification a true dress rehearsal (D93)', async () => {

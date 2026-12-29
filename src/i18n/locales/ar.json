@@ -1568,7 +1568,7 @@
     "adhan": {
       "title": "{{prayer}}",
       "body": "حان وقت الصلاة · {{time}}",
-      "bodyUntil": "حان وقت الصلاة · {{time}} · {{until}}"
+      "bodyUntil": "حان وقت الصلاة · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}}",

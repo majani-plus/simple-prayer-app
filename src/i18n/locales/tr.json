@@ -1476,7 +1476,7 @@
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
       "body": "Vakit girdi · {{time}}",
-      "bodyUntil": "Vakit girdi · {{time}} · {{until}}"
+      "bodyUntil": "Vakit girdi · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",

@@ -20,7 +20,7 @@ object OngoingRow {
   private const val LOG_TAG = "PrayerMarks"
 
   /** Mirrors `ONGOING_NOTIFICATION_ID` in `services/notifications`. */
-  private const val IDENTIFIER = "ongoing"
+  const val IDENTIFIER = "ongoing"
 
   /** Mirrors `ExpoNotificationBuilder.EXTRAS_MARSHALLED_NOTIFICATION_REQUEST_KEY`. */
   private const val EXTRA_REQUEST = "expo.notification_request"

@@ -83,16 +83,17 @@ internal class PrayerMarkResponder(private val context: Context) : NotificationL
     // content the app pre-baked — instead of cleared; with no after-content carried (the far end
     // of the planned window) it comes down, and the next foreground redraws whatever is true.
     if (payload?.optBoolean(PendingMarks.FIELD_ONGOING) == true) {
+      // The row, not the request: its scheduled changes have identifiers of their own (D226).
       val swapped = runCatching {
         MarkConfirmation.swapOngoing(
           context,
-          identifier,
+          OngoingRow.IDENTIFIER,
           payload.optString(PendingMarks.FIELD_AFTER_TITLE).takeIf { it.isNotEmpty() },
           payload.optString(PendingMarks.FIELD_AFTER_BODY).takeIf { it.isNotEmpty() },
           payload.optString(PendingMarks.FIELD_CHANNEL_ID).takeIf { it.isNotEmpty() }
         )
       }.getOrDefault(false)
-      if (!swapped) MarkConfirmation.cancelReminder(context, identifier)
+      if (!swapped) MarkConfirmation.cancelReminder(context, OngoingRow.IDENTIFIER)
     } else {
       MarkConfirmation.cancelReminder(context, identifier)
       // The always-on notification may be up beside the reminder, still naming this prayer.

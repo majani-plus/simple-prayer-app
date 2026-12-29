@@ -155,6 +155,11 @@ export interface OngoingContentDeps {
   /** Formats a prayer's start time; the app passes `utils/formatTime`. */
   formatClock: (date: Date, timeFormat?: TimeFormatPreference) => string;
   timeFormat?: TimeFormatPreference;
+  /**
+   * `true` when these words are written now and shown later by native code, with no redraw to
+   * correct them (D226). A remainder would then be false on arrival, so the body leaves it out.
+   */
+  frozen?: boolean;
   /** UI language, for the duration phrase. Defaults to the active i18n language. */
   locale?: string;
   /**
@@ -300,6 +305,34 @@ export function nextOngoingRefreshAt(state: OngoingPrayerState, now: Date): Date
 }
 
 /**
+ * How many changes ahead the operating system is given: two full days of them (five prayers and
+ * sunrise). The app's hourly background refresh and every opening top it up.
+ */
+export const ONGOING_STEPS_AHEAD = 12;
+
+/**
+ * Every instant at which the notification's subject changes by the clock alone: each prayer's start,
+ * and each sunrise, where Fajr ends (D226). Marks are not in it, because no mark changes what is
+ * true at a *later* prayer's start; that is what lets these be handed over in advance.
+ *
+ * @param days - Consecutive prayer days with their times.
+ * @param now - Only later instants are returned.
+ * @returns At most {@link ONGOING_STEPS_AHEAD} instants, soonest first, each nudged past the change
+ *          by {@link ONGOING_REFRESH_GRACE_MS} so that selecting a state there sees the far side.
+ */
+export function ongoingSteps(days: readonly DayTimes[], now: Date): Date[] {
+  const nowMs = now.getTime();
+  return days
+    .flatMap(({ times }) => [...PRAYERS.map((prayer) => times?.[prayer]), times?.sunrise])
+    .filter(isUsableDate)
+    .map((at) => at.getTime() + ONGOING_REFRESH_GRACE_MS)
+    .filter((at) => at > nowMs)
+    .sort((a, b) => a - b)
+    .slice(0, ONGOING_STEPS_AHEAD)
+    .map((at) => new Date(at));
+}
+
+/**
  * The i18n leaf naming one occurrence of a prayer — `jumuah` for Friday's midday prayer (D75).
  *
  * `prayerNameKey` throws on a day label it cannot read, and this notification is posted outside
@@ -374,6 +407,7 @@ export function buildOngoingContent(
   }
 
   const title = translate('notifications.ongoing.title', { prayer, time });
+  if (deps.frozen === true) return { title, body: translate('notifications.ongoing.body') };
 
   const remainingMs = state.at.getTime() - now.getTime();
   let remaining: string | null = null;
