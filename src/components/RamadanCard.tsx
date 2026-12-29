@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
@@ -14,10 +14,11 @@ import { AppText } from './AppText';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { LiveCountdown } from './LiveCountdown';
+import { NotFastingChoices } from './NotFastingChoices';
 import { SEAL_SIZE } from './PrayerSeal';
 import { PressableScale } from './PressableScale';
 import { ramadanDay, ramadanMoment, type RamadanTimes } from '@/domain/ramadan';
-import type { PrayerDay, RamadanKind } from '@/domain/types';
+import type { PrayerDay, RamadanKind, RamadanStatus } from '@/domain/types';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { useCalculationSettings, useRamadanMode, useTimeFormat } from '@/stores/settingsStore';
 import { useRamadanStore } from '@/stores/ramadanStore';
@@ -34,36 +35,46 @@ import { errorHaptic, markHaptic, tickHaptic } from '@/utils/haptics';
  * again, as a sixth row on a past day.
  *
  * Both render nothing outside Ramadan or with the setting off. An unmarked seal says "not marked"
- * and never "missed", on any day and in either tracking mode.
+ * and never "missed", on any day and in either tracking mode. A day not fasted is only ever the
+ * person's own word (D223), or an excused day, whose fast is made up later.
  */
 
 /** Room for the longest seal word at the default text size, and no less than the seal. */
 const SEAL_COLUMN = 58;
 
 /** The day's stored marks, read once the database is ready. */
-function useMark(day: PrayerDay, kind: RamadanKind): boolean {
+function useMark(day: PrayerDay, kind: RamadanKind): RamadanStatus | undefined {
   const hydrated = useTrackingHydrated();
   const loadDay = useRamadanStore((state) => state.loadDay);
   useEffect(() => {
     if (hydrated) loadDay(day);
   }, [hydrated, loadDay, day]);
-  return useRamadanStore((state) => state.marks[day]?.[kind] === true);
+  return useRamadanStore((state) => state.marks[day]?.[kind]);
+}
+
+type SealState = 'marked' | 'unmarked' | 'owed' | 'notOwed';
+
+/** What the seal says. An excused day's fast is owed, whatever is stored for it (D223). */
+function sealState(mark: RamadanStatus | undefined, isExempt: boolean): SealState {
+  if (isExempt) return 'owed';
+  return mark === undefined ? 'unmarked' : mark === 'done' ? 'marked' : mark;
 }
 
 interface RamadanSealProps {
   day: PrayerDay;
   kind: RamadanKind;
-  marked: boolean;
-  /** An excused day: the seal shows "not required" and cannot be tapped. */
+  mark: RamadanStatus | undefined;
+  /** An excused day: the seal says the fast is made up later, and cannot be tapped. */
   isExempt: boolean;
   testID: string;
 }
 
 /**
- * The prayer seal's look with only two states: one tap marks, one more clears. Unmarked wears the
+ * The prayer seal's look: one tap marks, one more clears whatever is there. A day not fasted wears
+ * the excused crescent, and the words beside it say whether it is made up later. Unmarked wears the
  * quiet dashed ring; the accent ring with the ghosted check stays the current prayer's alone (D58).
  */
-function RamadanSeal({ day, kind, marked, isExempt, testID }: RamadanSealProps) {
+function RamadanSeal({ day, kind, mark, isExempt, testID }: RamadanSealProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
@@ -71,8 +82,10 @@ function RamadanSeal({ day, kind, marked, isExempt, testID }: RamadanSealProps) 
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
 
-  const name = t(`ramadan.seal.${kind}`);
-  const state = isExempt ? 'exempt' : marked ? 'marked' : 'unmarked';
+  const state = sealState(mark, isExempt);
+  const resting = state === 'owed' || state === 'notOwed';
+  const name = t(resting ? 'ramadan.seal.notFasting' : `ramadan.seal.${kind}`);
+  const marked = state !== 'unmarked';
 
   const face: ViewStyle = {
     marked: {
@@ -89,12 +102,13 @@ function RamadanSeal({ day, kind, marked, isExempt, testID }: RamadanSealProps) 
       borderColor: colors.unlogged,
       borderStyle: 'dashed' as const,
     },
-    exempt: { backgroundColor: colors.cardElevated, borderWidth: 1, borderColor: colors.borderMid },
-  }[state];
+    resting: { backgroundColor: colors.cardElevated, borderWidth: 1, borderColor: colors.borderMid },
+  }[resting ? 'resting' : state];
   const glyph = {
     marked: { name: 'check', color: colors.sealFg },
     unmarked: { name: 'circle', color: colors.unlogged },
-    exempt: { name: 'bedtime', color: colors.muted },
+    owed: { name: 'bedtime', color: colors.muted },
+    notOwed: { name: 'bedtime', color: colors.muted },
   } as const;
 
   const handlePress = () => {
@@ -143,12 +157,14 @@ function RamadanSeal({ day, kind, marked, isExempt, testID }: RamadanSealProps) 
 }
 
 /** A seal with its word under it, for the card, where two can stand side by side. */
-function LabelledSeal(props: Omit<RamadanSealProps, 'marked'>) {
+function LabelledSeal(props: Omit<RamadanSealProps, 'mark'>) {
   const { t } = useTranslation();
-  const marked = useMark(props.day, props.kind);
+  const mark = useMark(props.day, props.kind);
+  const state = sealState(mark, props.isExempt);
+  const resting = state === 'owed' || state === 'notOwed';
   return (
     <View style={styles.sealColumn}>
-      <RamadanSeal {...props} marked={marked} />
+      <RamadanSeal {...props} mark={mark} />
       {/* Spoken by the seal itself. */}
       <AppText
         variant="tabLabel"
@@ -158,7 +174,7 @@ function LabelledSeal(props: Omit<RamadanSealProps, 'marked'>) {
         accessibilityElementsHidden
         importantForAccessibility="no"
       >
-        {t(`ramadan.seal.${props.kind}`)}
+        {t(resting ? 'ramadan.seal.notFasting' : `ramadan.seal.${props.kind}`)}
       </AppText>
     </View>
   );
@@ -243,7 +259,8 @@ export function RamadanCard({
 }
 
 /**
- * The fast of one past (or current) day, as a row under its five prayers.
+ * The fast of one past (or current) day, as a row under its five prayers. While it is unmarked it
+ * also offers "did not fast", quietly: nobody has to answer it.
  *
  * @returns The row, or `null` when the day was not a fasting day.
  */
@@ -257,35 +274,66 @@ export function RamadanFastRow({
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { hijriOffset } = useCalculationSettings();
   const mode = useRamadanMode();
-  const marked = useMark(day, 'fast');
+  const mark = useMark(day, 'fast');
+  const markNotFasting = useRamadanStore((state) => state.markNotFasting);
+  // The day the choices are open for, so another day never opens with them showing.
+  const [choosing, setChoosing] = useState<PrayerDay | null>(null);
   if (!ramadanDay(day, hijriOffset, mode).fasting) return null;
 
-  const state = isExempt ? 'exempt' : marked ? 'marked' : 'unmarked';
+  const state = sealState(mark, isExempt);
+  const resting = state === 'owed' || state === 'notOwed';
   return (
-    <Card testID={testID} variant="quiet" style={styles.card}>
-      <View
-        style={styles.text}
-        // The seal says the same two things, and can be acted on.
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <AppText variant="rowName">{t('ramadan.seal.fast')}</AppText>
-        <AppText variant="caption" tone="muted" style={styles.caption}>
-          {t(`ramadan.status.${state}`)}
-        </AppText>
-      </View>
-      <View style={{ marginStart: 'auto' }}>
-        <RamadanSeal
-          day={day}
-          kind="fast"
-          marked={marked}
-          isExempt={isExempt}
-          testID={`${testID}-seal`}
+    <View style={{ gap: spacing.xs }}>
+      <Card testID={testID} variant="quiet" style={styles.card}>
+        <View
+          style={styles.text}
+          // The seal says the same two things, and can be acted on.
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <AppText variant="rowName">
+            {t(resting ? 'ramadan.seal.notFasting' : 'ramadan.seal.fast')}
+          </AppText>
+          <AppText variant="caption" tone="muted" style={styles.caption}>
+            {t(`ramadan.status.${state}`)}
+          </AppText>
+        </View>
+        <View style={{ marginStart: 'auto' }}>
+          <RamadanSeal
+            day={day}
+            kind="fast"
+            mark={mark}
+            isExempt={isExempt}
+            testID={`${testID}-seal`}
+          />
+        </View>
+      </Card>
+      {state !== 'unmarked' ? null : choosing === day ? (
+        <NotFastingChoices
+          testID={`${testID}-choices`}
+          onPick={(status) => {
+            setChoosing(null);
+            if (markNotFasting(day, status, errorHaptic)) tickHaptic();
+          }}
         />
-      </View>
-    </Card>
+      ) : (
+        <PressableScale
+          testID={`${testID}-not-fasted`}
+          accessibilityRole="button"
+          accessibilityLabel={t('ramadan.notFasting.past')}
+          onPress={() => setChoosing(day)}
+          style={styles.quietAction}
+        >
+          <Icon name="bedtime" size={15} color={colors.header} />
+          <AppText variant="caption" color={colors.header}>
+            {t('ramadan.notFasting.past')}
+          </AppText>
+        </PressableScale>
+      )}
+    </View>
   );
 }
 
@@ -311,6 +359,15 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   sealColumn: { minWidth: SEAL_COLUMN, alignItems: 'center', gap: 4 },
+  // The made-up action's metrics, which sits under the prayer rows above this one.
+  quietAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
   face: {
     width: SEAL_SIZE,
     height: SEAL_SIZE,

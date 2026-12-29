@@ -140,9 +140,13 @@ interface MockState {
   statsFor: (windowDays: number | null) => StatsSummary;
 }
 
+/** Stable, as the store's own list is: a new array each render would read as a change. */
+const mockPeriods: never[] = [];
+
 jest.mock('../stores/trackingStore', () => ({
   useTrackingHydrated: () => true,
   useTrackingActions: () => mockActions,
+  useExemptPeriods: () => mockPeriods,
   useTrackingStore: (selector: (state: MockState) => unknown) =>
     selector({
       hydrated: true,

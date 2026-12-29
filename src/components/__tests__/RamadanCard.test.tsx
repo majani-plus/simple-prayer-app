@@ -56,8 +56,13 @@ const press = async (testID: string) => {
 
 const toggle = jest.fn((day: string, kind: 'fast' | 'taraweeh') => {
   useRamadanStore.setState((state) => ({
-    marks: { ...state.marks, [day]: { ...state.marks[day], [kind]: !state.marks[day]?.[kind] } },
+    marks: { ...state.marks, [day]: { ...state.marks[day], [kind]: state.marks[day]?.[kind] === undefined ? 'done' : undefined } },
   }));
+  return true;
+});
+
+const markNotFasting = jest.fn((day: string, status: 'owed' | 'notOwed') => {
+  useRamadanStore.setState({ marks: { [day]: { fast: status } } });
   return true;
 });
 
@@ -70,7 +75,7 @@ beforeEach(() => {
   toggle.mockClear();
   useSettingsStore.getState().setRamadanMode('auto');
   useSettingsStore.getState().setTimeFormat('12h');
-  useRamadanStore.setState({ marks: {}, toggle, loadDay: jest.fn() });
+  useRamadanStore.setState({ marks: {}, toggle, markNotFasting, loadDay: jest.fn() });
 });
 
 afterEach(() => {
@@ -116,7 +121,7 @@ describe('RamadanCard', () => {
   it('asks nothing of an excused day', async () => {
     await card(at(19), { isExempt: true });
     const seal = screen.getByTestId('ramadan-card-fast');
-    expect(seal.props.accessibilityLabel).toBe('Fasted, not required');
+    expect(seal.props.accessibilityLabel).toBe('Not fasting, to make up later');
     await press('ramadan-card-fast');
     expect(toggle).not.toHaveBeenCalled();
     expect(screen.queryByTestId('ramadan-card-taraweeh')).toBeNull();
@@ -138,6 +143,23 @@ describe('RamadanFastRow', () => {
     expect(screen.queryByText(/miss/i)).toBeNull();
     await press('ramadan-fast-row-seal');
     expect(screen.getByText('marked')).toBeTruthy();
+  });
+
+  it('takes "did not fast" in two taps, and then stops offering it', async () => {
+    await render(<RamadanFastRow day={DAY} isExempt={false} />);
+    expect(screen.queryByTestId('ramadan-fast-row-choices')).toBeNull();
+    await press('ramadan-fast-row-not-fasted');
+    await press('ramadan-fast-row-choices-owed');
+    expect(markNotFasting).toHaveBeenCalledWith(DAY, 'owed', expect.any(Function));
+    expect(screen.getByText('Not fasting')).toBeTruthy();
+    expect(screen.getByText('to make up later')).toBeTruthy();
+    expect(screen.queryByTestId('ramadan-fast-row-not-fasted')).toBeNull();
+  });
+
+  it('says an excused day is made up later, and offers nothing', async () => {
+    await render(<RamadanFastRow day={DAY} isExempt />);
+    expect(screen.getByText('to make up later')).toBeTruthy();
+    expect(screen.queryByTestId('ramadan-fast-row-not-fasted')).toBeNull();
   });
 
   it('is absent on a day that was not a fast, the last evening of Shaʿban included', async () => {

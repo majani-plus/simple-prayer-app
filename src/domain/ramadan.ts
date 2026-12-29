@@ -17,8 +17,9 @@
  */
 
 import { addDays } from './dates';
-import { isRamadan } from './hijri';
-import type { PrayerDay, RamadanMode } from './types';
+import { expandExemptDays } from './exemptions';
+import { isRamadan, RAMADAN_MONTH, toHijri } from './hijri';
+import type { ExemptPeriod, PrayerDay, RamadanKind, RamadanMode, RamadanStatus } from './types';
 
 /** The two facts a prayer day carries about Ramadan. */
 export interface RamadanDay {
@@ -96,4 +97,100 @@ export function ramadanMoment(
     fast: true,
     taraweeh: false,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Days fasted, and fasts to make up (D223)
+// ---------------------------------------------------------------------------
+
+/**
+ * Excused days before this are never turned into fasts to make up. The app began counting with
+ * Ramadan 1448 (February 2027), and somebody whose older records it can see may have made those
+ * fasts up long ago. They can add any that are left by hand.
+ */
+export const FASTS_COUNTED_FROM: PrayerDay = '2027-01-01';
+
+/** The marks of one day, as the store caches them. */
+export type RamadanDayMarks = Readonly<Partial<Record<RamadanKind, RamadanStatus>>>;
+
+export interface FastingInput {
+  /** Every stored mark, by prayer day. */
+  marks: Readonly<Record<PrayerDay, RamadanDayMarks>>;
+  /** Every recorded excused period, whether or not the feature is switched on now. */
+  periods: ExemptPeriod[];
+  /** Whether excused days are switched on. Off, a day's own mark is believed over a period. */
+  exemptionEnabled: boolean;
+  hijriOffset: number;
+  today: PrayerDay;
+}
+
+/** What the marks add up to. */
+export interface FastingSummary {
+  /** The latest Hijri year with anything in it, or `null` when there is nothing at all. */
+  year: number | null;
+  /** Days fasted in that year's Ramadan. */
+  fasted: number;
+  /** Nights of Taraweeh in that year's Ramadan. */
+  taraweeh: number;
+  /** Fasts to make up from every Ramadan, before what was added or made up by hand. */
+  owed: number;
+}
+
+/**
+ * Counts the fasts. A fast is owed for two reasons only: the person marked the day as one to make
+ * up, or it was an excused day, whose prayers are lifted but whose fast is not. **A day with no
+ * mark is never owed**: not marking says nothing about not fasting.
+ *
+ * An excused day wins over a mark on it, because bleeding that begins before Maghrib ends that
+ * day's fast.
+ *
+ * @returns The totals. Days that are not Ramadan by the current Hijri shift are left out, as they
+ * are everywhere else.
+ */
+export function fastingSummary({
+  marks,
+  periods,
+  exemptionEnabled,
+  hijriOffset,
+  today,
+}: FastingInput): FastingSummary {
+  const years = new Map<number, { fasted: number; taraweeh: number }>();
+  const inYear = (year: number) => {
+    const found = years.get(year) ?? { fasted: 0, taraweeh: 0 };
+    years.set(year, found);
+    return found;
+  };
+  let owed = 0;
+
+  const excused = expandExemptDays(periods, FASTS_COUNTED_FROM, today);
+  for (const day of excused) {
+    if (!exemptionEnabled && marks[day]?.fast !== undefined) {
+      excused.delete(day);
+      continue;
+    }
+    const hijri = toHijri(day, hijriOffset);
+    if (hijri.month !== RAMADAN_MONTH) continue;
+    inYear(hijri.year);
+    owed += 1;
+  }
+
+  for (const [day, { fast, taraweeh }] of Object.entries(marks)) {
+    if (fast !== undefined && !excused.has(day)) {
+      const hijri = toHijri(day, hijriOffset);
+      if (hijri.month === RAMADAN_MONTH) {
+        const year = inYear(hijri.year);
+        if (fast === 'done') year.fasted += 1;
+        if (fast === 'owed') owed += 1;
+      }
+    }
+    if (taraweeh !== undefined) {
+      // Taraweeh is prayed the night before its fast, so it belongs to the next day's month.
+      const hijri = toHijri(addDays(day, 1), hijriOffset);
+      if (hijri.month === RAMADAN_MONTH) inYear(hijri.year).taraweeh += 1;
+    }
+  }
+
+  const year = years.size === 0 ? null : Math.max(...years.keys());
+  const latest = year === null ? undefined : years.get(year);
+  return { year, fasted: latest?.fasted ?? 0, taraweeh: latest?.taraweeh ?? 0, owed };
 }

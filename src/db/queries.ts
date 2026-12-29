@@ -61,6 +61,7 @@ import {
   type QadaEvent,
   type QadaEventType,
   type RamadanKind,
+  type RamadanStatus,
   type RamadanLog,
 } from '../domain/types';
 
@@ -862,7 +863,7 @@ export function latestForgiveEvent(db: SyncDatabase): QadaEvent | null {
  * @param db - Database or transaction handle.
  * @param day - Prayer day (`YYYY-MM-DD`).
  * @param kind - `fast` or `taraweeh`.
- * @param done - `true` marks, `false` clears.
+ * @param status - What to store; `null` clears the mark.
  * @param opts - Clock override.
  * @throws RangeError if `day` is not a valid date.
  */
@@ -870,11 +871,11 @@ export function setRamadanLog(
   db: SyncDatabase,
   day: PrayerDay,
   kind: RamadanKind,
-  done: boolean,
+  status: RamadanStatus | null,
   opts: ClockOptions = {}
 ): void {
   assertDay(day, 'day');
-  if (!done) {
+  if (status === null) {
     db.delete(ramadanLogs)
       .where(and(eq(ramadanLogs.day, day), eq(ramadanLogs.kind, kind)))
       .run();
@@ -882,10 +883,10 @@ export function setRamadanLog(
   }
   const now = assertInstant(opts.now ?? Date.now(), 'opts.now');
   db.insert(ramadanLogs)
-    .values({ day, kind, status: 'done', loggedAt: now, updatedAt: now })
+    .values({ day, kind, status, loggedAt: now, updatedAt: now })
     .onConflictDoUpdate({
       target: [ramadanLogs.day, ramadanLogs.kind],
-      set: { status: 'done', updatedAt: now },
+      set: { status, updatedAt: now },
     })
     .run();
 }
