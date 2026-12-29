@@ -93,11 +93,11 @@ def set_profile(device: str) -> None:
 SLOTS = [
     ("ramadan", "6.5", "06-ramadan-iftar"),
     ("today", "6.5", "01-today-seal"),
+    ("qibla", "6.5", "03-qibla"),
     ("suhoor", "6.5-dark", "07-ramadan-suhoor"),
     ("fasts", "6.5", "08-ramadan-fasts"),
     ("watch", "watch", "today"),
     ("history", "6.5", "02-history"),
-    ("qibla", "6.5", "03-qibla"),
     ("reminders", "6.5", "04-reminders"),
     ("qada", "6.5", "05-qada"),
     ("pledge", None, None),
@@ -108,8 +108,8 @@ SLOTS = [
 SLOTS_IPAD = [
     ("ramadan", "ipad13", "06-ramadan-iftar"),
     ("today", "ipad13", "01-today-seal"),
-    ("history", "ipad13", "02-history"),
     ("qibla", "ipad13", "03-qibla"),
+    ("history", "ipad13", "02-history"),
     ("reminders", "ipad13", "04-reminders"),
     ("qada", "ipad13", "05-qada"),
 ]
