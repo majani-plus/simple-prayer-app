@@ -1475,7 +1475,8 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "نماز کا وقت ہو گیا · {{time}}"
+      "body": "نماز کا وقت ہو گیا · {{time}}",
+      "bodyUntil": "نماز کا وقت ہو گیا · {{time}} · {{until}}"
     },
     "preReminder": {
       "title": "{{prayer}} · {{arabic}}",
@@ -1490,6 +1491,8 @@
       "title": "اگلی نماز: {{prayer}} · {{time}}",
       "titleNow": "{{prayer}} کا وقت ہو گیا · {{time}}",
       "bodyNext": "اگلی نماز: {{prayer}} · {{time}}",
+      "bodyUntil": "آپ {{prayer}} تک پڑھ سکتے ہیں · {{time}}",
+      "bodyUntilSunrise": "آپ طلوعِ آفتاب تک پڑھ سکتے ہیں · {{time}}",
       "body": "آج کے اوقات دیکھنے کے لیے دبائیں",
       "bodyRemaining": "{{remaining}} · آج کے اوقات دیکھنے کے لیے دبائیں",
       "remaining": "تقریباً {{duration}} باقی",

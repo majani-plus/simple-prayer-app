@@ -45,7 +45,7 @@ export interface WatchAlertEntry {
   at: number;
   /** "Asr · العصر" — `notifications.adhan.title`, final. */
   title: string;
-  /** "It's time to pray · 3:47 pm" — `notifications.adhan.body`, final. */
+  /** "It's time to pray · 3:47 pm · until 6:42 pm" — the phone's own adhan body, final. */
   body: string;
   /** "Asr marked" — the confirmation posted after the "I prayed" action (D92). */
   markedTitle: string;
@@ -146,7 +146,14 @@ export function buildWatchEnvelope(
           prayer: prayer.name,
           arabic: prayer.arabicName ?? prayer.name,
         }),
-        body: deps.translate('notifications.adhan.body', { time: prayer.timeText }),
+        // `untilText` is missing only when the window end could not be worked out.
+        body:
+          prayer.untilText == null
+            ? deps.translate('notifications.adhan.body', { time: prayer.timeText })
+            : deps.translate('notifications.adhan.bodyUntil', {
+                time: prayer.timeText,
+                until: prayer.untilText,
+              }),
         markedTitle: deps.translate('notifications.marked.title', { prayer: prayer.name }),
       });
     }

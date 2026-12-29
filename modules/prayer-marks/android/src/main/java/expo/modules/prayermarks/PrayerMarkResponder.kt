@@ -95,13 +95,24 @@ internal class PrayerMarkResponder(private val context: Context) : NotificationL
       if (!swapped) MarkConfirmation.cancelReminder(context, identifier)
     } else {
       MarkConfirmation.cancelReminder(context, identifier)
+      // The always-on notification may be up beside the reminder, still naming this prayer.
+      if (day.isNotEmpty()) OngoingRow.advance(context, day, prayer)
     }
 
     // Wrapped, because the queue entry below must be written even if the confirmation cannot be.
     // A press that records nothing is the one failure this feature must not have; a press that
     // records the prayer and shows nothing is merely disappointing.
     val posted = runCatching {
-      MarkConfirmation.post(context, day, prayer, markId, confirmationId)
+      MarkConfirmation.post(
+        context,
+        day,
+        prayer,
+        markId,
+        confirmationId,
+        // Only the adhan carries it. The always-on notification needs none: it was just swapped to
+        // the next prayer itself.
+        payload?.optString(PendingMarks.FIELD_NEXT_TEXT)?.takeIf { it.isNotEmpty() }
+      )
     }.getOrDefault(false)
 
     PendingMarks.append(

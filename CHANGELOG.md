@@ -23,7 +23,13 @@ would recognise, not commit subjects.
 
 ### Changed
 
+- **Prayer notifications:** they now also say until when you can pray, for example until Asr. When you
+  tap "I prayed" on one, it tells you when the next prayer is.
+
 ### Fixed
+
+- **Always-on notification (Android):** it now moves to the next prayer as soon as you mark a prayer on
+  a reminder or on a widget. Before, it waited until you opened the app.
 
 ## [1.9.1] - 2026-12-28
 

@@ -125,7 +125,9 @@ describe('buildWatchEnvelope', () => {
     const asr = envelope.alerts.entries[0];
 
     expect(asr.title).toBe('notifications.adhan.title|{"prayer":"Asr","arabic":"العصر"}');
-    expect(asr.body).toBe('notifications.adhan.body|{"time":"asr time"}');
+    expect(asr.body).toBe(
+      'notifications.adhan.bodyUntil|{"time":"asr time","until":"until"}'
+    );
     expect(asr.markedTitle).toBe('notifications.marked.title|{"prayer":"Asr"}');
     expect(envelope.alerts.prayedLabel).toBe('notifications.actions.prayed|{}');
     expect(envelope.alerts.undoLabel).toBe('notifications.actions.undo|{}');

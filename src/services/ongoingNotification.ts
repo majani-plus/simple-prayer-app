@@ -20,8 +20,8 @@
  *
  * | phase      | when                                                    | reads                              |
  * | ---------- | ------------------------------------------------------- | ---------------------------------- |
- * | `due`      | a prayer's time is in, its window is open, nothing logged | "Now: Dhuhr · 1:00 pm" / "Next: Asr · 4:00 pm" |
- * | `upcoming` | otherwise                                                 | "Next: Asr · 4:00 pm" / "About 2 hours left…"  |
+ * | `due`      | a prayer's time is in, its window is open, nothing logged | "It's time to pray Dhuhr · 1:00 pm" / "You can pray until Asr · 4:00 pm" |
+ * | `upcoming` | otherwise                                                 | "Next prayer: Asr · 4:00 pm" / "About 2 hours left…"  |
  *
  * A notification that always names the *next* prayer is silent about the one you could pray right
  * now, which is precisely the moment the app exists for — so at one o'clock it says Dhuhr, and the
@@ -33,13 +33,13 @@
  *
  * - It never keeps naming a prayer whose window has closed. After sunrise the app does not know
  *   whether Fajr was prayed, only whether it was told — so it says nothing about Fajr at all.
- * - It asks for nothing. The body of the `due` phase is the *next* prayer's time, not an
+ * - It asks for nothing. The body of the `due` phase says how long the prayer can be prayed, not an
  *   invitation to log. Someone who never logs must never feel written at.
  *
- * The `due` body carries no duration, which is not only tidiness: for Dhuhr, Asr, Maghrib and Isha
- * the next prayer's start **is** the window end (`domain/windows`), so one line answers both "how
- * long do I have" and "what is next" — and a line with no duration in it never goes stale, so the
- * phase needs exactly one redraw instead of five.
+ * The `due` body names the deadline by what ends the window (D226): "until Asr · 4:00 pm". For
+ * Dhuhr, Asr, Maghrib and Isha that is the next prayer (`domain/windows`), so one line answers both
+ * "how long do I have" and "what is next". Fajr ends at sunrise, and says so. It is a clock time and
+ * never a duration, so it does not go stale and the phase needs exactly one redraw instead of five.
  *
  * ## Why it does not tick
  *
@@ -316,11 +316,34 @@ function nameKeyFor(prayer: Prayer, day: PrayerDay): string {
 }
 
 /**
+ * Until when the due prayer can be prayed, named by what ends its window: sunrise for Fajr, the
+ * next prayer for the others (D226).
+ *
+ * The next prayer is only named as the deadline when it really is one. A day whose markers did not
+ * all resolve can have a later prayer next, and then the line says plainly what is next instead.
+ */
+function dueBody(state: OngoingPrayerState, deps: OngoingContentDeps): string {
+  const { translate, formatClock, timeFormat } = deps;
+  if (state.prayer === 'fajr') {
+    return translate('notifications.ongoing.bodyUntilSunrise', {
+      time: formatClock(state.until, timeFormat),
+    });
+  }
+  const { next } = state;
+  if (next === null) return translate('notifications.ongoing.body');
+  const endsWindow = next.at.getTime() === state.until.getTime();
+  return translate(`notifications.ongoing.${endsWindow ? 'bodyUntil' : 'bodyNext'}`, {
+    prayer: translate(`prayers.${nameKeyFor(next.prayer, next.day)}`),
+    time: formatClock(next.at, timeFormat),
+  });
+}
+
+/**
  * The localized title and body of the ongoing notification.
  *
- * **While a prayer is `due`** the title names it and the time it came in, and the body names the
- * prayer after it — a pair of facts, neither of which ages, and between them the answer to both
- * "what should I be praying" and "when is the next one". Nothing asks the reader for anything.
+ * **While a prayer is `due`** the title names it and the time it came in, and the body says until
+ * when it can be prayed (D226) — a pair of facts, neither of which ages. Nothing asks the reader
+ * for anything.
  *
  * **While `upcoming`** the title states the next prayer and its clock time — the part that stays
  * true between redraws — and the body states the approximate remainder and invites the tap. When
@@ -344,18 +367,9 @@ export function buildOngoingContent(
   const time = formatClock(state.at, timeFormat);
 
   if (state.phase === 'due') {
-    const next = state.next;
     return {
       title: translate('notifications.ongoing.titleNow', { prayer, time }),
-      // Without a prayer to point forward at there is no second fact, and a body reading
-      // "Next:  · " would be worse than the plain invitation.
-      body:
-        next === null
-          ? translate('notifications.ongoing.body')
-          : translate('notifications.ongoing.bodyNext', {
-              prayer: translate(`prayers.${nameKeyFor(next.prayer, next.day)}`),
-              time: formatClock(next.at, timeFormat),
-            }),
+      body: dueBody(state, deps),
     };
   }
 

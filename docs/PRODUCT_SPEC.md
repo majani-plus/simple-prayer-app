@@ -478,13 +478,11 @@ testable, and the line is announced to a screen reader rather than carried by an
   reachable. It has **two phases**, and it follows the log rather than only the clock (D83):
   - **`due`** — a prayer's time is in, its window still open (`domain/windows`: Fajr's ends at
     sunrise, Isha's at the next dawn), its day not exempt, and nothing logged against it. Reads
-    *"Now: Dhuhr · 1:00 pm"* over *"Next: Asr · 4:00 pm"*. Two facts, neither of which ages, so the
-    phase is redrawn once — when the window shuts. The body is the next prayer rather than a
-    countdown because for Dhuhr, Asr, Maghrib and Isha the next prayer's start **is** the window
-    end, so one line serves both audiences; the deadline is therefore unstated for Fajr alone,
-    where a third clause in a lock-screen line would cost more than the omission (D83 — the
-    sunrise note covers the same ground for anyone who has turned it on, §11.2).
-  - **`upcoming`** — everything else. Reads *"Next: Asr · 4:00 pm"* over the approximate remainder,
+    *"It's time to pray Dhuhr · 1:00 pm"* over *"You can pray until Asr · 4:00 pm"* (D226). Two
+    facts, neither of which ages, so the phase is redrawn once — when the window shuts. The body
+    names what ends the window: the next prayer, or sunrise for Fajr. For four of the five prayers
+    one line therefore says both how long there is and what comes next.
+  - **`upcoming`** — everything else. Reads *"Next prayer: Asr · 4:00 pm"* over the approximate remainder,
     redrawn at the coarse checkpoints (`ONGOING_LEAD_CHECKPOINTS_MS`), never on a tick.
   Marking the due prayer moves it on at once; it **asks for nothing**, and it stops naming a prayer
   when the window closes rather than when the user answers, because after sunrise the app does not
@@ -630,6 +628,8 @@ Pressing Prayed queues a real mark and **swaps the furniture in place** rather t
 the native handler re-posts the sticky notification with the carried content, on the same channel
 and under the same tag, and posts the usual confirmation. With no after-content carried (the far
 end of the planned window) it comes down instead, and the next foreground redraws whatever is true.
+A mark made beside it with the app closed, on the adhan or on a widget's seal, moves it on the same
+way (`OngoingRow`, D226).
 An Undo pressed before the app next opens leaves the swapped text one prayer ahead until then —
 a small, honest staleness the next redraw corrects.
 

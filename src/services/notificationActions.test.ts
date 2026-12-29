@@ -252,6 +252,78 @@ describe('the upgrade path — a held reminder scheduled before the button exist
   });
 });
 
+describe('what the adhan carries about its end and the next prayer (D226)', () => {
+  /** Echoes key and params, so both the wording's key and its times are assertable. */
+  const echoAll = (key: string, params?: Record<string, unknown>): string =>
+    params === undefined ? key : `${key}(${Object.values(params).join('|')})`;
+
+  function fullService() {
+    const adapter = createFakeNotificationAdapter();
+    const service = createNotificationService(adapter, {
+      translate: echoAll,
+      formatClock: (date: Date) => date.toISOString().slice(11, 16),
+    });
+    return { adapter, service };
+  }
+
+  it('says until when each prayer can be prayed', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const body = (prayer: string) => adapter.scheduled.get(`adhan:2026-08-19:${prayer}`)?.body;
+    const text = (from: string, to: string) =>
+      `notifications.adhan.bodyUntil(${from}|today.hero.until(${to}))`;
+    expect(body('fajr')).toBe(text('05:00', '06:00')); // Sunrise, not Dhuhr.
+    expect(body('dhuhr')).toBe(text('13:00', '16:00'));
+    expect(body('asr')).toBe(text('16:00', '19:00'));
+    expect(body('maghrib')).toBe(text('19:00', '21:00'));
+    expect(body('isha')).toBe(text('21:00', '05:00')); // The next day's Fajr.
+  });
+
+  it('gives the confirmation the next prayer, across the night too', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const next = (key: string) => adapter.scheduled.get(key)?.data.nextText;
+    expect(next('adhan:2026-08-19:fajr')).toBe('notifications.ongoing.bodyNext(prayers.dhuhr|13:00)');
+    expect(next('adhan:2026-08-19:dhuhr')).toBe('notifications.ongoing.bodyNext(prayers.asr|16:00)');
+    expect(next('adhan:2026-08-19:isha')).toBe('notifications.ongoing.bodyNext(prayers.fajr|05:00)');
+  });
+
+  it('leaves both out at the end of the planned days, rather than guessing', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const last = adapter.scheduled.get('adhan:2026-08-20:isha');
+    expect(last?.body).toContain('notifications.adhan.body(');
+    expect(last?.data.nextText).toBeUndefined();
+  });
+
+  it('rewrites a held Dhuhr when only Asr moves, and then settles', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const days = planDays();
+    days[0].times.asr = new Date('2026-08-19T17:00:00.000Z');
+    const outcome = await service.sync({ ...syncInput(), days });
+
+    expect(outcome.scheduled).toContain('adhan:2026-08-19:dhuhr');
+    expect(adapter.scheduled.get('adhan:2026-08-19:dhuhr')?.body).toContain('17:00');
+    expect((await service.sync({ ...syncInput(), days })).scheduled).toEqual([]);
+  });
+
+  it('rewrites a held Fajr when only Dhuhr moves', async () => {
+    const { service, adapter } = fullService();
+    await service.sync(syncInput());
+
+    const days = planDays();
+    days[0].times.dhuhr = new Date('2026-08-19T13:10:00.000Z');
+    await service.sync({ ...syncInput(), days });
+
+    expect(adapter.scheduled.get('adhan:2026-08-19:fajr')?.data.nextText).toContain('13:10');
+  });
+});
+
 describe('the test notification is a dress rehearsal (D93)', () => {
   it('carries the Prayed button and the test flag, so a press proves the loop and records nothing', async () => {
     const { service, adapter } = makeService();

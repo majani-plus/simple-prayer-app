@@ -126,6 +126,7 @@ final class PrayerMarksResponder: NSObject, NotificationDelegate {
       mark[PendingMarks.fieldConfirmationId] = confirmationId
       postConfirmation(
         title: title,
+        nextText: info[PendingMarks.fieldNextText] as? String,
         identifier: confirmationId,
         markId: markId,
         day: day,
@@ -200,6 +201,7 @@ final class PrayerMarksResponder: NSObject, NotificationDelegate {
 
   private func postConfirmation(
     title: String,
+    nextText: String?,
     identifier: String,
     markId: String,
     day: String,
@@ -207,6 +209,8 @@ final class PrayerMarksResponder: NSObject, NotificationDelegate {
   ) {
     let content = UNMutableNotificationContent()
     content.title = title
+    // When the next prayer is, under "You marked Dhuhr as prayed" (D226).
+    if let nextText { content.body = nextText }
     content.sound = nil
     content.categoryIdentifier = PrayerMarksResponder.confirmationCategory
     // Everything the Undo press will need. It is read back out of this same dictionary, so the

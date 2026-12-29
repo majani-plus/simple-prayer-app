@@ -148,6 +148,7 @@ import {
   MARK_AFTER_BODY_FIELD,
   MARK_AFTER_TITLE_FIELD,
   MARK_CHANNEL_FIELD,
+  MARK_NEXT_TEXT_FIELD,
   MARK_ONGOING_FIELD,
   MARK_PRAYED_ACTION,
   MARK_UNDO_ACTION,
@@ -457,6 +458,15 @@ export interface NotificationPayload {
    * as "rebuild this one", and one sync repairs the schedule the OS is already holding.
    */
   androidCategory?: string;
+  /** Epoch ms of the deadline an adhan's body names (D226), so {@link isStale} sees it move. */
+  windowEnd?: number;
+  /** Epoch ms of the next prayer that {@link NotificationPayload.nextText} names. */
+  nextAt?: number;
+  /**
+   * The finished "next prayer" line the native confirmation shows once this adhan's "I prayed" is
+   * pressed (`MARK_NEXT_TEXT_FIELD`, D226). Read natively only.
+   */
+  nextText?: string;
   /** Deep link opened when the notification is tapped. Always {@link TODAY_ROUTE} for now. */
   url: string;
 }
@@ -908,7 +918,7 @@ function nameKeyFor(prayer: Prayer, day: PrayerDay): string {
  * | kind          | title                    | body                            |
  * | ------------- | ------------------------ | ------------------------------- |
  * | `preReminder` | the prayer               | when it starts                  |
- * | `adhan`       | the prayer               | that it is time, and when       |
+ * | `adhan`       | the prayer               | since when, and until when      |
  * | `nudge`       | the prayer               | when the time runs out          |
  * | `expiry`      | that Fajr ended, and why | which prayer is next, and when  |
  *
@@ -941,7 +951,7 @@ export function buildContent(
     formatClock: (date: Date, timeFormat?: TimeFormatPreference) => string;
     prayerTime: Date;
     timeFormat?: TimeFormatPreference;
-    /** When the prayer's window closes — the deadline a `nudge` quotes. */
+    /** When the prayer's window closes — the deadline an `adhan` and a `nudge` quote. */
     windowEnd?: Date;
     /** The prayer an `expiry` points forward to, and when it starts. */
     nextPrayer?: Prayer;
@@ -990,12 +1000,19 @@ export function buildContent(
           prayer,
           time: formatClock(deps.windowEnd, timeFormat),
         });
-  const body =
-    notification.kind === 'nudge'
-      ? nudgeBody
-      : translate(`notifications.${notification.kind}.body`, { prayer, arabic, time });
+  if (notification.kind === 'nudge') return { title, body: nudgeBody };
 
-  return { title, body };
+  // The adhan says until when, in the words Today uses for the same fact (D226). Isha included:
+  // the rule above is about a *last* call, where a time hours away would argue against itself.
+  if (notification.kind === 'adhan' && deps.windowEnd instanceof Date) {
+    const until = translate('today.hero.until', { time: formatClock(deps.windowEnd, timeFormat) });
+    return { title, body: translate('notifications.adhan.bodyUntil', { time, until }) };
+  }
+
+  return {
+    title,
+    body: translate(`notifications.${notification.kind}.body`, { prayer, arabic, time }),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1126,6 +1143,14 @@ function instantMoved(held: number | undefined, wanted: number | undefined): boo
   return Math.abs(held - wanted) > DRIFT_TOLERANCE_MS;
 }
 
+/** The times, beside its own, that an adhan's text names (D226). Empty for every other kind. */
+export interface QuotedTimes {
+  /** Until when the prayer can be prayed. */
+  windowEnd?: Date;
+  /** When the prayer after it starts, for the confirmation's "next prayer" line. */
+  nextAt?: Date;
+}
+
 export function isStale(
   held: ScheduledNotification,
   wanted: PlannedNotification,
@@ -1133,7 +1158,8 @@ export function isStale(
   voice: AdhanVoice = DEFAULT_ADHAN_VOICE,
   category?: string,
   pauseAudio?: boolean,
-  androidCategory?: string
+  androidCategory?: string,
+  quoted: QuotedTimes = {}
 ): boolean {
   const heldAt = held.fireAt?.getTime();
   if (heldAt === undefined || !Number.isFinite(heldAt)) return true;
@@ -1153,6 +1179,10 @@ export function isStale(
   // And again for the declared Android category (D146): stamped at schedule time, invisible to
   // the key, and the whole point is that it reaches the reminders the OS is already holding.
   if (held.payload.androidCategory !== androidCategory) return true;
+  // And for the times the text itself quotes (D226): the prayer can keep its own time while the
+  // one that ends it moves — changing the Asr method moves Dhuhr's end and nothing else about it.
+  if (instantMoved(held.payload.windowEnd, quoted.windowEnd?.getTime())) return true;
+  if (instantMoved(held.payload.nextAt, quoted.nextAt?.getTime())) return true;
   return held.payload.lang !== lang;
 }
 
@@ -1275,6 +1305,10 @@ export function parsePayload(data: unknown): NotificationPayload | null {
     ...(record.pauseAudio === true ? { pauseAudio: true } : {}),
     // Absent on iOS and on everything scheduled before D146; `isStale` reads the gap directly.
     ...(typeof androidCategory === 'string' ? { androidCategory } : {}),
+    // Absent on every kind but the adhan, and on adhans scheduled before D226.
+    ...(typeof record.windowEnd === 'number' ? { windowEnd: record.windowEnd } : {}),
+    ...(typeof record.nextAt === 'number' ? { nextAt: record.nextAt } : {}),
+    ...(typeof record.nextText === 'string' ? { nextText: record.nextText } : {}),
   };
 }
 
@@ -1476,6 +1510,43 @@ export function createNotificationService(
     const start = days.find((entry) => entry.day === notification.day)?.times?.[next];
     if (!(start instanceof Date) || Number.isNaN(start.getTime())) return null;
     return { prayer: next, time: start };
+  }
+
+  /**
+   * The prayer after an adhan's own, crossing into the next prayer day after Isha — what the
+   * confirmation points forward to (D226). `null` at the far end of the planned window.
+   */
+  function prayerAfter(
+    days: readonly DayTimes[],
+    notification: PlannedNotification
+  ): { prayer: Prayer; day: PrayerDay; time: Date } | null {
+    if (notification.prayer !== 'isha') {
+      const next = nextPrayerFor(days, notification);
+      return next === null ? null : { ...next, day: notification.day };
+    }
+    const index = days.findIndex((entry) => entry.day === notification.day);
+    const following = index < 0 ? undefined : days[index + 1];
+    const start = following?.times?.fajr;
+    if (following === undefined || !(start instanceof Date) || Number.isNaN(start.getTime())) {
+      return null;
+    }
+    return { prayer: 'fajr', day: following.day, time: start };
+  }
+
+  /** The times an adhan's text names; nothing for the other kinds. See {@link QuotedTimes}. */
+  function quotedTimesFor(
+    days: readonly DayTimes[],
+    notification: PlannedNotification
+  ): QuotedTimes {
+    if (notification.kind !== 'adhan') return {};
+    return {
+      windowEnd: windowEndFor(days, notification.day, notification.prayer),
+      // Only the button's confirmation names the next prayer, so no button means nothing to keep.
+      nextAt:
+        actionCategoryFor(notification.kind) === undefined
+          ? undefined
+          : prayerAfter(days, notification)?.time,
+    };
   }
 
   /**
@@ -1788,7 +1859,8 @@ export function createNotificationService(
           voice,
           actionCategoryFor(wanted.kind),
           wanted.kind === 'adhan' && pauseAudio,
-          androidCategory
+          androidCategory,
+          quotedTimesFor(input.days, wanted)
         )
       ) {
         drifted.add(key);
@@ -1832,6 +1904,8 @@ export function createNotificationService(
         nextPrayerTime: next?.time,
       });
       const category = actionCategoryFor(notification.kind);
+      const quoted = quotedTimesFor(input.days, notification);
+      const after = quoted.nextAt === undefined ? null : prayerAfter(input.days, notification);
       try {
         await adapter.schedule({
           identifier: notification.key,
@@ -1861,6 +1935,16 @@ export function createNotificationService(
             // Read by the patched `ExpoNotificationBuilder` and stamped onto the Android
             // notification itself (D146). Omitted off Android for the reason above.
             ...(androidCategory === undefined ? {} : { androidCategory }),
+            ...(quoted.windowEnd === undefined ? {} : { windowEnd: quoted.windowEnd.getTime() }),
+            ...(after === null
+              ? {}
+              : {
+                  nextAt: after.time.getTime(),
+                  [MARK_NEXT_TEXT_FIELD]: translate('notifications.ongoing.bodyNext', {
+                    prayer: translate(`prayers.${nameKeyFor(after.prayer, after.day)}`),
+                    time: formatClock(after.time, input.timeFormat),
+                  }),
+                }),
           },
           sound: soundValue(notification.sound, voice, adapter.platform),
           channelId: channelIdFor(notification.kind, notification.sound, voice),

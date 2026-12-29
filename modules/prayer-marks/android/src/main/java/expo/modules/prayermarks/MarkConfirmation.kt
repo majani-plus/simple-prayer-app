@@ -14,7 +14,8 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * The notification that replaces the reminder once the user has pressed **Prayed**.
  *
- * It says one thing — *"You marked Maghrib as prayed"* (D130) — carries **Undo**, and takes itself out of the tray
+ * It says *"You marked Maghrib as prayed"* (D130) and, under it, when the next prayer is when the
+ * reminder carried that line (D226). It carries **Undo**, and takes itself out of the tray
  * after about fifteen seconds. It never congratulates: the reward for praying is not this app's to
  * hand out, and a lock screen is the wrong place to try (`docs/TONE.md`).
  *
@@ -72,6 +73,7 @@ internal object MarkConfirmation {
   /**
    * Posts the confirmation, replacing whatever the reminder left on screen.
    *
+   * @param nextText The finished "next prayer" line, or `null` to show the title alone.
    * @return `true` when it was posted; `false` when the app has not pushed its copy yet, which is
    *   a reason to stay silent rather than to invent words.
    */
@@ -80,7 +82,8 @@ internal object MarkConfirmation {
     day: String,
     prayer: String,
     markId: String,
-    confirmationId: String
+    confirmationId: String,
+    nextText: String? = null
   ): Boolean {
     val copy = PendingMarks.copyFor(context, prayer) ?: return false
     ensureChannel(context, copy)
@@ -112,6 +115,7 @@ internal object MarkConfirmation {
       .setTimeoutAfter(SELF_DISMISS_MS)
       .addAction(0, copy.undo, undoIntent)
 
+    nextText?.let(builder::setContentText)
     colorOf(context)?.let(builder::setColor)
     launchIntent(context)?.let(builder::setContentIntent)
 
