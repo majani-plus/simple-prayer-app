@@ -518,6 +518,90 @@ export const tr: SiteDict = {
     },
   },
 
+  /** The Ramadan timetable at /ramadan. `app` and `about.appItems` wait for `site.ramadanInStores`. */
+  ramadanPage: {
+    navLabel: 'Ramazan',
+    title: '{year} Ramazan imsakiyesi: sahur ve iftar vakitleri — Simple Prayer',
+    description: '{year} Ramazan ayının her günü için şehrindeki imsak ve iftar vakitleri. Ücretsiz, yazdırabilirsin. Hesap yok, reklam yok. Konumun cihazından çıkmaz.',
+    heading: '{year} Ramazan imsakiyesi',
+    lead: 'Şehrini seç, her gün orucun ne zaman başlayıp ne zaman bittiğini gör. Vakitler cihazında hesaplanır, konumun hiçbir yere gönderilmez.',
+    dates: {
+      taraweeh: 'İlk teravih (akşam)',
+      first: 'İlk oruç',
+      last: 'Son oruç',
+      eid: 'Ramazan Bayramı',
+    },
+    moonNote: 'Bu tarihler Diyanet takvimiyle aynıdır. Bazı ülkelerde ilk gün hilal görülünce ilan edilir, bu yüzden orada bir gün sonra olabilir.',
+    startsOn: 'Ramazan’ın ilk günü',
+    firstFast: 'İlk oruç: {date}',
+    today: 'Bugün: {date}',
+    tableCaption: 'Gün gün {year} Ramazan ayı',
+    dayColumn: 'Gün',
+    dateColumn: 'Tarih',
+    suhoorColumn: 'İmsak (sahur bitişi)',
+    iftarColumn: 'İftar (akşam)',
+    thirtieth: 'Ramazan 29 ya da 30 gün sürer. Son satır, 30 gün süren yıllar içindir.',
+    print: 'İmsakiyeyi yazdır',
+    citiesHeading: 'Büyük şehirlerde ilk oruç',
+    citiesLead: '{first} günü imsak ve iftar, her şehrin kendi saatiyle.',
+    cityColumn: 'Şehir',
+    homeNotice: 'Ramazan’ın ilk günü: {first}.',
+    homeLink: 'Şehrinin imsak ve iftar vakitlerine bak',
+    about: {
+      heading: '{year} Ramazan ayı hakkında',
+      items: [
+        {
+          q: '{year} Ramazan ne zaman başlıyor?',
+          a: 'İlk oruç {first} günü tutulur. İlk teravih bir önceki akşam, {taraweeh} akşamı kılınır. Bazı ülkelerde tarih hilal görüldükten sonra kesinleşir ve bir gün sonra olabilir. Yaşadığın yerdeki ilanı izle.',
+        },
+        {
+          q: '{year} Ramazan Bayramı ne zaman?',
+          a: 'Bayramın ilk günü {eid}. Yaşadığın yerde Ramazan 30 gün sürerse ya da bir gün geç başlarsa bayram da bir gün sonra olur.',
+        },
+        {
+          q: 'Oruç her gün ne zaman başlar, ne zaman biter?',
+          a: 'Oruç imsak vaktinde başlar, güneş batınca, akşam vaktinde biter. Yani sahur imsakta sona erer, iftar akşam ezanıyla yapılır.',
+        },
+        {
+          q: 'İmsak ne demek?',
+          a: 'Türkiye’de imsak, sabah namazı vaktinin girdiği andır ve oruç o anda başlar. Bazı ülkelerin takvimlerinde ise imsak, ihtiyat için bundan yaklaşık 10 dakika önce yazılır. Bu sayfa sabah vaktinin girdiği anı gösterir.',
+        },
+        {
+          q: 'Vakitler neden camimin imsakiyesinden farklı?',
+          a: 'Cami başka bir hesaplama yöntemi kullanabilir ya da ihtiyat için birkaç dakika ekleyebilir. Bu sayfa ülkenin yöntemini kullanır ve adını tablonun altında yazar. İkisi farklıysa caminin imsakiyesine uy.',
+        },
+        {
+          q: 'İmsakiyeyi yazdırabilir miyim?',
+          a: 'Evet. Şehrini seç, sonra tablonun altındaki “İmsakiyeyi yazdır” düğmesine bas. Tek sayfaya sığar.',
+        },
+      ],
+      appItems: [
+        {
+          q: 'Simple Prayer uygulamasında Ramazan için bir şey var mı?',
+          a: 'Evet. Ücretsizdir ve reklam yoktur. Ramazan başlayınca Bugün ekranı gündüz iftar vaktini, gece sahurun bitişini gösterir. Her orucu ve her teravihi tek dokunuşla işaretleyebilirsin. Uygulama kaç gün oruç tuttuğunu gösterir, kaza oruçlarını da sayabilir. Kart son oruçtan sonra kendiliğinden kaybolur.',
+        },
+      ],
+    },
+    app: {
+      heading: 'Uygulamada Ramazan',
+      lead: 'Ramazan başlayınca Bugün ekranında oruç için bir kart kendiliğinden görünür.',
+      points: [
+        'Gündüz iftara ne kadar kaldığını gösterir. Akşamdan sonra sahurun ne zaman bittiğini gösterir.',
+        'Orucunu tuttuğunda mühre dokun. Yatsıdan sonra teravih için ikinci bir mühür çıkar.',
+        'Geçmiş ekranında kaç gün oruç tuttuğunu ve kaç gece teravih kıldığını görürsün.',
+        'Oruç tutamadıysan uygulama kaza oruçlarını sayabilir. Ramazan’daki özel günlerin kendiliğinden sayılır. Kaza ettikçe tek dokunuşla bir gün düşersin.',
+        'İşaretlemediğin gün hiçbir zaman kaçırılmış görünmez ve kaza orucu olarak sayılmaz.',
+        'İftar ve sahur vakitleri ana ekrandaki widget’ta ve saatinde de görünür.',
+        'Yaşadığın yerde Ramazan başka bir gün başlıyorsa Ayarlar’dan hicri tarihi değiştir. Kartı da oradan kapatabilirsin.',
+      ],
+      byDay: 'Gündüz',
+      byNight: 'Yatsıdan sonra',
+      inHistory: 'Geçmiş ekranında',
+      hint: 'Dene: işaretlemek için mühre dokun, kaldırmak için yeniden dokun.',
+      timetableLink: 'Şehrinin Ramazan imsakiyesine bak',
+    },
+  },
+
   qiblaPage: {
     navLabel: 'Kıble',
     title: 'Bulunduğun yerden kıble yönü — Simple Prayer',

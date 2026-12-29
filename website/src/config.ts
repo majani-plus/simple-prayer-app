@@ -38,5 +38,12 @@ export const site = {
   appStoreUrl: 'https://apps.apple.com/us/app/simple-prayer-times-qibla/id6803004652' as string | null,
   playStoreUrl: 'https://play.google.com/store/apps/details?id=app.simpleprayer' as string | null,
   /** The Manuscript watch face: its own Play listing (D129). It needs the app on phone and watch. */
+  /**
+   * Whether the app people can download from the stores has Ramadan mode (D220). While `false`,
+   * nothing on the site says that the app does anything special in Ramadan; the /ramadan
+   * timetable is the site's own and is true either way. Turn it on in the same hour as the
+   * production release, never before (D225).
+   */
+  ramadanInStores: false as boolean,
   faceStoreUrl: 'https://play.google.com/store/apps/details?id=app.simpleprayer.face',
 } as const;
