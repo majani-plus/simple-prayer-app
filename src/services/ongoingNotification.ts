@@ -20,7 +20,7 @@
  *
  * | phase      | when                                                    | reads                              |
  * | ---------- | ------------------------------------------------------- | ---------------------------------- |
- * | `due`      | a prayer's time is in, its window is open, nothing logged | "It's time to pray Dhuhr · 1:00 pm" / "You can pray until Asr · 4:00 pm" |
+ * | `due`      | a prayer's time is in, its window is open, nothing logged | "It's time to pray Dhuhr" / "You can pray until Asr · 4:00 pm" |
  * | `upcoming` | otherwise                                                 | "Next prayer: Asr · 4:00 pm" / "About 2 hours left…"  |
  *
  * A notification that always names the *next* prayer is silent about the one you could pray right
@@ -374,8 +374,9 @@ function dueBody(state: OngoingPrayerState, deps: OngoingContentDeps): string {
 /**
  * The localized title and body of the ongoing notification.
  *
- * **While a prayer is `due`** the title names it and the time it came in, and the body says until
- * when it can be prayed (D226) — a pair of facts, neither of which ages. Nothing asks the reader
+ * **While a prayer is `due`** the title names it, and the body says until when it can be prayed
+ * (D226) — a pair of facts, neither of which ages. It leaves out when the prayer came in: the
+ * system shows the time of the notification beside it (owner, 2026-12-29). Nothing asks the reader
  * for anything.
  *
  * **While `upcoming`** the title states the next prayer and its clock time — the part that stays
@@ -401,7 +402,7 @@ export function buildOngoingContent(
 
   if (state.phase === 'due') {
     return {
-      title: translate('notifications.ongoing.titleNow', { prayer, time }),
+      title: translate('notifications.ongoing.titleNow', { prayer }),
       body: dueBody(state, deps),
     };
   }

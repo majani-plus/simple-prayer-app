@@ -131,7 +131,7 @@ const CSV_NEWLINE = '\r\n';
  * | `event_delta` | — | — | — | signed change to the debt (negative = paid off) |
  * | `event_meta` | — | — | — | the event's JSON payload, if any |
  *
- * A `ramadan` row (a marked fast or Taraweeh, D220) uses `day`, `status` (always `done`),
+ * A `ramadan` row (a marked fast or Taraweeh, D220) uses `day`, `status` (`done`, `owed` or `notOwed`),
  * `logged_at`, `updated_at` and `ramadan_kind` (`fast` \| `taraweeh`), the last column, which every
  * other row leaves empty.
  *

@@ -13,6 +13,14 @@ would recognise, not commit subjects.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.10.0] - 2026-12-29
+
+### Added
+
 - **Days fasted:** History now shows how many days you fasted this Ramadan, and how many nights you
   prayed Taraweeh.
 - **Fasts to make up:** a new screen counts the fasts you owe, and one tap takes one off as you make it
@@ -24,10 +32,14 @@ would recognise, not commit subjects.
 ### Changed
 
 - **Prayer notifications:** they now also say until when you can pray, for example until Asr. When you
-  tap "I prayed" on one, it tells you when the next prayer is.
+  tap "I prayed" on one, it tells you when the next prayer is. They no longer repeat when the prayer
+  started, because your phone already shows when the notification arrived.
 
 ### Fixed
 
+- **Isha in Ramadan with Umm al-Qura:** Isha is now two hours after Maghrib in Ramadan, as in Saudi
+  Arabia. Before, it was 90 minutes all year. If the app chose the method for you, this applies in Saudi
+  Arabia only.
 - **Always-on notification (Android):** it now moves to the next prayer as soon as you mark a prayer on
   a reminder or on a widget. Before, it waited until you opened the app.
 

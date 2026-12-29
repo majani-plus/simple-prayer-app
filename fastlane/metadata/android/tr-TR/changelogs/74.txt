@@ -1,0 +1,5 @@
+• Ramazan’da Bugün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösteriyor. Orucunu ve teravihi işaretleyebilirsin.
+• Geçmiş ekranı kaç gün oruç tuttuğunu gösteriyor. Yeni bir ekran da kalan kaza oruçlarını sayıyor.
+• Ümmü’l-Kurâ yönteminde yatsı artık Ramazan’da akşamdan iki saat sonra.
+• Namaz hatırlatması, namazı ne zamana kadar kılabileceğini söylüyor.
+• Ana ekran widget'ları artık namaz adlarını ve vakitlerini yarım göstermiyor.
