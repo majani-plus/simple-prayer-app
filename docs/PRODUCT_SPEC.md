@@ -478,7 +478,7 @@ testable, and the line is announced to a screen reader rather than carried by an
   reachable. It has **two phases**, and it follows the log rather than only the clock (D83):
   - **`due`** — a prayer's time is in, its window still open (`domain/windows`: Fajr's ends at
     sunrise, Isha's at the next dawn), its day not exempt, and nothing logged against it. Reads
-    *"It's time to pray Dhuhr · 1:00 pm"* over *"You can pray until Asr · 4:00 pm"* (D226). Two
+    *"It's time to pray Dhuhr"* over *"You can pray until Asr · 4:00 pm"* (D226). Two
     facts, neither of which ages, so the phase is redrawn once — when the window shuts. The body
     names what ends the window: the next prayer, or sunrise for Fajr. For four of the five prayers
     one line therefore says both how long there is and what comes next.

@@ -1476,7 +1476,7 @@
   "notifications": {
     "adhan": {
       "title": "{{prayer}} · {{arabic}}",
-      "body": "Vakit girdi · {{time}}",
+      "body": "Vakit girdi",
       "bodyUntil": "Vakit girdi · {{until}}"
     },
     "preReminder": {
@@ -1490,7 +1490,7 @@
     },
     "ongoing": {
       "title": "Sıradaki namaz: {{prayer}} · {{time}}",
-      "titleNow": "{{prayer}} vakti girdi · {{time}}",
+      "titleNow": "{{prayer}} vakti girdi",
       "bodyNext": "Sıradaki namaz: {{prayer}} · {{time}}",
       "bodyUntil": "{{prayer}} vaktine kadar kılabilirsin · {{time}}",
       "bodyUntilSunrise": "Güneş doğana kadar kılabilirsin · {{time}}",
