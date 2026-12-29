@@ -71,6 +71,9 @@ internal object PendingMarks {
   const val FIELD_AFTER_BODY = "afterBody"
   const val FIELD_CHANNEL_ID = "channelId"
 
+  /** Payload field on the adhan: the finished "next prayer" line for the confirmation (D226). */
+  const val FIELD_NEXT_TEXT = "nextText"
+
   private val lock = Any()
 
   /** The words the confirmation needs, as the app last pushed them. */

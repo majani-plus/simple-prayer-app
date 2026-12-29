@@ -276,15 +276,39 @@ describe('the copy while a prayer is due', () => {
     expect(content.title).toContain('13:00');
   });
 
-  it('carries the next prayer in the body, so the times audience still has what it came for', () => {
+  // D226, the owner: "until when we can pray (time of Asr for example)".
+  it('says until when it can be prayed, named by the prayer that ends it', () => {
     const content = buildOngoingContent(state, at('2026-08-19T14:00:00.000Z'), deps);
 
-    expect(content.body).toContain('notifications.ongoing.bodyNext');
+    expect(content.body).toContain('notifications.ongoing.bodyUntil(');
     expect(content.body).toContain('prayers.asr');
     expect(content.body).toContain('16:00');
-    // No countdown here: for every prayer but Fajr the next one's start IS the deadline, and a
-    // fact with no duration in it never goes stale between redraws.
+    // No countdown here: a fact with no duration in it never goes stale between redraws.
     expect(content.body).not.toContain('remaining');
+  });
+
+  it('ends Fajr at sunrise, never at Dhuhr', () => {
+    const fajr = selectOngoingState(PLAN, at('2026-08-19T05:30:00.000Z'))!;
+    const content = buildOngoingContent(fajr, at('2026-08-19T05:30:00.000Z'), deps);
+
+    expect(content.body).toBe('notifications.ongoing.bodyUntilSunrise({"time":"06:00"})');
+  });
+
+  it('ends Isha at the next day’s Fajr', () => {
+    const isha = selectOngoingState(PLAN, at('2026-08-19T22:30:00.000Z'))!;
+    const content = buildOngoingContent(isha, at('2026-08-19T22:30:00.000Z'), deps);
+
+    expect(content.body).toBe(
+      'notifications.ongoing.bodyUntil({"prayer":"prayers.fajr","time":"05:00"})'
+    );
+  });
+
+  it('does not call the next prayer a deadline when it is not one', () => {
+    const state = selectOngoingState(PLAN, at('2026-08-19T14:00:00.000Z'))!;
+    const later = { ...state.next!, at: at('2026-08-19T19:00:00.000Z') };
+    const content = buildOngoingContent({ ...state, next: later }, state.at, deps);
+
+    expect(content.body).toContain('notifications.ongoing.bodyNext(');
   });
 
   it('names Friday’s midday prayer Jumu’ah', () => {
@@ -295,8 +319,16 @@ describe('the copy while a prayer is due', () => {
   });
 
   it('falls back to the plain body when nothing follows in the planned window', () => {
-    // A polar day where only dawn and sunrise resolved: Fajr is genuinely due, and there is
-    // nothing after it to point at. The body must degrade, never print "Next:  · ".
+    const state = selectOngoingState(PLAN, at('2026-08-19T14:00:00.000Z'))!;
+
+    expect(buildOngoingContent({ ...state, next: null }, state.at, deps).body).toBe(
+      'notifications.ongoing.body'
+    );
+  });
+
+  it('still names sunrise when no prayer after Fajr could be resolved', () => {
+    // A polar day where only dawn and sunrise resolved: Fajr is genuinely due, and its deadline
+    // is known even though there is nothing after it to point at.
     const unresolved = new Date(Number.NaN);
     const sparse: DayTimes = {
       day: '2026-08-19',
@@ -313,8 +345,8 @@ describe('the copy while a prayer is due', () => {
 
     expect(state.phase).toBe('due');
     expect(state.next).toBeNull();
-    expect(buildOngoingContent(state, at('2026-08-19T05:30:00.000Z'), deps).body).toBe(
-      'notifications.ongoing.body'
+    expect(buildOngoingContent(state, at('2026-08-19T05:30:00.000Z'), deps).body).toContain(
+      'notifications.ongoing.bodyUntilSunrise'
     );
   });
 });

@@ -28,3 +28,19 @@ index 610d3039cefd589647538ad8ba14587d29fab338..8c425578b90a22ee5f40dcccd44c6660
      builder.setAutoCancel(content.isAutoDismiss)
      builder.setOngoing(content.isSticky)
  
+diff --git a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt
+index e365e8a989d313b9976926367bbcad7a385a6f68..3f8b25476fa6fcf1c6f3ba211641267518092b35 100644
+--- a/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt
++++ b/android/src/main/java/expo/modules/notifications/service/delegates/ExpoPresentationDelegate.kt
+@@ -124,7 +124,10 @@ open class ExpoPresentationDelegate(
+   internal suspend fun presentNotificationInternal(notification: Notification, behavior: NotificationBehaviorRecord?) {
+     val androidNotification = createNotification(notification, behavior)
+     val request = notification.notificationRequest
+-    val tag = request.identifier
++    // simple-prayer patch (D226): several scheduled requests can take turns on one row in the
++    // shade. The payload names the row; without the field this is the library's own behaviour.
++    val tag = request.content.body?.optString("postAs")?.takeIf { it.isNotEmpty() }
++      ?: request.identifier
+     val id = getNotifyId(request)
+ 
+     // activeNotifications lags in-flight notify()/cancel(), so all mutations share one lock.

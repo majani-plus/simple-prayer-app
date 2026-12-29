@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import expo.modules.buddynicknames.BuddySender
+import expo.modules.prayermarks.OngoingRow
 
 /**
  * A seal tap on a widget — the whole feature, in one receiver.
@@ -49,6 +50,8 @@ class WidgetTapReceiver : BroadcastReceiver() {
     }
     PendingQueue.appendTap(context, day, prayer, clears = clears)
     WidgetRenderer.renderAll(context)
+    // The always-on notification, if it is up, stops naming a prayer that was just marked (D226).
+    if (!clears) OngoingRow.advance(context, day, prayer)
 
     // 4. Tell the buddies, off the main thread and after the redraw — never in front of it.
     //

@@ -55,6 +55,9 @@ final class PendingMarks {
   /// is answered on screen and never queued. A notification-payload field, not a queue field.
   static let fieldTest = "test"
 
+  /// Payload field on the adhan: the finished "next prayer" line for the confirmation (D226).
+  static let fieldNextText = "nextText"
+
   private let defaults: UserDefaults
   private let queue = DispatchQueue(label: "app.simpleprayer.pendingMarks")
 
