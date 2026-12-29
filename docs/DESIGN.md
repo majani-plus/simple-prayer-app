@@ -95,7 +95,7 @@ the current row's size and weight, then the countdown as an accent caption. Trai
 - Unmarked is the quiet dashed ring with the circle; marked is the filled seal.
   The accent ring with the ghosted check stays the current prayer's alone (D58).
 - Tap marks, tap again clears. No pill, and no "missed" anywhere.
-- A day not fasted wears the crescent with "Not fasting" (D224). A tap clears it. On an excused day
+- A day not fasted wears the crescent with "Not fasting" (D223). A tap clears it. On an excused day
   it is inert, and History says "to make up later".
 - History's day sheet repeats the fast's seal as a quiet sixth row, with "did not fast" under it
   while it is unmarked. Its two choices open in place, never as a second sheet.

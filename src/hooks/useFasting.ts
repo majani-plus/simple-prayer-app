@@ -14,7 +14,7 @@ export interface Fasting extends FastingSummary {
 }
 
 /**
- * Days fasted and fasts to make up (D224), for History's card and the "Making up fasts" screen.
+ * Days fasted and fasts to make up (D223), for History's card and the "Making up fasts" screen.
  *
  * @returns The totals, with `owed` as the person sees it: what the days add up to, plus what they
  * added, less what they made up, and never below zero. `null` until the database has been read.

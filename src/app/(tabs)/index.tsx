@@ -147,7 +147,7 @@ export default function TodayScreen() {
   const ongoingPeriod =
     exemptionEnabled && day !== null ? findOngoingPeriod(exemptPeriods, day) : null;
   const [sheet, setSheet] = useState<TodaySheet>('none');
-  // "Not fasting today" (D224) sits in the ⋯ menu, so nobody is asked: only on a Ramadan day, and
+  // "Not fasting today" (D223) sits in the ⋯ menu, so nobody is asked: only on a Ramadan day, and
   // not on an excused one, whose fast is counted as one to make up already.
   const ramadanMode = useRamadanMode();
   const markNotFasting = useRamadanStore((state) => state.markNotFasting);

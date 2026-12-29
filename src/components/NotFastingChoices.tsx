@@ -7,7 +7,7 @@ import type { RamadanStatus } from '@/domain/types';
 import { spacing } from '@/theme';
 
 /**
- * "Not fasting" (D224): the day's fast is made up later, or it does not need to be.
+ * "Not fasting" (D223): the day's fast is made up later, or it does not need to be.
  *
  * Two choices and no list of reasons. The app needs to know whether to count the day, not why. The
  * examples follow what the schools agree on; where they differ, the person decides.

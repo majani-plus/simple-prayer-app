@@ -18,7 +18,7 @@ import { radius, spacing, type as typeScale, useTheme } from '@/theme';
 import { markHaptic, tickHaptic } from '@/utils/haptics';
 
 /**
- * Making up fasts (D224): one number, one tap to bring it down, one to add to it.
+ * Making up fasts (D223): one number, one tap to bring it down, one to add to it.
  *
  * The number comes from the days themselves, so there is nothing to set up and no wizard. The
  * quiet "add" covers fasts from earlier years, and puts back one that was taken off by mistake.

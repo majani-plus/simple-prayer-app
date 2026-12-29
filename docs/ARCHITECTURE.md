@@ -98,10 +98,10 @@ prayer_logs   id, day (YYYY-MM-DD prayer-day), prayer (fajr|dhuhr|asr|maghrib|is
               logged_at, updated_at        UNIQUE(day, prayer); absence of row = unlogged; index on day
 exempt_periods id, start_day, end_day (nullable = open-ended), created_at; index on start_day
 qada_debts    prayer PRIMARY KEY, count, updated_at            # current outstanding
-qada_events   id, type (tick|add|estimateSet|manualSet|forgive|forgiveUndo; fastTick|fastAdd for fasts, D224),
+qada_events   id, type (tick|add|estimateSet|manualSet|forgive|forgiveUndo; fastTick|fastAdd for fasts, D223),
               prayer (nullable), delta, at, meta(json)         # audit trail; forgiveness archive lives here
 ramadan_logs  id, day, kind (fast|taraweeh), status, logged_at, updated_at   UNIQUE(day, kind);
-              status done|owed|notOwed; absence of row = not marked, never owed (D224);
+              status done|owed|notOwed; absence of row = not marked, never owed (D223);
               never read by streaks, prayer stats, prayer qada or widgets (D220)
 settings      → NOT in SQLite; MMKV via zustand persist
 ```
