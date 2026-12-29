@@ -163,7 +163,7 @@ function seed(db: TestDb['db']) {
     meta: { archived: { fajr: 3, dhuhr: 0, asr: 1, maghrib: 0, isha: 12 } },
   });
 
-  queries.setRamadanLog(db, '2026-02-20', 'fast', true, { now: 1_740_000_000_000 });
+  queries.setRamadanLog(db, '2026-02-20', 'fast', 'done', { now: 1_740_000_000_000 });
 }
 
 let test: TestDb;

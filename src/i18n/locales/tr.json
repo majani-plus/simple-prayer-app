@@ -267,7 +267,8 @@
       "summaryMuted": "Özel günler boyunca hiçbir namaz hatırlatması gelmez.",
       "summaryKept": "Özel günlerde ezan gelmeye devam eder; yalnızca son hatırlatma susar.",
       "summaryMutedUntil": "Son özel gün: {{date}}. O güne kadar hatırlatma gelmez.",
-      "summaryKeptUntil": "Son özel gün: {{date}}. Ezan gelmeye devam eder; yalnızca son hatırlatma susar."
+      "summaryKeptUntil": "Son özel gün: {{date}}. Ezan gelmeye devam eder; yalnızca son hatırlatma susar.",
+      "fasts": "Ramazan’da tutulmayan oruçlar sonradan kaza edilir. Uygulama bunları senin için sayar."
     },
     "banner": {
       "body": "{{date}} tarihinden beri özel günler — bu günlerde namaz gerekmiyor, hatırlatmalar duraklatıldı.",
@@ -283,7 +284,7 @@
       "earlier": "Daha önceki bir gün…"
     },
     "overflow": {
-      "intro": "Özel günler kaçırılmış sayılmaz ve sonradan kaza edilmez. Hatırlatmalar, sen açık bırakmadıkça durur.",
+      "intro": "Özel günlerin namazları kaçırılmış sayılmaz ve sonradan kaza edilmez. Hatırlatmalar, sen açık bırakmadıkça durur.",
       "begin": "Bugünden itibaren özel gün",
       "end": "Özel günleri bitir",
       "settings": "Özel gün ayarları"
@@ -371,12 +372,14 @@
     },
     "seal": {
       "fast": "Oruç",
-      "taraweeh": "Teravih"
+      "taraweeh": "Teravih",
+      "notFasting": "Oruç yok"
     },
     "status": {
       "marked": "işaretlendi",
       "unmarked": "işaretlenmedi",
-      "exempt": "gerekmiyor"
+      "owed": "sonra kaza edilecek",
+      "notOwed": "gerekmiyor"
     },
     "a11y": {
       "time": "{{name}}, {{time}}",
@@ -390,6 +393,15 @@
     "widget": {
       "iftar": "İftar {{time}}",
       "suhoorEnds": "Sahur bitişi {{time}}"
+    },
+    "notFasting": {
+      "today": "Bugün oruç tutmuyorum",
+      "past": "oruç tutmadım",
+      "owed": "Sonra kaza edeceğim",
+      "owedBody": "Örneğin hastalık, yolculuk, hamilelik veya emzirme. Kaza oruçlarına bir gün eklenir.",
+      "notOwed": "Kaza etmem gerekmiyor",
+      "notOwedBody": "Örneğin yaşlılık veya iyileşmesi beklenmeyen bir hastalık. Bunun yerine fidye verilir.",
+      "hint": "Bazı durumlarda mezhepler farklı görüştedir. Emin değilsen güvendiğin bir hocaya sor."
     }
   },
   "qada": {
@@ -483,6 +495,31 @@
         "increase": "Bir {{prayer}} ekle",
         "save": "Kaydet ve başla"
       }
+    }
+  },
+  "fasts": {
+    "title": "Kaza oruçları",
+    "back": "Geri",
+    "unit_one": "oruç",
+    "unit_other": "oruç",
+    "a11yTotal_one": "{{count}} oruç kazası kaldı",
+    "a11yTotal_other": "{{count}} oruç kazası kaldı",
+    "remaining": "kazası kalan",
+    "none": "Kazası kalan oruç yok",
+    "makeUp": "Bir oruç kaza ettim",
+    "add": "Bir oruç ekle",
+    "counted": "Ramazan’da oruç tutmadım diye işaretlediğin günler ve Ramazan’daki özel günlerin sayılır. İşaretlemediğin bir gün sayılmaz.",
+    "earlier": "Önceki yıllardan kalan orucun varsa buradan ekle.",
+    "when": "Gücün yettikçe birer birer. Mümkünse gelecek Ramazan’dan önce.",
+    "card": {
+      "heading": "Ramazan {{year}}",
+      "fasted_one": "gün oruç",
+      "fasted_other": "gün oruç",
+      "taraweeh_one": "gece teravih",
+      "taraweeh_other": "gece teravih",
+      "owed_one": "kaza orucu",
+      "owed_other": "kaza orucu",
+      "a11yHint": "Kaza oruçları ekranını açar"
     }
   },
   "history": {
@@ -756,7 +793,7 @@
         },
         "exemption": {
           "label": "Özel günler",
-          "body": "Adet ve lohusalık günleri içindir; o günlerde namaz senden kaldırılmıştır. Özel günler kaçırılmış sayılmaz, seriyi bozmaz ve o günlerin namazları sonradan kaza edilmez — bütün mezheplerin ortak hükmüdür. Hatırlatmalar bu günler boyunca durur; istersen ezanı duymaya devam edebilirsin. Hastalık ve yolculuk ise farklıdır: o namazlar hâlâ borcundur, o günleri her zamanki gibi işaretle. (Ramazan’da tutulmayan oruçlar sonradan kaza edilir. Uygulama bunları senin için saymaz.)",
+          "body": "Adet ve lohusalık günleri içindir; o günlerde namaz senden kaldırılmıştır. Özel günler kaçırılmış sayılmaz, seriyi bozmaz ve o günlerin namazları sonradan kaza edilmez — bütün mezheplerin ortak hükmüdür. Hatırlatmalar bu günler boyunca durur; istersen ezanı duymaya devam edebilirsin. Hastalık ve yolculuk ise farklıdır: o namazlar hâlâ borcundur, o günleri her zamanki gibi işaretle. Oruç da farklıdır: Ramazan’daki özel günlerde tutulmayan oruçlar sonradan kaza edilir. Uygulama bunları senin için sayar.",
           "teaser": "Namazın gerekmediği günler. Asla kaçırılmış sayılmaz.",
           "a11yHint": "Özel günler ekranını açar"
         },
@@ -764,6 +801,11 @@
           "label": "Kaza namazları",
           "description": "Hâlâ borcun olan namazları say, her birini kıldıkça işaretle.",
           "a11yHint": "Kaza namazları ekranını açar"
+        },
+        "fasts": {
+          "label": "Kaza oruçları",
+          "description": "Ramazan’dan kalan oruç borcun. Her birini tuttukça işaretle.",
+          "a11yHint": "Kaza oruçları ekranını açar"
         }
       },
       "reminders": {

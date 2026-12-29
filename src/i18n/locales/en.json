@@ -267,7 +267,8 @@
       "summaryMuted": "While the excused days last, no prayer reminders will arrive.",
       "summaryKept": "The adhan will still arrive on excused days. Only the last call stays quiet.",
       "summaryMutedUntil": "Last excused day: {{date}}. No prayer reminders until then.",
-      "summaryKeptUntil": "Last excused day: {{date}}. The adhan still arrives; only the last call stays quiet."
+      "summaryKeptUntil": "Last excused day: {{date}}. The adhan still arrives; only the last call stays quiet.",
+      "fasts": "Fasts missed in Ramadan are made up later. The app counts them for you."
     },
     "banner": {
       "body": "Excused since {{date}} — no prayers are owed for these days. Reminders are paused.",
@@ -283,7 +284,7 @@
       "earlier": "An earlier day…"
     },
     "overflow": {
-      "intro": "Excused days are never counted as missed, and are never made up later. Reminders pause unless you keep them on.",
+      "intro": "Prayers on excused days are never counted as missed, and are never made up later. Reminders pause unless you keep them on.",
       "begin": "Excused from today",
       "end": "End excused days",
       "settings": "Excused day settings"
@@ -371,12 +372,14 @@
     },
     "seal": {
       "fast": "Fasted",
-      "taraweeh": "Taraweeh"
+      "taraweeh": "Taraweeh",
+      "notFasting": "Not fasting"
     },
     "status": {
       "marked": "marked",
       "unmarked": "not marked",
-      "exempt": "not required"
+      "owed": "to make up later",
+      "notOwed": "not required"
     },
     "a11y": {
       "time": "{{name}}, {{time}}",
@@ -390,6 +393,15 @@
     "widget": {
       "iftar": "Iftar {{time}}",
       "suhoorEnds": "Suhoor ends {{time}}"
+    },
+    "notFasting": {
+      "today": "Not fasting today",
+      "past": "did not fast",
+      "owed": "I will make it up later",
+      "owedBody": "For example illness, travel, pregnancy or breastfeeding. This adds one to your fasts to make up.",
+      "notOwed": "I do not need to make it up",
+      "notOwedBody": "For example old age, or an illness that will not get better. Fidya is given instead.",
+      "hint": "The schools differ on some cases. If you are not sure, ask a scholar you trust."
     }
   },
   "qada": {
@@ -483,6 +495,31 @@
         "increase": "One more {{prayer}}",
         "save": "Save and begin"
       }
+    }
+  },
+  "fasts": {
+    "title": "Making up fasts",
+    "back": "Back",
+    "unit_one": "fast",
+    "unit_other": "fasts",
+    "a11yTotal_one": "{{count}} fast still to make up",
+    "a11yTotal_other": "{{count}} fasts still to make up",
+    "remaining": "still to make up",
+    "none": "No fasts to make up",
+    "makeUp": "I made up a fast",
+    "add": "Add a fast",
+    "counted": "This counts the Ramadan days you marked as not fasting, and your excused days in Ramadan. A day you did not mark is not counted.",
+    "earlier": "If you have fasts left from earlier years, add them here.",
+    "when": "One whenever you are able, before the next Ramadan if you can.",
+    "card": {
+      "heading": "Ramadan {{year}}",
+      "fasted_one": "day fasted",
+      "fasted_other": "days fasted",
+      "taraweeh_one": "night of Taraweeh",
+      "taraweeh_other": "nights of Taraweeh",
+      "owed_one": "fast to make up",
+      "owed_other": "fasts to make up",
+      "a11yHint": "Opens making up fasts"
     }
   },
   "history": {
@@ -756,7 +793,7 @@
         },
         "exemption": {
           "label": "Excused days",
-          "body": "For the days of menstruation and post-natal bleeding, when prayer is lifted from you. Excused days are never counted as missed, never break your streak, and their prayers are not made up later — that is the agreed ruling of all the schools. Reminders pause while they last, and you can choose to keep hearing the adhan. Illness and travel are different: those prayers are still owed, so log those days as usual. (Fasts missed in Ramadan are made up later. This app does not count them for you.)",
+          "body": "For the days of menstruation and post-natal bleeding, when prayer is lifted from you. Excused days are never counted as missed, never break your streak, and their prayers are not made up later — that is the agreed ruling of all the schools. Reminders pause while they last, and you can choose to keep hearing the adhan. Illness and travel are different: those prayers are still owed, so log those days as usual. Fasts are different too. The ones missed on excused days in Ramadan are made up later, and the app counts them for you.",
           "teaser": "Days when prayer is not required. Never counted as missed.",
           "a11yHint": "Opens the excused days screen"
         },
@@ -764,6 +801,11 @@
           "label": "Making up prayers",
           "description": "Count the prayers you still owe, and mark each one as you pray it.",
           "a11yHint": "Opens the making up prayers screen"
+        },
+        "fasts": {
+          "label": "Making up fasts",
+          "description": "The Ramadan fasts you still owe. Mark each one as you make it up.",
+          "a11yHint": "Opens the making up fasts screen"
         }
       },
       "reminders": {
