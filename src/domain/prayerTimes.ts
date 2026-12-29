@@ -53,7 +53,14 @@
 import * as adhan from 'adhan';
 
 import { addDays, parseDay, resolvePrayerDayForInstant, toDayString } from './dates';
-import { buildParameters, resolveMadhab, resolveMethod } from './methods';
+import { clampHijriOffset, isRamadan } from './hijri';
+import {
+  buildParameters,
+  resolveMadhab,
+  resolveMethod,
+  UMM_AL_QURA_RAMADAN_ISHA_MINUTES,
+  usesRamadanIsha,
+} from './methods';
 import { WINDOW_END_MARKER } from './windows';
 import {
   PRAYERS,
@@ -211,6 +218,15 @@ function computeRaw(
     highLatitudeRule: settings.highLatitudeRule,
     coordinates: { latitude: location.latitude, longitude: location.longitude },
   });
+  // Decided by the date itself, as the printed calendar does: the evening before the first fast keeps
+  // the ordinary Isha, the evening of the last fast has the later one. The user's Hijri shift counts,
+  // so Isha moves on the same days as the Ramadan card.
+  if (
+    usesRamadanIsha(settings.method, location.countryCode) &&
+    isRamadan(day, clampHijriOffset(settings.hijriOffset))
+  ) {
+    parameters.ishaInterval = UMM_AL_QURA_RAMADAN_ISHA_MINUTES;
+  }
   const coordinates = new adhan.Coordinates(location.latitude, location.longitude);
   const times = new adhan.PrayerTimes(coordinates, startOfDay, parameters);
   // Every consumer — day times, windows, notifications, widgets — flows through here, so the

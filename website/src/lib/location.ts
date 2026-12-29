@@ -108,7 +108,8 @@ export interface City {
   tz: string;
 }
 
-let cache: City[] | null = null;
+/** Per locale: a page only ever asks for its own, but one build renders all four. */
+const cache: Partial<Record<Locale, City[]>> = {};
 
 /** One lazily-imported chunk per locale (each is its own file, so /ur never downloads /tr's names). */
 const cityChunks: Record<Locale, () => Promise<{ zones: readonly string[]; packed: string }>> = {
@@ -120,10 +121,11 @@ const cityChunks: Record<Locale, () => Promise<{ zones: readonly string[]; packe
 
 /** Loads and parses the locale's city chunk. Cached: it is ~40 KB and never changes. */
 export async function loadCities(locale: Locale): Promise<City[]> {
-  if (cache) return cache;
+  const known = cache[locale];
+  if (known) return known;
   const mod = await cityChunks[locale]();
   const zones = mod.zones;
-  cache = mod.packed.split('\n').map((line) => {
+  return (cache[locale] = mod.packed.split('\n').map((line) => {
     const [name, alias, countryCode, lat, lon, zoneIndex] = line.split('\t');
     return {
       name,
@@ -133,8 +135,7 @@ export async function loadCities(locale: Locale): Promise<City[]> {
       lon: Number(lon),
       tz: zones[Number(zoneIndex)],
     };
-  });
-  return cache;
+  }));
 }
 
 /**

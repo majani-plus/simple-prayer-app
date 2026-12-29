@@ -1,0 +1,59 @@
+---
+/**
+ * One line on the home page before and during Ramadan, leading to the timetable.
+ *
+ * Rendered only in a build made within ten weeks of the first fast, and hidden by the visitor's own clock
+ * once Eid has passed, so a site nobody deploys in March does not keep announcing it.
+ */
+import { pagePath, t, type Locale } from '../i18n';
+import { diffDays } from '../lib/domain/dates';
+import { dateFormatter, fill, todayInZone } from '../lib/format';
+import { dayInstant, ramadanFrom } from '../lib/ramadan';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).ramadanPage;
+const today = todayInZone('UTC');
+const dates = ramadanFrom(today);
+const daysUntil = diffDays(today, dates.first);
+const first = dateFormatter(locale, 'UTC').format(dayInstant(dates.first));
+---
+
+{
+  daysUntil <= 70 && (
+    <div class="container" data-ramadan-notice data-first={dates.first} data-eid={dates.eid}>
+      <p class="card rn">
+        <span data-expected>{fill(dict.homeNotice, { first })}</span>{' '}
+        <a href={pagePath('ramadan', locale)}>{dict.homeLink}</a>
+      </p>
+    </div>
+  )
+}
+
+<style>
+  .rn {
+    text-align: center;
+    margin: 0;
+    padding-block: 12px;
+  }
+  .rn a {
+    font-weight: 600;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
+
+<script>
+  import { todayInZone } from '../lib/format';
+
+  const notice = document.querySelector<HTMLElement>('[data-ramadan-notice]');
+  if (notice) {
+    const today = todayInZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    // Once it has started, "expected to start" is no longer true; the link still is.
+    if (today >= notice.dataset.first!) notice.querySelector<HTMLElement>('[data-expected]')!.hidden = true;
+    if (today >= notice.dataset.eid!) notice.hidden = true;
+  }
+</script>

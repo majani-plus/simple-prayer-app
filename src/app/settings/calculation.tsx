@@ -25,6 +25,7 @@ import {
   METHOD_LABEL_KEYS,
   resolveMadhab,
   resolveMethod,
+  usesRamadanIsha,
 } from '@/domain/methods';
 import { computeDayTimes, getCurrentPrayerDay } from '@/domain/prayerTimes';
 import { PRAYERS } from '@/domain/types';
@@ -305,7 +306,11 @@ export default function CalculationSettingsScreen() {
               {t(METHOD_LABEL_KEYS[resolvedMethod])}
             </AppText>
             <AppText variant="caption" tone="header">
-              {t(METHOD_DESCRIPTION_KEYS[resolvedMethod])}
+              {/* Bahrain and Yemen borrow Umm al-Qura without its later Ramadan Isha (D224). */}
+              {resolvedMethod === 'ummAlQura' &&
+              !usesRamadanIsha(calculation.method, location?.countryCode)
+                ? t('methods.descriptions.ummAlQuraFixed')
+                : t(METHOD_DESCRIPTION_KEYS[resolvedMethod])}
             </AppText>
           </View>
           {adjustedPrayers.length > 0 ? (
