@@ -9,6 +9,7 @@ import { markHaptic, tickHaptic } from '@/utils/haptics';
 import { CalendarMonth } from '@/components/CalendarMonth';
 import { Card } from '@/components/Card';
 import { DayDetail, DayDetailPanel } from '@/components/DayDetail';
+import { FastingCard } from '@/components/FastingCard';
 import { MonthBar } from '@/components/MonthBar';
 import { PaperBackground } from '@/components/PaperBackground';
 import type { SealPickMeta } from '@/components/PrayerSeal';
@@ -196,6 +197,8 @@ function HistoryContent() {
           </View>
         </>
       ) : null}
+
+      <FastingCard onPress={() => router.push('/fasts')} />
 
       {history.hydrated ? (
         <StatCards

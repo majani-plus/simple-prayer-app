@@ -108,6 +108,7 @@ const ROUTES = {
   buddies: '/settings/buddies',
   about: '/settings/about',
   qada: '/qada',
+  fasts: '/fasts',
 } as const satisfies Record<string, Href>;
 
 export default function SettingsScreen() {
@@ -373,6 +374,14 @@ export default function SettingsScreen() {
             description={t('settings.home.tracking.qada.description')}
             accessibilityHint={t('settings.home.tracking.qada.a11yHint')}
             onPress={() => router.push(ROUTES.qada)}
+          />
+          <SettingNavigationRow
+            testID="settings-row-fasts"
+            icon="bedtime"
+            label={t('settings.home.tracking.fasts.label')}
+            description={t('settings.home.tracking.fasts.description')}
+            accessibilityHint={t('settings.home.tracking.fasts.a11yHint')}
+            onPress={() => router.push(ROUTES.fasts)}
           />
           <ExportRow testID="settings-row-export-csv" format="csv" controller={dataExport} />
           <ExportRow testID="settings-row-export-json" format="json" controller={dataExport} />
