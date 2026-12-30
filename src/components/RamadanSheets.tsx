@@ -153,7 +153,7 @@ export function FirstDaySheet({
                     variant="hint"
                     tone="muted"
                     // A fifth of the sheet: larger, the word would break. The day is named below.
-                    maxFontSizeMultiplier={1.2}
+                    maxFontSizeMultiplier={1}
                     style={styles.centred}
                   >
                     {label}

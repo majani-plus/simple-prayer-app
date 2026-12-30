@@ -7,6 +7,7 @@
  */
 
 import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { IftarRow, RamadanCard, RamadanDayRows, SuhoorRow, TaraweehRow } from '../RamadanCard';
 import { initI18n } from '@/i18n';
@@ -270,6 +271,26 @@ async function cardOn(day: string, hour: number, minute = 0) {
 const dates = () => useSettingsStore.getState().calculation.ramadanDates?.[1448];
 
 describe('the dates (D229)', () => {
+  it('gives very large text the whole width, with the button under it', async () => {
+    const direction = (testID: string) =>
+      StyleSheet.flatten(screen.getByTestId(testID).props.style)?.flexDirection;
+    const window = Dimensions.get('window');
+    const device = Dimensions.get('screen');
+    try {
+      Dimensions.set({ window: { ...window, fontScale: 1 }, screen: device });
+      await cardOn('2027-01-25', 13);
+      expect(direction('ramadan-card-soon')).toBe('row');
+      await screen.unmount();
+      Dimensions.set({ window: { ...window, fontScale: 3 }, screen: device });
+      await cardOn('2027-01-25', 13);
+      expect(direction('ramadan-card-soon')).toBeUndefined();
+      await cardOn('2027-02-08', 13);
+      expect(direction('ramadan-card')).toBeUndefined();
+    } finally {
+      Dimensions.set({ window, screen: device });
+    }
+  });
+
   it('counts down from two weeks before, and says the date is only expected', async () => {
     await cardOn('2027-01-24', 13);
     expect(screen.toJSON()).toBeNull();

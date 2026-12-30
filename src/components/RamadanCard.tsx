@@ -239,6 +239,8 @@ export function RamadanCard({
   const offer = useRamadanOffer(day, standing);
   const { setRamadanDates, setRamadanOfferSeen } = useSettingsActions();
   const dayName = useDayName();
+  // Large text gives the words the whole width, with the button under them.
+  const stacked = useWindowDimensions().fontScale >= STACK_SCALE;
   if (mode === 'off') return null;
 
   const { year } = standing;
@@ -332,7 +334,11 @@ export function RamadanCard({
       );
     }
     return (
-      <Card testID={`${testID}-soon`} border="mid" style={[styles.card, styles.wrap]}>
+      <Card
+        testID={`${testID}-soon`}
+        border="mid"
+        style={stacked ? styles.stack : [styles.card, styles.wrap]}
+      >
         <View
           accessible
           accessibilityRole="text"
@@ -364,7 +370,11 @@ export function RamadanCard({
   if (moment.kind === 'note') {
     const { note } = moment;
     return (
-      <Card testID={testID} border="mid" style={[styles.row, styles.noteRow]}>
+      <Card
+        testID={testID}
+        border="mid"
+        style={stacked ? styles.stack : [styles.row, styles.noteRow]}
+      >
         <AppText variant="caption" tone="muted" style={styles.grow}>
           {t(`ramadan.note.${note}`, { day: number(standing.number ?? 0) })}
         </AppText>
@@ -374,7 +384,7 @@ export function RamadanCard({
           accessibilityLabel={t('ramadan.countdown.change')}
           // The evening's Eid answer is taken back, and asked again; a date is chosen.
           onPress={note === 'eidTomorrow' ? () => answer({ eid: null }) : onSetFirstDay}
-          style={styles.change}
+          style={[styles.change, stacked && styles.changeStacked]}
         >
           <AppText variant="caption" weight={600} tone="accent" style={styles.caption}>
             {t('ramadan.countdown.change')}
@@ -809,6 +819,7 @@ const styles = StyleSheet.create({
   trailing: { marginStart: 'auto' },
   waiting: { width: SEAL_SIZE, height: SEAL_SIZE, borderWidth: 1 },
   change: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
+  changeStacked: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   answersStacked: { flexDirection: 'column', flexWrap: 'nowrap' },
   answer: { flexGrow: 1, flexBasis: '40%' },
