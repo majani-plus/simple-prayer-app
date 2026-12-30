@@ -33,6 +33,7 @@ const OUT = join(HERE, '..', 'src', 'lib', 'domain');
 
 /**
  * The closed set of modules the site needs. `prayerTimes` pulls in dates/methods/windows/types;
+ * `ramadanDates` tells it which days are Ramadan, for Umm al-Qura's Isha (D224);
  * `hijri` and `prayerNames` render the date line; `qibla` is bearing and distance only.
  * Everything else in `src/domain/` is tracking logic the website deliberately does not have.
  */
@@ -43,6 +44,7 @@ const MODULES = [
   'methods',
   'prayerTimes',
   'hijri',
+  'ramadanDates',
   'prayerNames',
   'qibla',
 ] as const;
@@ -215,7 +217,7 @@ export interface AppStrings {
   ramadan: {
     iftar: string;
     suhoorEnds: string;
-    arabic: { iftar: string; suhoorEnds: string };
+    arabic: Record<'ramadan' | 'iftar' | 'suhoorEnds' | 'taraweeh', string>;
     seal: { fast: string; taraweeh: string; notFasting: string };
     status: Record<'marked' | 'unmarked' | 'owed' | 'notOwed', string>;
   };

@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { AppText } from './AppText';
+import { FAST_MARK_HEIGHT, FastGlyph, type FastMark } from './FastMarks';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import { SectionDivider } from './SectionDivider';
@@ -12,6 +13,7 @@ import { backChevron, forwardChevron, scriptFamilyFor } from '@/i18n/direction';
 import { formatDate, formatNumber } from '@/i18n/numerals';
 import { isFutureDay, monthGrid, parseDay, type WeekStart } from '@/domain/dates';
 import { hijriMonthSpanForGregorianMonth } from '@/domain/hijri';
+import { hijriDate } from '@/domain/ramadanDates';
 import { PRAYERS, type DayRecord, type PrayerDay, type PrayerStatus } from '@/domain/types';
 import { useLayout } from '@/hooks/useLayout';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
@@ -183,6 +185,8 @@ export interface CalendarMonthProps {
    * A day with any gets a small dot under its numeral. Omitted, no day is marked.
    */
   madeUpByDay?: Readonly<Record<PrayerDay, number>>;
+  /** Fasts to show under the days of Ramadan (D229). Rows are taller while there are any. */
+  fasts?: Readonly<Record<PrayerDay, FastMark>>;
   /** The current prayer day — the outlined cell, and the boundary past which days are inert. */
   today: PrayerDay;
   /** The day the detail panel is showing, if any. */
@@ -307,6 +311,8 @@ interface DayCellLabels {
   label: (dateLabel: string, summary: string) => string;
   /** The summary with the qada made up that day added, joined the language's own way (D217). */
   withMadeUp: (summary: string, count: number) => string;
+  /** The summary with the day's fast added (D229). */
+  withFast: (summary: string, fast: FastMark) => string;
   /** What a tap will do. Absent on a future day, which is not a target. */
   hint: string;
 }
@@ -343,6 +349,10 @@ interface DayCellProps {
   isFuture: boolean;
   /** Qada made up this day (D217). A number, not an object, so the memo holds. */
   madeUp: number;
+  /** The day's fast, when the calendar shows fasts. */
+  fast: FastMark | undefined;
+  /** Extra height for the fasts, the same for the whole month. */
+  fastHeight: number;
   /** The day's number in the active language's numerals, formatted by the parent. */
   numeral: string;
   /** "Wednesday, 19 August" in the active language, formatted by the parent. */
@@ -363,6 +373,8 @@ const DayCell = memo(function DayCell({
   isSelected,
   isFuture,
   madeUp,
+  fast,
+  fastHeight,
   numeral,
   dateLabel,
   labels,
@@ -383,7 +395,8 @@ const DayCell = memo(function DayCell({
 
   const base = labels.summarise(record, isFuture);
   const showMadeUp = madeUp > 0 && !isFuture;
-  const summary = showMadeUp ? labels.withMadeUp(base, madeUp) : base;
+  const withMadeUp = showMadeUp ? labels.withMadeUp(base, madeUp) : base;
+  const summary = fast === undefined ? withMadeUp : labels.withFast(withMadeUp, fast);
 
   return (
     <Pressable
@@ -397,7 +410,7 @@ const DayCell = memo(function DayCell({
       onPress={isFuture ? undefined : () => onSelectDay(day)}
       style={({ pressed }) => ({
         flex: 1,
-        height: metrics.cellHeight,
+        height: metrics.cellHeight + fastHeight,
         alignItems: 'center',
         justifyContent: 'center',
         // The one thing a future day says visually: there is nothing here yet.
@@ -489,6 +502,14 @@ const DayCell = memo(function DayCell({
           />
         ) : null}
       </View>
+      {fastHeight === 0 ? null : (
+        <View
+          testID={fast === undefined ? undefined : `calendar-fast-${day}`}
+          style={{ height: fastHeight, alignItems: 'center', justifyContent: 'center' }}
+        >
+          {fast === undefined ? null : <FastGlyph mark={fast} colors={colors} />}
+        </View>
+      )}
     </Pressable>
   );
 });
@@ -506,6 +527,7 @@ export function CalendarMonth({
   monthIndex0,
   records,
   madeUpByDay,
+  fasts,
   today,
   selectedDay = null,
   canGoNext,
@@ -518,7 +540,7 @@ export function CalendarMonth({
 }: CalendarMonthProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { hijriOffset } = useCalculationSettings();
+  const calculation = useCalculationSettings();
 
   // The grid measures itself rather than deriving from the window, because it sits inside a padded
   // card inside a padded page — and on an expanded layout, inside a pane. Only the window's width
@@ -532,6 +554,8 @@ export function CalendarMonth({
     () => calendarCellMetrics(currentWidthClass === 'compact' ? null : gridWidth),
     [currentWidthClass, gridWidth]
   );
+
+  const fastHeight = fasts === undefined || Object.keys(fasts).length === 0 ? 0 : FAST_MARK_HEIGHT;
 
   const locale = i18n.language;
   const weekStart = weekStartsOn ?? weekStartForLanguage(locale);
@@ -560,6 +584,8 @@ export function CalendarMonth({
       label: (dateLabel, summary) => t('history.day.a11yLabel', { date: dateLabel, summary }),
       withMadeUp: (summary, count) =>
         t('history.day.withMadeUp', { summary, madeUp: t('history.day.madeUp', { count }) }),
+      withFast: (summary, fast) =>
+        t('history.day.withMadeUp', { summary, madeUp: t(`ramadan.fastA11y.${fast}`) }),
     }),
     [t]
   );
@@ -594,9 +620,14 @@ export function CalendarMonth({
   );
 
   const hijriTitle = useMemo(() => {
-    const span = hijriMonthSpanForGregorianMonth(year, monthIndex0, hijriOffset);
+    const span = hijriMonthSpanForGregorianMonth(
+      year,
+      monthIndex0,
+      calculation.hijriOffset,
+      (day) => hijriDate(day, calculation)
+    );
     return span.months.map((month) => t(month.monthKey)).join(t('history.monthSpanSeparator'));
-  }, [year, monthIndex0, hijriOffset, t]);
+  }, [year, monthIndex0, calculation, t]);
 
   const title = t('history.monthTitle', { gregorian: gregorianTitle, hijri: hijriTitle });
 
@@ -756,7 +787,9 @@ export function CalendarMonth({
                 // different there.
                 const key = `${String(rowIndex)}-${String(columnIndex)}`;
                 if (cell === null) {
-                  return <View key={key} style={{ flex: 1, height: metrics.cellHeight }} />;
+                  return (
+                    <View key={key} style={{ flex: 1, height: metrics.cellHeight + fastHeight }} />
+                  );
                 }
                 return (
                   <DayCell
@@ -767,6 +800,8 @@ export function CalendarMonth({
                     isSelected={cell.day === selectedDay}
                     isFuture={isFutureDay(cell.day, today)}
                     madeUp={madeUpByDay?.[cell.day] ?? 0}
+                    fast={fasts?.[cell.day]}
+                    fastHeight={fastHeight}
                     numeral={cell.numeral}
                     dateLabel={cell.dateLabel}
                     labels={labels}

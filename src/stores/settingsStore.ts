@@ -42,6 +42,7 @@ import {
   MAX_NUDGE_LEAD_MINUTES,
   MIN_NUDGE_LEAD_MINUTES,
 } from '../domain/notificationPlan';
+import { sanitizeRamadanDates, withRamadanDates } from '../domain/ramadanDates';
 import {
   PRAYERS,
   RAMADAN_MODES,
@@ -59,6 +60,7 @@ import {
   type PrayerOffsets,
   type PrayerReminderSettings,
   type RamadanMode,
+  type RamadanOffer,
   type ReminderSettings,
   type ReminderSound,
   type StreakMode,
@@ -197,6 +199,8 @@ export function createDefaultSettings(): AppSettings {
       highLatitudeRule: 'auto',
       offsets: defaultOffsets(),
       hijriOffset: 0,
+      // Nothing set: the calendar's own Ramadan (D229).
+      ramadanDates: {},
     },
     // Forgiving by default (D30): a hard streak is opt-in.
     streakMode: 'soft',
@@ -206,6 +210,7 @@ export function createDefaultSettings(): AppSettings {
     simpleModeSince: null,
     // On by itself, off by itself (D220): it shows nothing outside Ramadan.
     ramadanMode: 'auto',
+    ramadanOffersSeen: { during: 0, after: 0 },
     simpleQadaMadeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     // Off — the exemption feature is only surfaced to users who turn it on.
     exemptionModeEnabled: false,
@@ -365,6 +370,11 @@ function sanitizeMadeUp(input: unknown): Record<Prayer, number> {
   return counts;
 }
 
+function sanitizeOffersSeen(input: unknown): Record<RamadanOffer, number> {
+  const source = isRecord(input) ? input : {};
+  return { during: wholeCount(source.during), after: wholeCount(source.after) };
+}
+
 function wholeCount(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
 }
@@ -397,6 +407,7 @@ function sanitizeCalculation(input: unknown, fallback: CalculationSettings): Cal
       typeof source.hijriOffset === 'number' && Number.isFinite(source.hijriOffset)
         ? clampHijriOffset(source.hijriOffset)
         : fallback.hijriOffset,
+    ramadanDates: sanitizeRamadanDates(source.ramadanDates ?? fallback.ramadanDates),
   };
 }
 
@@ -457,6 +468,7 @@ export function sanitizeSettings(input: unknown): AppSettings {
     simpleModeSince: isValidDay(input.simpleModeSince) ? input.simpleModeSince : null,
     simpleQadaMadeUp: sanitizeMadeUp(input.simpleQadaMadeUp),
     ramadanMode: pickEnum(input.ramadanMode, RAMADAN_MODES, defaults.ramadanMode),
+    ramadanOffersSeen: sanitizeOffersSeen(input.ramadanOffersSeen),
     exemptionModeEnabled: pickBoolean(input.exemptionModeEnabled, defaults.exemptionModeEnabled),
     exemptionMuteReminders: pickBoolean(
       input.exemptionMuteReminders,
@@ -524,6 +536,7 @@ function selectSettings(state: SettingsStore): AppSettings {
     trackingMode: state.trackingMode,
     simpleModeSince: state.simpleModeSince,
     ramadanMode: state.ramadanMode,
+    ramadanOffersSeen: state.ramadanOffersSeen,
     simpleQadaMadeUp: state.simpleQadaMadeUp,
     exemptionModeEnabled: state.exemptionModeEnabled,
     exemptionMuteReminders: state.exemptionMuteReminders,
@@ -719,6 +732,16 @@ export interface SettingsActions {
   /** Sets simple mode's made-up count for one prayer; floored, never below zero. */
   setSimpleQadaMadeUp(prayer: Prayer, count: number): void;
   setRamadanMode(mode: RamadanMode): void;
+  /**
+   * Sets or clears the first fast or the Eid day of one Hijri year (D229). `null` clears a day; a
+   * day that cannot be true changes nothing (`domain/ramadanDates`).
+   */
+  setRamadanDates(
+    year: number,
+    change: { first?: PrayerDay | null; eid?: PrayerDay | null }
+  ): void;
+  /** An offer to fill in fasts was answered, either way, so it is not made again that year. */
+  setRamadanOfferSeen(offer: RamadanOffer, year: number): void;
   setExemptionModeEnabled(enabled: boolean): void;
   /** See `AppSettings.exemptionMuteReminders`; asked on the begin sheet, default `true`. */
   setExemptionMuteReminders(mute: boolean): void;
@@ -872,6 +895,18 @@ export function createSettingsStore(
         setRamadanMode(mode) {
           set((state) => {
             state.ramadanMode = mode;
+          });
+        },
+
+        setRamadanDates(year, change) {
+          set((state) => {
+            state.calculation.ramadanDates = withRamadanDates(state.calculation, year, change);
+          });
+        },
+
+        setRamadanOfferSeen(offer, year) {
+          set((state) => {
+            state.ramadanOffersSeen[offer] = wholeCount(year);
           });
         },
 
@@ -1097,6 +1132,9 @@ export const useSimpleQadaMadeUp = () => useSettingsStore((s) => s.simpleQadaMad
 /** @returns Whether Ramadan shows on Today and the widgets (D220). */
 export const useRamadanMode = () => useSettingsStore((s) => s.ramadanMode);
 
+/** @returns The Hijri year each offer to fill in fasts was last answered in (D229). */
+export const useRamadanOffersSeen = () => useSettingsStore((s) => s.ramadanOffersSeen);
+
 /** @returns The global last-call lead, in minutes before a window closes. */
 export const useNudgeLeadMinutes = () => useSettingsStore((s) => s.nudgeLeadMinutes);
 
@@ -1144,6 +1182,8 @@ const selectActions = (s: SettingsStore): SettingsActions => ({
   setTrackingMode: s.setTrackingMode,
   setSimpleQadaMadeUp: s.setSimpleQadaMadeUp,
   setRamadanMode: s.setRamadanMode,
+  setRamadanDates: s.setRamadanDates,
+  setRamadanOfferSeen: s.setRamadanOfferSeen,
   setExemptionModeEnabled: s.setExemptionModeEnabled,
   setExemptionMuteReminders: s.setExemptionMuteReminders,
   setExemptDaysPerMonth: s.setExemptDaysPerMonth,

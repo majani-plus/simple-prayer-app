@@ -55,7 +55,7 @@ function deps(overrides: Partial<WidgetSnapshotDeps> = {}): WidgetSnapshotDeps {
     rtl: false,
     timeFormat: '24h',
     theme: 'system',
-    hijriOffset: 0,
+    hijri: { hijriOffset: 0 },
     statusesFor: () => undefined,
     isExemptDay: () => false,
     ...overrides,
@@ -549,14 +549,31 @@ describe('the Ramadan line (D220)', () => {
     expect(ramadanLineAt(start, row(start, '2027-02-07', 'dhuhr').at)).toBeNull();
     expect(ramadanLineAt(start, row(start, '2027-02-07', 'isha').at)).toContain('suhoorEnds');
 
-    const end = from('2027-03-08T12:00:00Z');
+    const end = from('2027-03-08T12:00:00Z', {
+      hijri: { hijriOffset: 0, ramadanDates: { 1448: { first: '2027-02-08', eid: '2027-03-09' } } },
+    });
     expect(ramadanLineAt(end, row(end, '2027-03-08', 'asr').at)).toContain('iftar');
     expect(ramadanLineAt(end, row(end, '2027-03-08', 'isha').at)).toBeNull();
     expect(ramadanLineAt(end, row(end, '2027-03-09', 'asr').at)).toBeNull();
   });
 
+  it('keeps the iftar time on day 30 while nobody has said when Eid is, and stops after it', () => {
+    const end = from('2027-03-08T12:00:00Z');
+    expect(ramadanLineAt(end, row(end, '2027-03-08', 'isha').at)).toContain('suhoorEnds');
+    expect(ramadanLineAt(end, row(end, '2027-03-09', 'asr').at)).toContain('iftar');
+    expect(ramadanLineAt(end, row(end, '2027-03-09', 'isha').at)).toBeNull();
+  });
+
+  it('follows the first day the person set', () => {
+    const later = from('2027-02-08T12:00:00Z', {
+      hijri: { hijriOffset: 0, ramadanDates: { 1448: { first: '2027-02-09' } } },
+    });
+    expect(ramadanLineAt(later, row(later, '2027-02-08', 'asr').at)).toBeNull();
+    expect(ramadanLineAt(later, row(later, '2027-02-08', 'isha').at)).toContain('suhoorEnds');
+  });
+
   it('follows the Hijri day shift', () => {
-    const shifted = from('2027-03-09T12:00:00Z', { hijriOffset: -1 });
+    const shifted = from('2027-03-09T12:00:00Z', { hijri: { hijriOffset: -1 } });
     expect(ramadanLineAt(shifted, row(shifted, '2027-03-09', 'asr').at)).toContain('iftar');
   });
 

@@ -13,7 +13,7 @@ import {
   formatDayChoice,
 } from './SheetKit';
 import { addDays, daysBetween, isAfterDay, isBeforeDay } from '@/domain/dates';
-import { isRamadan } from '@/domain/hijri';
+import { isRamadanDay } from '@/domain/ramadanDates';
 import { useCalculationSettings } from '@/stores/settingsStore';
 import { SettingSwitchRow } from '@/components/SettingRow';
 import { spacing } from '@/theme';
@@ -133,7 +133,7 @@ function BeginSheetBody({
   testID: string;
 }) {
   const { t, i18n } = useTranslation();
-  const { hijriOffset } = useCalculationSettings();
+  const calculation = useCalculationSettings();
   const [step, setStep] = useState<BeginStep>({ kind: 'start' });
   // `null` until "a number of days…" is opened, so the stepper appears only when asked for.
   const [count, setCount] = useState<number | null>(null);
@@ -264,7 +264,7 @@ function BeginSheetBody({
       >
         {t('exemption.begin.reassure')}
       </AppText>
-      {isRamadan(today, hijriOffset) ? (
+      {isRamadanDay(today, calculation) ? (
         <AppText testID={`${testID}-fasts`} variant="hint" style={{ textAlign: 'center' }}>
           {t('exemption.begin.fasts')}
         </AppText>

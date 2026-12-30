@@ -78,6 +78,16 @@ afterEach(() => {
 });
 
 describe('BottomSheet', () => {
+  it('is not one accessibility element, so a screen reader reaches what is inside', async () => {
+    await renderSheet();
+    const wrapping: unknown[] = [];
+    for (let node = screen.getByText('Body').parent; node !== null; node = node.parent) {
+      if (node.props.accessible === true) wrapping.push(node.props);
+    }
+    expect(wrapping).toEqual([]);
+    expect(screen.queryByLabelText('Bottom Sheet')).toBeNull();
+  });
+
   it('renders nothing at all while closed', async () => {
     await render(
       <BottomSheet visible={false} onClose={jest.fn()} dismissLabel="Close" testID="sheet">

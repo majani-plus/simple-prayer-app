@@ -7,7 +7,8 @@ import { PressableScale } from './PressableScale';
 import { formatDate, formatNumber } from '@/i18n/numerals';
 import { useSettledRevision } from '@/hooks/useSettledRevision';
 import { parseDay, todayDay } from '@/domain/dates';
-import { formatHijri, toHijri } from '@/domain/hijri';
+import { formatHijri } from '@/domain/hijri';
+import { hijriDate, ramadanStanding } from '@/domain/ramadanDates';
 import { type as typeScale, spacing, useTheme } from '@/theme';
 import { useCalculationSettings, useStreakMode } from '@/stores/settingsStore';
 import { useTrackingHydrated, useTrackingStore } from '@/stores/trackingStore';
@@ -87,7 +88,7 @@ function useCurrentStreak(): number {
 export function TodayHeader({ day, streak, onOverflowPress, style, testID }: TodayHeaderProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { hijriOffset } = useCalculationSettings();
+  const calculation = useCalculationSettings();
   const storeStreak = useCurrentStreak();
   const value = streak ?? storeStreak;
 
@@ -95,17 +96,20 @@ export function TodayHeader({ day, streak, onOverflowPress, style, testID }: Tod
   const resolvedDay = day ?? todayDay();
 
   const dateLine = useMemo(() => {
-    const hijri = formatHijri(toHijri(resolvedDay, hijriOffset), { style: 'dayMonth' });
-    const hijriText = t('hijri.dayMonth', {
-      day: formatNumber(hijri.date.day, locale, { useGrouping: false }),
-      month: t(hijri.monthKey),
-    });
     const gregorianText = formatDate(parseDay(resolvedDay), locale, {
       month: 'long',
       day: 'numeric',
     });
+    // Day 30 with no answer about Eid (D229): the last of Ramadan or the first of Shawwal, and the
+    // app does not claim either.
+    if (ramadanStanding(resolvedDay, calculation).unsure) return gregorianText;
+    const hijri = formatHijri(hijriDate(resolvedDay, calculation), { style: 'dayMonth' });
+    const hijriText = t('hijri.dayMonth', {
+      day: formatNumber(hijri.date.day, locale, { useGrouping: false }),
+      month: t(hijri.monthKey),
+    });
     return t('today.dateLine', { hijri: hijriText, gregorian: gregorianText });
-  }, [locale, resolvedDay, hijriOffset, t]);
+  }, [locale, resolvedDay, calculation, t]);
 
   const streakText = useMemo(
     () => formatNumber(value, locale, { useGrouping: false }),

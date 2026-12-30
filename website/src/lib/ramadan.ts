@@ -7,8 +7,8 @@
  * not the times, so the page offers the next day as a second possible start.
  */
 import { addDays } from './domain/dates';
-import { isRamadan } from './domain/hijri';
 import { computeDayTimes } from './domain/prayerTimes';
+import { isRamadanDay } from './domain/ramadanDates';
 import type { PrayerDay } from './domain/types';
 import { WEB_SETTINGS } from './schedule';
 
@@ -22,13 +22,15 @@ export interface RamadanDates {
   eid: PrayerDay;
 }
 
+const isRamadan = (day: PrayerDay) => isRamadanDay(day, { hijriOffset: 0 });
+
 /** The Ramadan that `today` is in, or the next one. */
 export function ramadanFrom(today: PrayerDay): RamadanDates {
   let first = today;
-  if (isRamadan(first, 0)) while (isRamadan(addDays(first, -1), 0)) first = addDays(first, -1);
-  else while (!isRamadan(first, 0)) first = addDays(first, 1);
+  if (isRamadan(first)) while (isRamadan(addDays(first, -1))) first = addDays(first, -1);
+  else while (!isRamadan(first)) first = addDays(first, 1);
   let last = first;
-  while (isRamadan(addDays(last, 1), 0)) last = addDays(last, 1);
+  while (isRamadan(addDays(last, 1))) last = addDays(last, 1);
   return {
     year: Number(first.slice(0, 4)),
     taraweeh: addDays(first, -1),

@@ -115,7 +115,28 @@ export interface CalculationSettings {
   offsets: PrayerOffsets;
   /** ±2 days applied to the computed Umm al-Qura Hijri date. */
   hijriOffset: number;
+  /**
+   * The Ramadan days the person set, by Hijri year (D229). Read through `domain/ramadanDates`.
+   * It sits beside the shift because it moves the same things: the Hijri date shown everywhere,
+   * and the Umm al-Qura Isha in Ramadan.
+   */
+  ramadanDates?: RamadanDatesByYear;
 }
+
+/** One Ramadan's days as the person set them. A day that is absent falls back to the calendar. */
+export interface RamadanDates {
+  /** The first fast. */
+  first?: PrayerDay;
+  /** Eid, 1 Shawwal: the day after the last fast. */
+  eid?: PrayerDay;
+}
+
+/** {@link RamadanDates} by Hijri year. */
+export type RamadanDatesByYear = Readonly<Record<number, RamadanDates>>;
+
+/** The two one-time offers to fill in fasts (D229), each remembered by the Hijri year it was for. */
+export const RAMADAN_OFFERS = ['during', 'after'] as const;
+export type RamadanOffer = (typeof RAMADAN_OFFERS)[number];
 
 // ---------------------------------------------------------------------------
 // Prayer times
@@ -417,6 +438,8 @@ export interface AppSettings {
   simpleModeSince: PrayerDay | null;
   /** Whether Ramadan shows on Today and the widgets (D220). A missing key reads `auto`. */
   ramadanMode: RamadanMode;
+  /** The last Hijri year each offer to fill in fasts was answered in; 0 for never (D229). */
+  ramadanOffersSeen: Record<RamadanOffer, number>;
   /**
    * Simple mode's made-up count per prayer: how many of the misses it SHOWS (closed, unmarked,
    * on or after {@link simpleModeSince}) were made up on the qada screen. Those misses have no

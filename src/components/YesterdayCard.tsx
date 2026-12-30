@@ -45,6 +45,11 @@ export interface YesterdayCardProps {
    * contributes the other half (an unmarked prayer exists) itself.
    */
   show: boolean;
+  /**
+   * Whether yesterday was a fast that is still unmarked, for somebody who marks fasts (D229). The
+   * screen's gate too: nobody else is told about one.
+   */
+  fastUnmarked?: boolean;
   /** Opens yesterday's day sheet. The card is route-free; the screen owns navigation. */
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
@@ -61,6 +66,7 @@ export interface YesterdayCardProps {
 export function YesterdayCard({
   record,
   show,
+  fastUnmarked = false,
   onPress,
   style,
   testID = 'yesterday-card',
@@ -69,9 +75,14 @@ export function YesterdayCard({
   const { colors } = useTheme();
 
   const count = unmarkedCount(record);
-  if (!show || count === 0) return null;
+  if (!show || (count === 0 && !fastUnmarked)) return null;
 
-  const countText = t('today.yesterday.count', { count });
+  const prayers = t('today.yesterday.count', { count });
+  const countText = !fastUnmarked
+    ? prayers
+    : count === 0
+      ? t('today.yesterday.fast')
+      : t('today.yesterday.both', { prayers });
 
   return (
     <PressableScale

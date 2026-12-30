@@ -84,21 +84,33 @@ Shipped: the tile at 0.8 opacity on light paper, re-inked in `textureInk` at 0.5
 - Press feedback everywhere, sized to the surface (D74): compact controls (seals, pills, chips, steppers) scale 0.9–0.95, 120ms; full-width rows and cards (settings rows, option cards) do NOT scale — even 0.98 reads as the screen wobbling at that width — they dim to 0.7 opacity instead, same duration and easing.
 - **Haptics fire on the press, never on touch-down.** The selection tick rides `onPress` (the committed tap), so a finger that lands on a seal and scrolls away stays silent. One haptic per action: a pick gets the host surface's confirm haptic (Success on Today, Medium impact on repair surfaces) and no tick under it; opening the pill gets the tick alone.
 
-### Ramadan card (D220, D221)
+### Ramadan in the list (D220, D230)
 
-One `Card` (border `mid`) on Ramadan days only: above the Fajr row by day, and directly under the
-Isha row from Isha until Fajr, so the prayer that is due stays on screen. Leading: the
-name in the row-name face with its Arabic companion ("Iftar", "Suhoor ends"), under it the time at
-the current row's size and weight, then the countdown as an accent caption. Trailing: one or two
-48px seals with a word under each, the last one on the same vertical line as the row seals below.
+What a fasting day repeats is in the list of prayers, each where it falls in the day, in the quiet
+prayer row's own size and shape:
 
-- Unmarked is the quiet dashed ring with the circle; marked is the filled seal.
-  The accent ring with the ghosted check stays the current prayer's alone (D58).
-- Tap marks, tap again clears. No pill, and no "missed" anywhere.
-- A day not fasted wears the crescent with "Not fasting" (D223). A tap clears it. On an excused day
-  it is inert, and History says "to make up later".
-- History's day sheet repeats the fast's seal as a quiet sixth row, with "did not fast" under it
-  while it is unmarked. Its two choices open in place, never as a second sheet.
+- **Iftar**, just above Maghrib. By day: the time, an accent countdown and the dormant future ring.
+  From iftar: border `mid`, and under the time two pill buttons of equal width, "I fasted" (filled)
+  and "Not fasting" (outlined). Once answered the buttons give way to a 48px seal on the same
+  vertical line as the row seals, and the word is beside the time.
+- **Taraweeh**, under Isha once it has started, with a seal.
+- **Suhoor ends**, the last line, from Maghrib. A time and a countdown, nothing to tap.
+
+The seals: unmarked is the quiet dashed ring with the circle; marked is the filled seal. The accent
+ring with the ghosted check stays the current prayer's alone (D58). Tap marks, tap again clears. No
+pill, and no "missed" anywhere. A day not fasted wears the crescent with "Not fasting" (D223); on an
+excused day it is inert. History's day sheet repeats the fast's seal as a quiet sixth row, with "did
+not fast" under it while it is unmarked. Its two choices open in place, never as a second sheet.
+
+### Ramadan card (D229, D230)
+
+One `Card` (border `mid`) above the Fajr row, there only while it has something to say, one thing at
+a time: the countdown with "Set date" from 14 days before; a hairline and a question with two pill
+buttons on the evening before and on day 29; one quiet line with "Change" while the date is only
+expected; the offer to fill in; "Eid Mubarak" on Eid. A question is a `rowName` line, never a pop-up,
+and nothing waits for the answer. After an answer the same place says what was chosen, with
+"Change". Fasts in a grid use the fast's own seal with its number under it; under History's days they
+are small marks (check, crescent, empty ring) with a legend in words.
 
 ### Buddy avatars (D174)
 

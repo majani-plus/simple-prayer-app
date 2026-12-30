@@ -91,7 +91,7 @@ const snapshot = buildWidgetSnapshot(
     rtl: language === 'ar' || language === 'ur',
     timeFormat: args.includes('--h24') ? '24h' : 'system',
     theme: 'system',
-    hijriOffset: calculation.hijriOffset,
+    hijri: calculation,
     statusesFor: (day) => (day === today ? statuses : undefined),
     isExemptDay: () => false,
   }

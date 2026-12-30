@@ -9,6 +9,7 @@ import { markHaptic, tickHaptic } from '@/utils/haptics';
 import { CalendarMonth } from '@/components/CalendarMonth';
 import { Card } from '@/components/Card';
 import { DayDetail, DayDetailPanel } from '@/components/DayDetail';
+import { FastLegend, useFastMarks } from '@/components/FastMarks';
 import { FastingCard } from '@/components/FastingCard';
 import { MonthBar } from '@/components/MonthBar';
 import { PaperBackground } from '@/components/PaperBackground';
@@ -120,6 +121,8 @@ function HistoryContent() {
     return daysBetween(from, to);
   }, [history.month]);
 
+  const fasts = useFastMarks(monthDays, history.today);
+
   const calendarPane = (
     <>
       {/* The run comes first (D183): the tab opens on how it is going, in one glance, before the
@@ -141,6 +144,7 @@ function HistoryContent() {
           monthIndex0={history.month.monthIndex0}
           records={history.shownRecords}
           madeUpByDay={history.madeUpByDay}
+          fasts={fasts}
           today={history.today}
           // The highlighted cell follows the panel, so the month always says which day is open.
           selectedDay={detailDay}
@@ -156,6 +160,8 @@ function HistoryContent() {
           today={history.today}
         />
       </Card>
+
+      {Object.keys(fasts).length === 0 ? null : <FastLegend testID="history-fast-legend" />}
 
       <View accessible={false}>
         <SectionDivider placement="top" />
@@ -198,7 +204,13 @@ function HistoryContent() {
         </>
       ) : null}
 
-      <FastingCard onPress={() => router.push('/fasts')} />
+      <FastingCard
+        onPress={(year) =>
+          router.push(
+            year === null ? '/fasts' : { pathname: '/ramadan', params: { year: String(year) } }
+          )
+        }
+      />
 
       {history.hydrated ? (
         <StatCards
