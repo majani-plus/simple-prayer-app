@@ -85,6 +85,7 @@ describe('BottomSheet', () => {
       if (node.props.accessible === true) wrapping.push(node.props);
     }
     expect(wrapping).toEqual([]);
+    expect(screen.queryByLabelText('Bottom Sheet')).toBeNull();
   });
 
   it('renders nothing at all while closed', async () => {

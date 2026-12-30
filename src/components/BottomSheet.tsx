@@ -3,6 +3,7 @@ import {
   BottomSheetScrollView,
   useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
+  type BottomSheetBackgroundProps,
 } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -290,6 +291,7 @@ export function BottomSheet({
       // The `Card variant="elevated" border="mid"` paper, expressed as the sheet's own background
       // so the library owns one view instead of two: same fill, same hairline, the design's large
       // radius on the top corners only.
+      backgroundComponent={Paper}
       backgroundStyle={{
         backgroundColor: colors.cardElevated,
         borderColor: colors.borderMid,
@@ -309,6 +311,14 @@ export function BottomSheet({
       </BottomSheetScrollView>
     </BottomSheetModal>
   );
+}
+
+/**
+ * The sheet's paper: only paint. The library's own background is a second accessibility element
+ * named "Bottom Sheet", an adjustable control that adjusts nothing.
+ */
+function Paper({ style, pointerEvents }: BottomSheetBackgroundProps) {
+  return <View pointerEvents={pointerEvents} style={style} />;
 }
 
 interface ScrimBackdropProps extends BottomSheetBackdropProps {
