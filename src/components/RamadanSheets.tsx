@@ -124,8 +124,11 @@ export function FirstDaySheet({
                 <AppText variant="rowName" weight={700} color={color} tabularNums>
                   {formatNumber(Number(day.slice(8)), i18n.language)}
                 </AppText>
-                {/* The check is drawn for every day so that choosing one never moves the row. */}
-                <Icon name="check" size={14} color={isSelected ? color : 'transparent'} />
+                {/* The check is drawn for every day so that choosing one never moves the row.
+                    Hidden by opacity: Android paints an icon in `transparent` black. */}
+                <View style={{ opacity: isSelected ? 1 : 0 }}>
+                  <Icon name="check" size={14} color={color} />
+                </View>
               </PressableScale>
               {/* The day's own label has already said it. */}
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
