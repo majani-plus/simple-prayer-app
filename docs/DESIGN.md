@@ -105,7 +105,7 @@ from 14 days before; a hairline and a question with two pill buttons on the even
 29; "Eid Mubarak" on Eid. A question is a `rowName` line, never a pop-up, and nothing waits for the
 answer. After an answer the same place says what was chosen, with "Change". On those two evenings the
 card stays above Fajr after Isha too. Fasts in a grid use the fast's own seal with its number under
-it; under History's days they are small marks (check, crescent, dashed ring) with a legend in words.
+it; under History's days they are small marks (check, crescent, empty ring) with a legend in words.
 
 ### Buddy avatars (D174)
 

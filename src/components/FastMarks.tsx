@@ -59,7 +59,10 @@ export function useFastMarks(
   }, [days, today, marks, calculation, on, isExemptDay]);
 }
 
-/** The mark itself: a check, a crescent or a dashed ring. Never told apart by colour. */
+/**
+ * The mark itself: a check, a crescent or an empty ring. Never told apart by colour.
+ * The ring is not dashed like the seal's: at this size Android draws only a few uneven dashes.
+ */
 export function FastGlyph({ mark, colors }: { mark: FastMark; colors: Palette }) {
   if (mark === 'unmarked') {
     return (
@@ -69,7 +72,6 @@ export function FastGlyph({ mark, colors }: { mark: FastMark; colors: Palette })
           height: 7,
           borderRadius: 4,
           borderWidth: 1,
-          borderStyle: 'dashed',
           borderColor: colors.muted,
         }}
       />
