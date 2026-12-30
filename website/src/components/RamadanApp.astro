@@ -3,8 +3,8 @@
  * What the app does in Ramadan: the card on Today, drawn as it looks by day and after Isha.
  *
  * Shown on the home page and on /ramadan, and only when the stores have it (`site.ramadanInStores`).
- * The cards are replicas of `RamadanCard.tsx` and `FastingCard.tsx`, like the seal demo: the words
- * are the app's own, and a seal here marks and clears with one tap, as it does there.
+ * The cards are replicas of `RamadanCard.tsx` and `FastingCard.tsx`, like the seal demo, with the
+ * app's own words. "Not fasting" opens two choices in the app; here it goes straight to the first.
  */
 import StoreButtons from './StoreButtons.astro';
 import { pagePath, t, type Locale } from '../i18n';
@@ -23,31 +23,27 @@ const clock = timeFormatter(locale, 'UTC');
 const inTime = (minutes: number) =>
   fill(app.time.countdown, { duration: formatDuration(minutes * 60_000, locale, app.time, 'compact') });
 
-// Example times: early February in Istanbul or New York, near enough.
-const cards = [
-  {
-    when: dict.app.byDay,
-    name: app.ramadan.iftar,
-    arabic: app.ramadan.arabic.iftar,
-    time: clock.format(new Date('2027-02-08T17:42:00Z')),
-    left: inTime(158),
-    seals: [{ label: app.ramadan.seal.fast, on: false }],
-  },
-  {
-    when: dict.app.byNight,
-    name: app.ramadan.suhoorEnds,
-    arabic: app.ramadan.arabic.suhoorEnds,
-    time: clock.format(new Date('2027-02-09T06:12:00Z')),
-    left: inTime(8 * 60 + 40),
-    seals: [
-      { label: app.ramadan.seal.fast, on: true },
-      { label: app.ramadan.seal.taraweeh, on: false },
-    ],
-  },
-];
+const plural = new Intl.PluralRules(localeTag(locale));
+const counted = (strings: Record<string, string>, key: string, count: number) =>
+  strings[`${key}_${plural.select(count)}`] ?? strings[`${key}_other`];
+
+// Eleven days before the expected first day of 2027.
+const countdown = {
+  when: fill(counted(app.ramadan.countdown, 'about', 11), { count: formatNumber(11, locale) }),
+  date: fill(app.ramadan.countdown.expected, {
+    date: new Intl.DateTimeFormat(localeTag(locale), {
+      timeZone: 'UTC',
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    }).format(new Date('2027-02-08T12:00:00Z')),
+  }),
+};
+// Example times: mid-February in Istanbul or New York, near enough.
+const iftar = clock.format(new Date('2027-02-16T17:42:00Z'));
+const suhoorEnds = clock.format(new Date('2027-02-17T06:12:00Z'));
 
 // Example counts, far enough into the month to have some.
-const plural = new Intl.PluralRules(localeTag(locale));
 const figures = (
   [
     ['fasted', 12],
@@ -57,7 +53,7 @@ const figures = (
 ).map(([key, count]) => ({
   key,
   value: formatNumber(count, locale),
-  label: app.fastsCard[`${key}_${plural.select(count)}`] ?? app.fastsCard[`${key}_other`],
+  label: counted(app.fastsCard, key, count),
 }));
 const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).format(1448);
 ---
@@ -81,40 +77,86 @@ const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).fo
       }
     </div>
     <div class="ra-cards">
-      {
-        cards.map((card) => (
-          <div>
-            <p class="ra-when">{card.when}</p>
-            <div class="ra-card">
-              <div class="ra-text">
+      <div>
+        <p class="ra-when">{dict.app.before}</p>
+        <div class="ra-card">
+          <div class="ra-text">
                 <p class="ra-line">
-                  <span class="ra-name">{card.name}</span>
-                  {card.arabic !== card.name && (
-                    <span class="arabic ra-arabic" lang="ar" aria-hidden="true">
-                      {card.arabic}
-                    </span>
+                  <span class="ra-name">{app.ramadan.countdown.name}</span>
+                  {app.ramadan.arabic.ramadan !== app.ramadan.countdown.name && (
+                    <span class="arabic ra-arabic" lang="ar" aria-hidden="true">{app.ramadan.arabic.ramadan}</span>
                   )}
                 </p>
+            <p class="ra-line"><strong class="ra-soon">{countdown.when}</strong></p>
+            <p class="ra-line ra-note">{countdown.date}</p>
+          </div>
+          <span class="ra-pill ra-pill-main ra-set" aria-hidden="true">{app.ramadan.countdown.set}</span>
+        </div>
+      </div>
+      <div>
+        <p class="ra-when">{dict.app.atIftar}</p>
+        <div class="ra-card ra-iftar" data-ra-iftar data-state="ask">
+          <div class="ra-row">
+            <div class="ra-text">
                 <p class="ra-line">
-                  <strong class="ra-time">{card.time}</strong>
-                  <span class="ra-left">{card.left}</span>
+                  <span class="ra-name">{app.ramadan.iftar}</span>
+                  {app.ramadan.arabic.iftar !== app.ramadan.iftar && (
+                    <span class="arabic ra-arabic" lang="ar" aria-hidden="true">{app.ramadan.arabic.iftar}</span>
+                  )}
                 </p>
-              </div>
-              <div class="ra-seals">
-                {card.seals.map((seal) => (
-                  <button type="button" class="ra-seal" aria-pressed={seal.on ? 'true' : 'false'} data-ra-seal>
-                    <span class="ra-face" aria-hidden="true">
-                      <svg class="ra-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                      <svg class="ra-dot" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" /></svg>
-                    </span>
-                    <span class="ra-label">{seal.label}</span>
-                  </button>
-                ))}
-              </div>
+              <p class="ra-line">
+                <span class="ra-time">{iftar}</span>
+                <span class="ra-note" data-ra-status aria-live="polite" data-fasted={app.ramadan.seal.fast} data-not={`${app.ramadan.seal.notFasting} · ${app.ramadan.status.owed}`}></span>
+              </p>
+            </div>
+            <button type="button" class="ra-seal ra-answer-seal" aria-pressed="true" aria-label={app.ramadan.iftar} data-ra-clear>
+              <span class="ra-face" aria-hidden="true">
+                <svg class="ra-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <svg class="ra-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+              </span>
+            </button>
+          </div>
+          <div class="ra-answers">
+            <button type="button" class="ra-pill ra-pill-main" data-ra-answer="fasted">{app.ramadan.ask.fasted}</button>
+            <button type="button" class="ra-pill" data-ra-answer="not">{app.ramadan.ask.notFasted}</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="ra-when">{dict.app.byNight}</p>
+        <div class="ra-stack">
+          <div class="ra-card">
+            <div class="ra-text">
+                <p class="ra-line">
+                  <span class="ra-name">{app.ramadan.seal.taraweeh}</span>
+                  {app.ramadan.arabic.taraweeh !== app.ramadan.seal.taraweeh && (
+                    <span class="arabic ra-arabic" lang="ar" aria-hidden="true">{app.ramadan.arabic.taraweeh}</span>
+                  )}
+                </p>
+            </div>
+            <button type="button" class="ra-seal" aria-pressed="false" aria-label={app.ramadan.seal.taraweeh} data-ra-seal>
+              <span class="ra-face" aria-hidden="true">
+                <svg class="ra-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <svg class="ra-dot" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" /></svg>
+              </span>
+            </button>
+          </div>
+          <div class="ra-card">
+            <div class="ra-text">
+                <p class="ra-line">
+                  <span class="ra-name">{app.ramadan.suhoorEnds}</span>
+                  {app.ramadan.arabic.suhoorEnds !== app.ramadan.suhoorEnds && (
+                    <span class="arabic ra-arabic" lang="ar" aria-hidden="true">{app.ramadan.arabic.suhoorEnds}</span>
+                  )}
+                </p>
+              <p class="ra-line">
+                <span class="ra-time">{suhoorEnds}</span>
+                <span class="ra-left">{inTime(8 * 60 + 40)}</span>
+              </p>
             </div>
           </div>
-        ))
-      }
+        </div>
+      </div>
       <p class="hint ra-hint">{dict.app.hint}</p>
       <div>
         <p class="ra-when">{dict.app.inHistory}</p>
@@ -195,10 +237,67 @@ const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).fo
     color: var(--accent);
     font-size: 0.95rem;
   }
-  .ra-seals {
+  .ra-note {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .ra-soon {
+    color: var(--ink-strong);
+  }
+  .ra-stack {
     display: flex;
-    gap: 2px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ra-iftar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ra-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+  }
+  .ra-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ra-pill {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 8px 14px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--border-mid);
+    border-radius: 999px;
+    background: var(--card-bright);
+    color: var(--ink);
+  }
+  .ra-answers .ra-pill {
+    flex: 1 1 120px;
+    cursor: pointer;
+  }
+  .ra-pill-main {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--seal-fg);
+  }
+  .ra-set {
     margin-inline-start: auto;
+    flex: none;
+  }
+  .ra-iftar[data-state='ask'] .ra-answer-seal,
+  .ra-iftar:not([data-state='ask']) .ra-answers,
+  .ra-moon,
+  .ra-iftar[data-state='not'] .ra-check {
+    display: none !important;
+  }
+  .ra-iftar[data-state='not'] .ra-moon {
+    display: block !important;
   }
   .ra-seal {
     font: inherit;
@@ -206,7 +305,8 @@ const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).fo
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    min-width: 62px;
+    margin-inline-start: auto;
+    flex: none;
     padding: 0;
     border: 0;
     background: none;
@@ -243,15 +343,14 @@ const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).fo
     color: var(--seal-fg);
     box-shadow: 0 2px 8px -2px var(--shadow-gold);
   }
-  .ra-label {
-    font-size: 0.72rem;
-    font-weight: 600;
+  .ra-iftar[data-state='not'] .ra-seal .ra-face {
+    border-color: var(--border-mid);
+    background: var(--card-bright);
+    color: var(--muted);
+    box-shadow: none;
   }
   :global(html[lang='ur']) .ra-figure span {
     line-height: 1.9;
-  }
-  :global(html[dir='rtl']) .ra-label {
-    font-size: 0.85rem;
   }
   .ra-hint {
     margin: 0;
@@ -306,4 +405,23 @@ const year = new Intl.NumberFormat(localeTag(locale), { useGrouping: false }).fo
       seal.setAttribute('aria-pressed', String(seal.getAttribute('aria-pressed') !== 'true'))
     )
   );
+  document.querySelectorAll<HTMLElement>('[data-ra-iftar]').forEach((card) => {
+    const status = card.querySelector<HTMLElement>('[data-ra-status]')!;
+    const clear = card.querySelector<HTMLElement>('[data-ra-clear]')!;
+    const show = (state: string) => {
+      card.dataset.state = state;
+      status.textContent = state === 'ask' ? '' : (status.dataset[state] ?? '');
+    };
+    // The control that was used goes away, so the focus moves to the one that takes its place.
+    card.querySelectorAll<HTMLElement>('[data-ra-answer]').forEach((answer) =>
+      answer.addEventListener('click', () => {
+        show(answer.dataset.raAnswer!);
+        clear.focus({ preventScroll: true });
+      })
+    );
+    clear.addEventListener('click', () => {
+      show('ask');
+      card.querySelector<HTMLElement>('[data-ra-answer]')!.focus({ preventScroll: true });
+    });
+  });
 </script>
