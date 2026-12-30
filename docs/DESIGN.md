@@ -100,6 +100,13 @@ the current row's size and weight, then the countdown as an accent caption. Trai
 - History's day sheet repeats the fast's seal as a quiet sixth row, with "did not fast" under it
   while it is unmarked. Its two choices open in place, never as a second sheet.
 
+**Before, between and after (D229).** The same card, one at a time: the countdown with "Set date"
+from 14 days before; a hairline and a question with two pill buttons on the evening before and on day
+29; "Eid Mubarak" on Eid. A question is a `rowName` line, never a pop-up, and nothing waits for the
+answer. After an answer the same place says what was chosen, with "Change". On those two evenings the
+card stays above Fajr after Isha too. Fasts in a grid use the fast's own seal with its number under
+it; under History's days they are small marks (check, crescent, dashed ring) with a legend in words.
+
 ### Buddy avatars (D174)
 
 A buddy appears as a **30pt badge beside the prayer's name**, on the prayers they have marked

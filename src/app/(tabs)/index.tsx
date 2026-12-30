@@ -505,6 +505,12 @@ export default function TodayScreen() {
     gap: spacing.lg,
   };
 
+  // From Isha the card sits under Isha's row, which it would push off a phone's screen (D221). Not
+  // on the two evenings that ask about tomorrow (D229): the question, and what was answered, stay
+  // where somebody who comes from its notification sees them.
+  const questionEvening = standing?.daysUntil === 1 || standing?.number === 29;
+  const ramadanUnderIsha = today.hasStarted('isha') && !questionEvening;
+
   // Iftar, suhoor and the fast's seal (D220). Renders nothing outside Ramadan.
   const ramadanCard = ready ? (
     <RamadanCard
@@ -631,7 +637,7 @@ export default function TodayScreen() {
         <View testID="prayer-rows" style={{ gap: ROW_GAP }}>
           {/* Above the prayers by day; under Isha once it starts, so the prayer that is due
               stays on screen (D221). */}
-          {today.hasStarted('isha') ? null : ramadanCard}
+          {ramadanUnderIsha ? null : ramadanCard}
           {PRAYERS.map((prayer) => {
             const isNext = today.isNext(prayer);
             const isCurrent = today.isCurrent(prayer);
@@ -692,7 +698,7 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
-                {prayer === 'isha' && today.hasStarted('isha') ? ramadanCard : null}
+                {prayer === 'isha' && ramadanUnderIsha ? ramadanCard : null}
                 {/* Islamic midnight closes the list (D216), the same rule with a moon. Only
                       when it falls after Isha: at high latitudes in summer Isha can be later,
                       and a line above its own row would break the time order. The Isha

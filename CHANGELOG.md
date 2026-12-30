@@ -13,6 +13,14 @@ would recognise, not commit subjects.
 
 ### Added
 
+- **A countdown to Ramadan.** It appears on Today two weeks before the expected first day.
+- **Set the first day of Ramadan and the day of Eid.** Countries announce them after looking for the
+  moon, so the app asks you the evening before, once each. You can also set them later, or change
+  them.
+- **Fill in fasts you did not mark.** Yesterday's fast is in the Yesterday card, and History has the
+  whole month.
+- **Fasts to make up** are now on the same screen as prayers to make up.
+
 ### Changed
 
 ### Fixed

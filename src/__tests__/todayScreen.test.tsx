@@ -1440,6 +1440,19 @@ describe('where the Ramadan card sits (D220, D221)', () => {
       'midnight-marker',
     ]);
   });
+
+  it('stays above the prayers on the evening that asks whether Ramadan starts tomorrow', async () => {
+    const eve = '2027-02-07';
+    mockRecord.current = unloggedDayRecord(eve);
+    const isha = getPrayerWindows(
+      eve,
+      LOCATION,
+      useSettingsStore.getState().calculation
+    )[4].start.getTime();
+    await renderScreen(new Date(isha + 10 * 60 * 1000));
+    expect(order()[0]).toBe('ramadan-card');
+    expect(screen.getByTestId('ramadan-card-start-yes')).toBeTruthy();
+  });
 });
 
 /**
