@@ -76,7 +76,9 @@
       "count_one": "{{count}} namaz işaretlenmedi",
       "count_other": "{{count}} namaz işaretlenmedi",
       "a11yLabel": "Dün. {{count}}",
-      "a11yHint": "Dünü açar; namazlarını oradan işaretleyebilirsin"
+      "a11yHint": "Dünü açar; namazlarını oradan işaretleyebilirsin",
+      "fast": "orucun işaretlenmedi",
+      "both": "{{prayers}}, orucun da"
     },
     "exemptNote": "Bu günlerde namaz gerekmiyor — işaretlenecek bir şey yok.",
     "timesError": "Bu konum için namaz vakitleri hesaplanamadı.",
@@ -368,7 +370,9 @@
     "suhoorEnds": "Sahur bitişi",
     "arabic": {
       "iftar": "الإفطار",
-      "suhoorEnds": "السحور"
+      "suhoorEnds": "السحور",
+      "ramadan": "رمضان",
+      "taraweeh": "التراويح"
     },
     "seal": {
       "fast": "Oruç",
@@ -402,6 +406,101 @@
       "notOwed": "Kaza etmem gerekmiyor",
       "notOwedBody": "Örneğin yaşlılık veya iyileşmesi beklenmeyen bir hastalık. Bunun yerine fidye verilir.",
       "hint": "Bazı durumlarda mezhepler farklı görüştedir. Emin değilsen güvendiğin bir hocaya sor."
+    },
+    "countdown": {
+      "name": "Ramazan",
+      "about_one": "yaklaşık {{count}} gün sonra",
+      "about_other": "yaklaşık {{count}} gün sonra",
+      "exact_one": "{{count}} gün sonra",
+      "exact_other": "{{count}} gün sonra",
+      "maybeTomorrow": "belki yarın",
+      "tomorrow": "yarın",
+      "expected": "Beklenen: {{date}}",
+      "starts": "Başlangıç: {{date}}",
+      "set": "Günü seç",
+      "change": "Değiştir"
+    },
+    "firstDay": {
+      "title": "Ramazan’ın ilk günü",
+      "body": "Birçok ülke bunu bir akşam önce, hilale baktıktan sonra duyurur. Günü istediğin zaman seçebilirsin, Ramazan başladıktan sonra da.",
+      "expected": "beklenen",
+      "today": "bugün",
+      "save": "Kaydet",
+      "unknown": "Henüz bilmiyorum",
+      "useExpected": "Beklenen günü kullan",
+      "kept": "{{date}} günü oruç işaretledin. O gün artık Ramazan’dan önce. İşaretin duruyor ama sayılmıyor."
+    },
+    "ask": {
+      "startTomorrow": "Ramazan yarın mı başlıyor?",
+      "startToday": "Ramazan bugün mü başlıyor, {{weekday}}?",
+      "yesTomorrow": "Evet, yarın",
+      "yesToday": "Evet, bugün",
+      "notYet": "Henüz değil",
+      "startHint": "Cevap vermezsen beklenen gün kullanılır.",
+      "eidTomorrow": "Yarın bayram mı?",
+      "eidToday": "Bugün bayram mı?",
+      "eidTodayNamed": "Bugün, {{weekday}}, bayram mı?",
+      "yesEid": "Evet, bayram",
+      "oneMore": "Bir oruç daha",
+      "stillFasting": "Oruç sürüyor",
+      "suhoorIf": "Yarın oruç tutarsan sahur {{time}} vaktinde biter.",
+      "suhoorIfToday": "Bugün oruç tutarsan sahur {{time}} vaktinde biter.",
+      "lastDay": "Bugünden sonra Ramazan kendiliğinden biter. Ramazan 30 günden uzun olmaz."
+    },
+    "note": {
+      "expected": "{{day}}. gün. Bu, beklenen tarih.",
+      "startsTomorrow": "Ramazan yarın başlıyor.",
+      "eidTomorrow": "Yarın bayram."
+    },
+    "ended": {
+      "day": "{{day}}. gün",
+      "over": "oruç bitti",
+      "ifFasting": "oruçluysan"
+    },
+    "eid": {
+      "title": "Bayram günü",
+      "arabic": "عيد مبارك",
+      "greeting": "Bayramın mübarek olsun",
+      "fasted_one": "Bu Ramazan {{count}} gün oruç tuttun.",
+      "fasted_other": "Bu Ramazan {{count}} gün oruç tuttun.",
+      "stillFasting": "Bugün hâlâ oruçluyum",
+      "body": "Bayram, son orucundan sonraki gündür. Seçmezsen uygulama 29. günün akşamı sorar.",
+      "after_one": "{{count}} oruçtan sonra",
+      "after_other": "{{count}} oruçtan sonra",
+      "unusual": "Ramazan 29 ya da 30 gündür. Ramazan’da yolculuk yaptıysan sayı farklı olabilir. Emin değilsen güvendiğin bir hocaya sor."
+    },
+    "fill": {
+      "title": "İlk günlerin",
+      "started": "Ramazan’ın ilk günü: {{date}}. Bugün {{day}}. gün.",
+      "tapLater": "Oruç tuttuğun günlere dokun. Bunu sonra Geçmiş sekmesinden de yapabilirsin.",
+      "tap": "Oruç tuttuğun günlere dokun",
+      "all": "Hepsini tuttum",
+      "done": "Tamam",
+      "day": "{{day}}. gün",
+      "offer": "{{from}}–{{to}}. günleri doldurmak ister misin?",
+      "offerHint": "İstersen. Bu yalnızca bir kez sorulur.",
+      "yes": "Doldur",
+      "no": "Şimdi değil",
+      "after_one": "{{count}} oruç işaretledin. Kalanını hâlâ doldurabilirsin.",
+      "after_other": "{{count}} oruç işaretledin. Kalanını hâlâ doldurabilirsin.",
+      "eidWas": "Bayram hangi gündü?"
+    },
+    "month": {
+      "hint": "Oruç tuttuğun güne dokun. İşareti kaldırmak için bir daha dokun.",
+      "firstDay": "İlk gün",
+      "eid": "Bayram",
+      "owed": "Kaza orucu",
+      "back": "Geri"
+    },
+    "legend": {
+      "fasted": "oruç",
+      "notFasting": "oruç yok",
+      "unmarked": "işaretlenmedi"
+    },
+    "fastA11y": {
+      "fasted": "oruç tuttun",
+      "notFasting": "oruç yok",
+      "unmarked": "oruç işaretlenmedi"
     }
   },
   "qada": {
@@ -519,7 +618,17 @@
       "taraweeh_other": "gece teravih",
       "owed_one": "kaza orucu",
       "owed_other": "kaza orucu",
-      "a11yHint": "Kaza oruçları ekranını açar"
+      "a11yHint": "Kaza oruçları ekranını açar",
+      "a11yHintMonth": "Bu Ramazan’ı gün gün açar"
+    },
+    "row": {
+      "name": "Oruç",
+      "arabic": "الصيام",
+      "owed_one": "{{count}} kaza orucu",
+      "owed_other": "{{count}} kaza orucu",
+      "madeUp": "Kaza ettim",
+      "a11yMadeUp": "Bir oruç kaza ettim",
+      "a11yOpen": "Kaza oruçları ekranını açar"
     }
   },
   "history": {
@@ -1104,7 +1213,7 @@
       },
       "hijri": {
         "title": "Hicri tarih",
-        "footer": "Bazı topluluklar hicri ayı, hesaplanan tarihten bir gün önce ya da sonra başlatır.",
+        "footer": "Bu, diğer aylar içindir. Ramazan’da seçtiğin ilk gün kullanılır.",
         "label": "Hicri tarihi kaydır",
         "preview": "{{day}} {{month}} {{year}} {{era}}",
         "none": "değişiklik yok",
@@ -1117,8 +1226,12 @@
       "ramadan": {
         "title": "Ramazan",
         "label": "Bugün sekmesinde Ramazan’ı göster",
-        "description": "İftar ve sahur vakitleri, bir de her oruç için bir mühür.",
-        "footer": "Ramazan başlayınca görünür, son oruçtan sonra kaybolur. Yaşadığın yerde Ramazan başka bir gün başlıyorsa yukarıdaki hicri tarihi değiştir."
+        "description": "Geri sayım, iftar ve sahur vakitleri, bir de her oruç için bir mühür.",
+        "footer": "Tarihi değiştirmek işaretlediklerini silmez. Ramazan dışında kalan bir gün yalnızca sayılmaz.",
+        "firstDay": "İlk gün",
+        "eid": "Bayram",
+        "setByYou": "{{date}} · sen seçtin",
+        "eidAsk": "Uygulama 29. günün akşamı sorar."
       },
       "sign": {
         "plus": "+{{value}}",
@@ -1552,6 +1665,14 @@
       "title": "Güneş doğdu · {{prayer}} vakti çıktı",
       "body": "Sıradaki: {{next}} · {{time}}",
       "bodyAlone": "Vakti geçti"
+    },
+    "ramadan": {
+      "startTitle": "Ramazan yarın mı başlıyor?",
+      "startBody": "Beklenen gün: {{date}}.",
+      "eidTitle": "Yarın bayram mı?",
+      "eidBody": "Bugün Ramazan’ın 29. günüydü.",
+      "channel": "Ramazan tarihleri",
+      "channelDescription": "Yılda iki soru: Ramazan ne zaman başlıyor, bayram ne zaman."
     }
   },
   "sheet": {

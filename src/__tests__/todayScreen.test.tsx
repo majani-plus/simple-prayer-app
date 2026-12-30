@@ -144,6 +144,7 @@ const mockStatsFor = (windowDays: number | null) =>
     : (mockWindowStats.current ?? mockRecentStats.current);
 
 jest.mock('../stores/trackingStore', () => ({
+  getTrackingActions: () => ({ hasLogsBefore: () => false }),
   useTrackingHydrated: () => true,
   useDayRecord: () => mockRecord.current,
   useTrackingActions: () => mockActions,

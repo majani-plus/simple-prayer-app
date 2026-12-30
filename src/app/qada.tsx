@@ -18,12 +18,14 @@ import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
 import { PaperBackground } from '@/components/PaperBackground';
+import { PillButton } from '@/components/PillButton';
 import { PressableScale } from '@/components/PressableScale';
 import { QadaSetupWizard } from '@/components/QadaSetupWizard';
 import { SectionDivider } from '@/components/SectionDivider';
 import { StepButton } from '@/components/StepButton';
 import { parseDay } from '@/domain/dates';
 import { PRAYERS, type Prayer, type PrayerDay } from '@/domain/types';
+import { useFasting } from '@/hooks/useFasting';
 import { useLayout } from '@/hooks/useLayout';
 import { useQada } from '@/hooks/useQada';
 import { useTrackingStore } from '@/stores/trackingStore';
@@ -365,6 +367,8 @@ export default function QadaScreen() {
               ))}
             </View>
 
+            <FastsRow />
+
             <SectionDivider placement="bottom" />
 
             {total > 0 ? (
@@ -453,6 +457,60 @@ export default function QadaScreen() {
 }
 
 /* -------------------------------------------------------------------------------------------- */
+
+/**
+ * Fasts to make up, beside the prayers (D229). Only while some are owed: this screen never says
+ * "0 fasts" to somebody who does not count them.
+ */
+function FastsRow() {
+  const { t } = useTranslation();
+  const fasting = useFasting();
+  const router = useRouter();
+  if (fasting === null || fasting.owed === 0) return null;
+  const name = t('fasts.row.name');
+  const arabicName = t('fasts.row.arabic');
+  const owed = t('fasts.row.owed', { count: fasting.owed });
+  return (
+    <Card
+      testID="qada-row-fasts"
+      border="mid"
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.lg,
+      }}
+    >
+      <PressableScale
+        testID="qada-fasts-open"
+        accessibilityRole="button"
+        accessibilityLabel={`${name}, ${owed}`}
+        accessibilityHint={t('fasts.row.a11yOpen')}
+        onPress={() => router.push('/fasts')}
+        style={{ flex: 1, gap: 1 }}
+      >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 7 }}>
+          <AppText variant="rowName">{name}</AppText>
+          {arabicName === name ? null : <AppText variant="rowArabic">{arabicName}</AppText>}
+        </View>
+        <AppText variant="caption" tone="muted">
+          {owed}
+        </AppText>
+      </PressableScale>
+      <PillButton
+        testID="qada-fasts-make-up"
+        icon="check"
+        label={t('fasts.row.madeUp')}
+        accessibilityLabel={t('fasts.row.a11yMadeUp')}
+        onPress={() => {
+          fasting.makeUp();
+          markHaptic();
+        }}
+      />
+    </Card>
+  );
+}
 
 /**
  * One prayer's line: the ring with its number, the name, a quiet `+`, and the button that makes

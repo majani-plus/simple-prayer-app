@@ -14,12 +14,14 @@ import { MethodPicker } from '@/components/MethodPicker';
 import { OptionCard } from '@/components/OptionCard';
 import { PaperBackground } from '@/components/PaperBackground';
 import { PressableScale } from '@/components/PressableScale';
+import { EidSheet, FirstDaySheet } from '@/components/RamadanSheets';
 import { SectionDivider } from '@/components/SectionDivider';
 import { SettingGroup } from '@/components/SettingGroup';
 import { SettingRow, SettingSwitchRow } from '@/components/SettingRow';
 import { SettingStepperRow } from '@/components/SettingStepperRow';
 import { todayDay } from '@/domain/dates';
-import { MAX_HIJRI_OFFSET, formatHijri, toHijri } from '@/domain/hijri';
+import { MAX_HIJRI_OFFSET, formatHijri } from '@/domain/hijri';
+import { currentRamadanYear, hijriDate, ramadanOf } from '@/domain/ramadanDates';
 import {
   METHOD_DESCRIPTION_KEYS,
   METHOD_LABEL_KEYS,
@@ -36,6 +38,7 @@ import {
   useRamadanMode,
   useSettingsActions,
 } from '@/stores/settingsStore';
+import { useDayName } from '@/hooks/useRamadan';
 import { useLayout } from '@/hooks/useLayout';
 import { radius, spacing, useTheme } from '@/theme';
 import { formatTime } from '@/utils/formatTime';
@@ -173,6 +176,11 @@ export default function CalculationSettingsScreen() {
     }
   }, [location, calculation]);
 
+  const dayName = useDayName();
+  const ramadan = ramadanOf(currentRamadanYear(day, calculation), calculation);
+  const [ramadanSheet, setRamadanSheet] = useState<'none' | 'first' | 'eid'>('none');
+  const closeRamadanSheet = useCallback(() => setRamadanSheet('none'), []);
+
   /** Times under a hypothetical settings change, or `null` when they cannot be computed. */
   const timesFor = useCallback(
     (patch: Partial<CalculationSettings>): Record<TimeMarker, Date> | null => {
@@ -208,7 +216,7 @@ export default function CalculationSettingsScreen() {
     location !== null && Math.abs(location.latitude) >= HIGH_LATITUDE_DEGREES;
 
   const hijriPreview = useMemo(() => {
-    const formatted = formatHijri(toHijri(day, calculation.hijriOffset), {
+    const formatted = formatHijri(hijriDate(day, calculation), {
       style: 'dayMonthYear',
       includeEra: true,
     });
@@ -219,7 +227,7 @@ export default function CalculationSettingsScreen() {
       year: numbers(formatted.date.year),
       era: t('hijri.era.ah'),
     });
-  }, [day, calculation.hijriOffset, locale, t]);
+  }, [day, calculation, locale, t]);
 
   const formatOffset = useCallback(
     (minutes: number): string =>
@@ -492,6 +500,47 @@ export default function CalculationSettingsScreen() {
           ) : null}
         </SettingGroup>
 
+        {/* ---- Ramadan (D220, D229) --------------------------------------------------------- */}
+        <SettingGroup
+          testID="calculation-ramadan-group"
+          title={t('settings.calculation.ramadan.title')}
+          footer={t('settings.calculation.ramadan.footer')}
+        >
+          <SettingSwitchRow
+            testID="calculation-ramadan-toggle"
+            label={t('settings.calculation.ramadan.label')}
+            description={t('settings.calculation.ramadan.description')}
+            value={ramadanOn}
+            onLabel={t('settings.on')}
+            offLabel={t('settings.off')}
+            onValueChange={(on) => setRamadanMode(on ? 'auto' : 'off')}
+          />
+          {ramadanOn ? (
+            <SettingRow
+              testID="calculation-ramadan-first"
+              label={t('settings.calculation.ramadan.firstDay')}
+              description={
+                ramadan.firstSet
+                  ? t('settings.calculation.ramadan.setByYou', { date: dayName(ramadan.first) })
+                  : t('ramadan.countdown.expected', { date: dayName(ramadan.first) })
+              }
+              onPress={() => setRamadanSheet('first')}
+            />
+          ) : null}
+          {ramadanOn ? (
+            <SettingRow
+              testID="calculation-ramadan-eid"
+              label={t('settings.calculation.ramadan.eid')}
+              description={
+                ramadan.eidSet
+                  ? t('settings.calculation.ramadan.setByYou', { date: dayName(ramadan.eid) })
+                  : t('settings.calculation.ramadan.eidAsk')
+              }
+              onPress={() => setRamadanSheet('eid')}
+            />
+          ) : null}
+        </SettingGroup>
+
         {/* ---- Hijri offset ---------------------------------------------------------------- */}
         <SettingGroup
           testID="calculation-hijri-group"
@@ -514,27 +563,18 @@ export default function CalculationSettingsScreen() {
           />
         </SettingGroup>
 
-        {/* ---- Ramadan (D220) --------------------------------------------------------------- */}
-        <SettingGroup
-          testID="calculation-ramadan-group"
-          title={t('settings.calculation.ramadan.title')}
-          footer={t('settings.calculation.ramadan.footer')}
-        >
-          <SettingSwitchRow
-            testID="calculation-ramadan-toggle"
-            label={t('settings.calculation.ramadan.label')}
-            description={t('settings.calculation.ramadan.description')}
-            value={ramadanOn}
-            onLabel={t('settings.on')}
-            offLabel={t('settings.off')}
-            onValueChange={(on) => setRamadanMode(on ? 'auto' : 'off')}
-          />
-        </SettingGroup>
-
         <AppText variant="hint" style={{ textAlign: 'center' }}>
           {t('settings.calculation.footerHint')}
         </AppText>
       </ScrollView>
+      <FirstDaySheet
+        visible={ramadanSheet === 'first'}
+        year={ramadan.year}
+        today={day}
+        onClose={closeRamadanSheet}
+        onSaved={closeRamadanSheet}
+      />
+      <EidSheet visible={ramadanSheet === 'eid'} year={ramadan.year} onClose={closeRamadanSheet} />
     </PaperBackground>
   );
 }

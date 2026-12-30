@@ -30,12 +30,12 @@ export function useFasting(): Fasting | null {
   const owedAdjust = useRamadanStore((state) => state.owedAdjust);
   const periods = useExemptPeriods();
   const { enabled: exemptionEnabled } = useExemptionSettings();
-  const { hijriOffset } = useCalculationSettings();
+  const hijri = useCalculationSettings();
   const today = useTrackingStore((state) => state.todayDay());
 
   const summary = useMemo(
-    () => fastingSummary({ marks, periods, exemptionEnabled, hijriOffset, today }),
-    [marks, periods, exemptionEnabled, hijriOffset, today]
+    () => fastingSummary({ marks, periods, exemptionEnabled, hijri, today }),
+    [marks, periods, exemptionEnabled, hijri, today]
   );
   // Below zero when days were corrected after their fasts were made up. Shown as none owed.
   const net = summary.owed + (owedAdjust ?? 0);

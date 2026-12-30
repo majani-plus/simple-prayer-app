@@ -9,11 +9,12 @@ import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import type { SealPickMeta } from './PrayerSeal';
 import { PrayerRow } from './PrayerRow';
-import { RamadanFastRow } from './RamadanCard';
+import { RamadanDayRows } from './RamadanCard';
 import { SectionDivider } from './SectionDivider';
 import { formatDate, formatNumber } from '@/i18n/numerals';
 import { parseDay } from '@/domain/dates';
-import { formatHijri, toHijri } from '@/domain/hijri';
+import { formatHijri } from '@/domain/hijri';
+import { hijriDate } from '@/domain/ramadanDates';
 import { prayerNameKey } from '@/domain/prayerNames';
 import { displayRecord } from '@/domain/trackingMode';
 import { useTrackingModeView } from '@/hooks/useTrackingModeView';
@@ -270,12 +271,12 @@ function DayDetailHeader({
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const { hijriOffset } = useCalculationSettings();
+  const calculation = useCalculationSettings();
 
   const dateLine = useMemo(() => {
     const locale = i18n.language;
     const numbers = (value: number) => formatNumber(value, locale, { useGrouping: false });
-    const hijri = formatHijri(toHijri(day, hijriOffset), { style: 'dayMonthYear' });
+    const hijri = formatHijri(hijriDate(day, calculation), { style: 'dayMonthYear' });
     const hijriText = t('history.detail.hijriLine', {
       day: numbers(hijri.date.day),
       month: t(hijri.monthKey),
@@ -288,7 +289,7 @@ function DayDetailHeader({
       year: 'numeric',
     });
     return t('today.dateLine', { hijri: hijriText, gregorian: gregorianText });
-  }, [day, hijriOffset, i18n.language, t]);
+  }, [day, calculation, i18n.language, t]);
 
   return (
     <>
@@ -450,7 +451,9 @@ function DayDetailRows({
       {rows === null ? null : (
         <View testID={`${testID}-rows`} style={styles.rows}>
           {rows}
-          {isFuture ? null : <RamadanFastRow day={day} isExempt={isExempt} />}
+          {isFuture ? null : (
+            <RamadanDayRows day={day} isExempt={isExempt} isha={times?.isha ?? null} />
+          )}
         </View>
       )}
     </>
