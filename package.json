@@ -1,8 +1,8 @@
 {
   "name": "simple-prayer-times",
   "main": "index.ts",
-  "version": "1.10.1",
-  "versionCode": 75,
+  "version": "1.11.0",
+  "versionCode": 76,
   "dependencies": {
     "@bacons/apple-targets": "^5.0.0",
     "@expo-google-fonts/amiri": "^0.4.1",

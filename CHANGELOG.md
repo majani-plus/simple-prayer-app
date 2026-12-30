@@ -13,6 +13,14 @@ would recognise, not commit subjects.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.11.0] - 2026-12-30
+
+### Added
+
 - **A countdown to Ramadan.** It appears on Today two weeks before the expected first day.
 - **Set the first day of Ramadan and the day of Eid.** Countries announce them after looking for the
   moon, so the app asks you the evening before, once each. You can also set them later, or change

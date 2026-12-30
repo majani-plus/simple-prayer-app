@@ -1,0 +1,6 @@
+• Ramazan’da Bugün ekranı iftar vaktini ve sahurun ne zaman bittiğini gösteriyor. İftarda orucunu tek dokunuşla işaretle.
+• Ramazan’a iki hafta kala geri sayım başlıyor.
+• Ramazan’ın ilk gününü ve bayramı seçebilirsin. Uygulama bir akşam önce sorar.
+• Geçmiş, oruç tuttuğun günleri gösteriyor. Uygulama kaza oruçlarını da sayıyor.
+• Namaz hatırlatması, namazı ne zamana kadar kılabileceğini söylüyor.
+• Arkadaş bildiriminde artık takma adı yazıyor.
