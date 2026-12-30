@@ -74,6 +74,7 @@ import { AppState } from 'react-native';
 import { addDays } from '@/domain/dates';
 import { DEFAULT_PLAN_DAYS } from '@/domain/notificationPlan';
 import { computeDayTimes, getIshaNudgeTimeFrom } from '@/domain/prayerTimes';
+import { isAnswerOpen, ramadanQuestions } from '@/domain/ramadanQuestions';
 import { PRAYERS } from '@/domain/types';
 import i18n from '@/i18n';
 import {
@@ -227,6 +228,8 @@ export function reminderSignature(settings: AppSettings): string {
     // per-prayer reminder changes when it is toggled.
     settings.sunriseNoteEnabled,
     settings.calculation,
+    // Decides whether the two Ramadan questions are asked (D229); the dates are in `calculation`.
+    settings.ramadanMode,
     settings.location === null
       ? null
       : [settings.location.latitude, settings.location.longitude, settings.location.countryCode],
@@ -308,6 +311,15 @@ export function buildSyncInput(sources: SyncInputSources): SyncInput | null {
     locale: sources.locale,
     persistentNotification: settings.persistentNotificationEnabled,
     pauseAudioAtAdhan: settings.pauseAudioEnabled,
+    ramadanQuestions: ramadanQuestions({
+      now: sources.now,
+      days,
+      hijri: settings.calculation,
+      mode: settings.ramadanMode,
+      reminders: settings.reminders,
+      exemptDays,
+      reminderKeptDays,
+    }),
   };
 }
 
@@ -603,12 +615,20 @@ export function startNotificationSync(options: UseNotificationSyncOptions = {}):
   //    itself on Android (`setTimeoutAfter`, D165) and by the next open on iOS.
   const stopObservingReceipts = service.observeReceived(() => requestSync());
 
-  // Tapping any of our notifications opens Today (PRODUCT_SPEC §11).
+  // Tapping any of our notifications opens Today (PRODUCT_SPEC §11). A Ramadan answer is stored
+  // first, so Today already shows it; the settings change above then clears the question.
   const stopObservingTaps =
     navigate === null
       ? () => undefined
       : service.observeTaps((event) => {
           if (disposed) return;
+          if (event.ramadanAnswer !== undefined) {
+            const { year, dates } = event.ramadanAnswer;
+            const settings = useSettingsStore.getState();
+            if (isAnswerOpen(settings.calculation, year, dates)) {
+              settings.setRamadanDates(year, dates);
+            }
+          }
           try {
             navigate(event.url);
           } catch {

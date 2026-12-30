@@ -156,8 +156,19 @@ import {
 } from '../../modules/prayer-marks';
 
 import { buildOngoingContent, ongoingSteps, selectOngoingState } from './ongoingNotification';
+import {
+  isRamadanQuestionId,
+  parseRamadanAnswer,
+  RAMADAN_CHANNEL_ID,
+  ramadanCategories,
+  ramadanQuestionContent,
+  ramadanQuestionId,
+  type RamadanAnswer,
+  type RamadanQuestionData,
+} from './ramadanQuestions';
 
 import type { SoundPlatform } from '../domain/adhanVoices';
+import type { RamadanQuestion } from '../domain/ramadanQuestions';
 import type {
   AdhanVoice,
   DayTimes,
@@ -506,7 +517,7 @@ export interface ScheduleRequest {
   identifier: string;
   title: string;
   body: string;
-  data: NotificationPayload | OngoingSwapData;
+  data: NotificationPayload | OngoingSwapData | RamadanQuestionData;
   /**
    * `null` = silent, `'default'` = the device notification sound, otherwise a bundled base
    * filename such as {@link ADHAN_SOUND_FILE}.
@@ -596,6 +607,8 @@ export interface NotificationTapEvent {
   url: string;
   /** The payload, when the tapped notification was one of ours. */
   payload: NotificationPayload | null;
+  /** Set when a button on one of the Ramadan questions was pressed (D229). */
+  ramadanAnswer?: RamadanAnswer;
 }
 
 /**
@@ -622,6 +635,8 @@ export interface CategoryAction {
   /** Matched against the press; see `modules/prayer-marks`' action constants. */
   identifier: string;
   title: string;
+  /** The press opens the app instead of being answered natively. Off for "I prayed" (D92). */
+  opensApp?: boolean;
 }
 
 /**
@@ -775,6 +790,8 @@ export interface SyncInput {
   locale?: string;
   /** Android ongoing notification (PRODUCT_SPEC §11). Off by default. */
   persistentNotification?: boolean;
+  /** The Ramadan questions still open in these days (D229). Any others are taken away. */
+  ramadanQuestions?: readonly RamadanQuestion[];
 }
 
 /** Why a sync did nothing, or that it did something. */
@@ -1807,6 +1824,84 @@ export function createNotificationService(
     ].join(':');
   }
 
+  /**
+   * The Ramadan questions (D229): schedule the ones ahead, and take back any that is answered,
+   * changed or over, from the schedule and from the tray. Costs nothing on the 363 other days.
+   */
+  async function applyRamadanQuestions(
+    input: SyncInput,
+    held: readonly ScheduledNotification[]
+  ): Promise<number> {
+    const locale = input.locale ?? 'en';
+    const wanted = new Map(
+      (input.ramadanQuestions ?? []).map((question) => [ramadanQuestionId(question, locale), question])
+    );
+    const attempt = async (work: () => Promise<void>): Promise<number> => {
+      try {
+        await work();
+        return 0;
+      } catch {
+        return 1;
+      }
+    };
+    let failures = 0;
+
+    const heldIds = new Set(
+      held.map((entry) => entry.identifier).filter((identifier) => isRamadanQuestionId(identifier))
+    );
+    for (const identifier of heldIds) {
+      if (!wanted.has(identifier)) failures += await attempt(() => adapter.cancel(identifier));
+    }
+    try {
+      for (const { identifier } of await adapter.getPresented()) {
+        if (!isRamadanQuestionId(identifier) || wanted.has(identifier)) continue;
+        failures += await attempt(() => adapter.dismiss(identifier));
+      }
+    } catch {
+      // An adapter that cannot read the tray leaves it alone, as in `clearStaleDelivered`.
+    }
+
+    if (wanted.size === 0) return failures;
+    for (const category of ramadanCategories(translate)) {
+      failures += await attempt(() => adapter.ensureCategory(category));
+    }
+    if (adapter.platform === 'android') {
+      failures += await attempt(() =>
+        adapter.ensureChannel({
+          id: RAMADAN_CHANNEL_ID,
+          name: translate('notifications.ramadan.channel'),
+          description: translate('notifications.ramadan.channelDescription'),
+          importance: 'default',
+          sound: 'default',
+          vibrate: true,
+          showBadge: false,
+        })
+      );
+    }
+    for (const [identifier, question] of wanted) {
+      if (heldIds.has(identifier) || question.at <= input.now) continue;
+      const data: RamadanQuestionData = {
+        url: TODAY_ROUTE,
+        fireAt: question.at.getTime(),
+        expiresAt: question.expiresAt.getTime(),
+        year: question.year,
+        ...question.answers,
+      };
+      failures += await attempt(() =>
+        adapter.schedule({
+          identifier,
+          ...ramadanQuestionContent(question, translate, locale),
+          data,
+          sound: 'default',
+          channelId: RAMADAN_CHANNEL_ID,
+          interruptionLevel: 'active',
+          fireAt: question.at,
+        })
+      );
+    }
+    return failures;
+  }
+
   async function runSync(input: SyncInput): Promise<SyncOutcome> {
     if (adapter.platform === 'other') {
       return emptyOutcome('unsupported', UNKNOWN_PERMISSION);
@@ -2018,6 +2113,7 @@ export function createNotificationService(
     }
 
     failures += await applyOngoing(input, held);
+    failures += await applyRamadanQuestions(input, held);
 
     const scheduledSet = new Set(scheduled);
     return {
@@ -2205,7 +2301,14 @@ export function createNotificationService(
         for (const entry of held) {
           // The ongoing notification's changes carry no payload of ours but are ours all the same:
           // left alone, they would keep the inexact alarms this call exists to replace (D91, D226).
-          if (entry.payload === null && !isOngoingIdentifier(entry.identifier)) continue;
+          // The Ramadan questions are ours the same way.
+          if (
+            entry.payload === null &&
+            !isOngoingIdentifier(entry.identifier) &&
+            !isRamadanQuestionId(entry.identifier)
+          ) {
+            continue;
+          }
           try {
             await adapter.cancel(entry.identifier);
           } catch {
@@ -2299,6 +2402,25 @@ function toPermission(response: {
  * `UNNotificationDefaultActionIdentifier` is normalised to this same value by the library.
  */
 const DEFAULT_ACTION_IDENTIFIER = 'expo.modules.notifications.actions.DEFAULT';
+
+/**
+ * The event a press on a notification means for the app, or `null` when it means nothing: a tap on
+ * the body opens its screen, and a Ramadan answer carries its date. Every other button is answered
+ * natively.
+ */
+function toTapEvent(response: {
+  actionIdentifier?: string;
+  notification: { request: { content: { data?: unknown } } };
+}): NotificationTapEvent | null {
+  const data = response.notification.request.content.data as Record<string, unknown> | null;
+  const ramadanAnswer = parseRamadanAnswer(response.actionIdentifier ?? '', data);
+  if (ramadanAnswer === null && !isDefaultAction(response.actionIdentifier)) return null;
+  return {
+    url: typeof data?.url === 'string' ? data.url : TODAY_ROUTE,
+    payload: parsePayload(data),
+    ...(ramadanAnswer === null ? {} : { ramadanAnswer }),
+  };
+}
 
 /** Whether a response is a tap on the notification itself. */
 function isDefaultAction(actionIdentifier: string | undefined): boolean {
@@ -2479,10 +2601,8 @@ export function createExpoNotificationAdapter(): NotificationAdapter {
         // An action button is not a tap. Pressing "Prayed" is answered natively and must leave the
         // user exactly where they were (D92) — routing them to Today because the app happened to
         // be running would make the button behave differently depending on whether it was open.
-        if (!isDefaultAction(response.actionIdentifier)) return;
-        const data = response.notification.request.content.data as Record<string, unknown> | null;
-        const url = typeof data?.url === 'string' ? data.url : TODAY_ROUTE;
-        listener({ url, payload: parsePayload(data) });
+        const event = toTapEvent(response);
+        if (event !== null) listener(event);
       });
       return () => subscription.remove();
     },
@@ -2499,12 +2619,7 @@ export function createExpoNotificationAdapter(): NotificationAdapter {
       if (response === null || response === undefined) return null;
       // Same rule as the live listener: only a real tap opens a screen. iOS replays the response
       // that launched the app here, and an action press can be that response.
-      if (!isDefaultAction(response.actionIdentifier)) return null;
-      const data = response.notification.request.content.data as Record<string, unknown> | null;
-      return {
-        url: typeof data?.url === 'string' ? data.url : TODAY_ROUTE,
-        payload: parsePayload(data),
-      };
+      return toTapEvent(response);
     },
 
     async getChannel(id) {
@@ -2551,10 +2666,11 @@ export function createExpoNotificationAdapter(): NotificationAdapter {
         category.actions.map((action) => ({
           identifier: action.identifier,
           buttonTitle: action.title,
-          // The whole design rests on this being `false`: the press is answered natively, the app
-          // is never opened, and the user stays where they were (D92). `true` would launch the app
+          // "I prayed" rests on this being `false`: the press is answered natively, the app is
+          // never opened, and the user stays where they were (D92). `true` would launch the app
           // and put the reward loop's own screen between them and a button that meant "done".
-          options: { opensAppToForeground: false },
+          // Only the Ramadan questions ask for it (D229): their answer is stored by the app.
+          options: { opensAppToForeground: action.opensApp === true },
         }))
       );
     },
