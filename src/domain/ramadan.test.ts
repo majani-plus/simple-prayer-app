@@ -6,6 +6,7 @@ import {
   ramadanDay,
   ramadanMoment,
   ramadanOffer,
+  ramadanRows,
   type RamadanDayMarks,
   type RamadanOfferInput,
   type RamadanTimes,
@@ -32,6 +33,10 @@ const NIGHT = times.isha.getTime();
 /** The card on a day, by its own dates; the instants are the same for every day here. */
 const card = (day: string, now: number, hijri = PLAIN, t = times) =>
   ramadanMoment(ramadanStanding(day, hijri), t, now);
+/** What the day adds to the list of prayers. */
+const rows = (day: string, now: number, hijri = PLAIN, t = times) =>
+  ramadanRows(ramadanStanding(day, hijri), t, now);
+const NO_ROWS = { iftar: null, taraweeh: false, suhoorEnds: null };
 
 describe('ramadanDay', () => {
   const FAST_DAY = { fasting: true, fastingTomorrow: true };
@@ -65,108 +70,110 @@ describe('ramadanDay', () => {
   });
 });
 
-describe('ramadanMoment, before Ramadan', () => {
-  it('counts down from two weeks before', () => {
+describe('before Ramadan', () => {
+  it('counts down from two weeks before, with nothing in the list', () => {
     expect(card('2027-01-24', NOON)).toBeNull();
-    expect(card('2027-01-25', NOON)).toEqual({ kind: 'countdown', days: 14 });
-    expect(card('2027-01-25', NIGHT)).toEqual({ kind: 'countdown', days: 14 });
-    expect(card('2027-02-07', NOON)).toEqual({ kind: 'countdown', days: 1 });
+    const soon = { kind: 'countdown', days: 14, asks: false };
+    expect(card('2027-01-25', NOON)).toEqual(soon);
+    expect(card('2027-01-25', NIGHT)).toEqual(soon);
+    expect(rows('2027-01-25', NIGHT)).toEqual(NO_ROWS);
+    expect(card('2027-02-07', NOON)).toEqual({ kind: 'countdown', days: 1, asks: false });
+    expect(rows('2027-02-07', NOON)).toEqual(NO_ROWS);
   });
 
-  it('asks on the evening before, beside the time suhoor ends', () => {
-    expect(card('2027-02-07', EVENING)).toMatchObject({
-      kind: 'meal',
-      meal: 'suhoor',
-      fast: false,
-      taraweeh: false,
-      asksStart: true,
-      note: null,
-    });
+  it('asks on the evening before, with the night’s Taraweeh and suhoor in the list', () => {
+    const asked = { kind: 'countdown', days: 1, asks: true };
+    expect(card('2027-02-07', EVENING)).toEqual(asked);
+    expect(rows('2027-02-07', EVENING)).toEqual({ ...NO_ROWS, suhoorEnds: times.nextFajr });
     // Still asked after midnight: the prayer day runs until Fajr.
-    expect(card('2027-02-07', times.nextFajr!.getTime() - 1)).toMatchObject({
-      asksStart: true,
-      taraweeh: true,
-    });
+    const late = times.nextFajr!.getTime() - 1;
+    expect(card('2027-02-07', late)).toEqual(asked);
+    expect(rows('2027-02-07', late)).toMatchObject({ iftar: null, taraweeh: true });
   });
 
-  it('after "Yes, tomorrow" says so once, with a way back', () => {
-    expect(card('2027-02-07', EVENING, set(FIRST))).toMatchObject({
-      meal: 'suhoor',
-      asksStart: false,
-      note: 'startsTomorrow',
+  it('after "Yes, tomorrow" stops asking and keeps the date in view', () => {
+    expect(card('2027-02-07', EVENING, set(FIRST))).toEqual({
+      kind: 'countdown',
+      days: 1,
+      asks: false,
     });
   });
 
   it('after "Not yet" goes back to the countdown, and tomorrow is an ordinary day', () => {
     const late = set('2027-02-09');
-    expect(card('2027-02-07', EVENING, late)).toEqual({ kind: 'countdown', days: 2 });
-    expect(card('2027-02-08', NOON, late)).toEqual({ kind: 'countdown', days: 1 });
+    expect(card('2027-02-07', EVENING, late)).toEqual({ kind: 'countdown', days: 2, asks: false });
+    expect(rows('2027-02-07', NIGHT, late)).toEqual(NO_ROWS);
+    expect(rows('2027-02-08', NOON, late)).toEqual(NO_ROWS);
     // The date is known now, so the next evening does not ask again.
-    expect(card('2027-02-08', EVENING, late)).toMatchObject({ meal: 'suhoor', asksStart: false });
-  });
-
-  it('keeps the countdown when the next Fajr cannot be computed', () => {
-    expect(card('2027-02-07', NIGHT, PLAIN, { ...times, nextFajr: null })).toEqual({
-      kind: 'countdown',
-      days: 1,
-    });
+    expect(card('2027-02-08', EVENING, late)).toMatchObject({ days: 1, asks: false });
+    expect(rows('2027-02-08', NIGHT, late)).toMatchObject({ taraweeh: true });
   });
 });
 
-describe('ramadanMoment, during Ramadan', () => {
-  it('names iftar, with the fast’s seal, until Maghrib', () => {
-    expect(card('2027-02-16', NOON)).toEqual({
-      kind: 'meal',
-      meal: 'iftar',
-      at: times.maghrib,
-      counting: true,
-      fast: true,
-      taraweeh: false,
-      asksStart: false,
-      note: null,
+describe('during Ramadan', () => {
+  it('names iftar by day and asks about the fast from iftar on', () => {
+    const iftar = { at: times.maghrib, asks: false, ifFasting: false };
+    expect(rows('2027-02-16', NOON)).toEqual({ ...NO_ROWS, iftar });
+    expect(rows('2027-02-16', EVENING).iftar).toEqual({ ...iftar, asks: true });
+    expect(rows('2027-02-16', times.nextFajr!.getTime() - 1).iftar).toEqual({
+      ...iftar,
+      asks: true,
     });
   });
 
   it('names the end of suhoor from Maghrib, and offers Taraweeh from Isha', () => {
-    expect(card('2027-02-16', EVENING)).toMatchObject({
-      meal: 'suhoor',
-      at: times.nextFajr,
-      fast: true,
+    expect(rows('2027-02-16', EVENING)).toMatchObject({
+      suhoorEnds: times.nextFajr,
       taraweeh: false,
     });
-    expect(card('2027-02-16', NIGHT - 1)).toMatchObject({ taraweeh: false });
-    expect(card('2027-02-16', NIGHT)).toMatchObject({ taraweeh: true });
+    expect(rows('2027-02-16', NIGHT - 1)).toMatchObject({ taraweeh: false });
+    expect(rows('2027-02-16', NIGHT)).toMatchObject({ taraweeh: true });
+  });
+
+  it('has no card on most days', () => {
+    for (const now of [NOON, EVENING, NIGHT]) expect(card('2027-02-16', now)).toBeNull();
   });
 
   it('says for three days that nobody confirmed the date, and never once it is set', () => {
     for (const day of ['2027-02-08', '2027-02-09', '2027-02-10']) {
-      expect(card(day, NOON)).toMatchObject({ note: 'expected' });
-      expect(card(day, NOON, set(FIRST))).toMatchObject({ note: null });
+      expect(card(day, NOON)).toEqual({ kind: 'note', note: 'expected' });
+      expect(card(day, NIGHT)).toEqual({ kind: 'note', note: 'expected' });
+      expect(card(day, NOON, set(FIRST))).toBeNull();
     }
-    expect(card('2027-02-11', NOON)).toMatchObject({ note: null });
+    expect(card('2027-02-11', NOON)).toBeNull();
   });
 
   it('starts at once when today or an earlier day is set as the first', () => {
-    expect(card('2027-02-07', NOON, set('2027-02-07'))).toMatchObject({
-      meal: 'iftar',
-      fast: true,
-    });
+    expect(rows('2027-02-07', NOON, set('2027-02-07')).iftar).not.toBeNull();
     expect(ramadanStanding('2027-02-10', set('2027-02-07')).number).toBe(4);
   });
 
   it('names no suhoor when the next Fajr cannot be computed', () => {
-    expect(card('2027-02-16', NIGHT, PLAIN, { ...times, nextFajr: null })).toMatchObject({
-      meal: 'iftar',
-      fast: true,
-      counting: false,
+    expect(rows('2027-02-16', NIGHT, PLAIN, { ...times, nextFajr: null })).toMatchObject({
+      iftar: { asks: true },
+      taraweeh: true,
+      suhoorEnds: null,
     });
   });
 });
 
-describe('ramadanMoment, the end', () => {
-  it('asks on the evening of day 29, not before Maghrib', () => {
-    expect(card(LAST, NOON)).toMatchObject({ kind: 'meal', meal: 'iftar' });
+describe('the end', () => {
+  it('asks on the evening of day 29, not before Maghrib, and the night waits for the answer', () => {
+    expect(card(LAST, NOON)).toBeNull();
     expect(card(LAST, EVENING)).toEqual({ kind: 'ended', suhoorEnds: times.nextFajr });
+    expect(rows(LAST, NIGHT)).toEqual({
+      ...NO_ROWS,
+      iftar: { at: times.maghrib, asks: true, ifFasting: false },
+    });
+  });
+
+  it('keeps iftar for whoever fasts on an unanswered day 30, and no night after it', () => {
+    expect(card('2027-03-09', NIGHT)).toEqual({ kind: 'unsure' });
+    expect(rows('2027-03-09', NIGHT)).toEqual({
+      ...NO_ROWS,
+      iftar: { at: times.maghrib, asks: true, ifFasting: true },
+    });
+    expect(rows('2027-03-10', NOON)).toEqual(NO_ROWS);
   });
 
   it.each(['2027-02-07', '2027-02-08', '2027-02-09'])(
@@ -188,26 +195,23 @@ describe('ramadanMoment, the end', () => {
 
   it('after "Yes, Eid" keeps the last fast markable, with a way back, then shows Eid for a day', () => {
     const eid = set(FIRST, '2027-03-09');
-    expect(card(LAST, NIGHT, eid)).toEqual({
-      kind: 'meal',
-      meal: 'iftar',
-      at: times.maghrib,
-      counting: false,
-      fast: true,
-      taraweeh: false,
-      asksStart: false,
-      note: 'eidTomorrow',
+    expect(card(LAST, NIGHT, eid)).toEqual({ kind: 'note', note: 'eidTomorrow' });
+    expect(rows(LAST, NIGHT, eid)).toEqual({
+      ...NO_ROWS,
+      iftar: { at: times.maghrib, asks: true, ifFasting: false },
     });
     expect(card('2027-03-09', NOON, eid)).toEqual({ kind: 'eid', canStillFast: true });
+    expect(rows('2027-03-09', NIGHT, eid)).toEqual(NO_ROWS);
     expect(card('2027-03-10', NOON, eid)).toBeNull();
   });
 
   it('after "One more fast" shows suhoor and Taraweeh, then day 30, then Eid', () => {
     const eid = set(FIRST, '2027-03-10');
-    expect(card(LAST, NIGHT, eid)).toMatchObject({ meal: 'suhoor', taraweeh: true, note: null });
-    expect(card('2027-03-09', NOON, eid)).toMatchObject({ meal: 'iftar', fast: true });
+    expect(card(LAST, NIGHT, eid)).toBeNull();
+    expect(rows(LAST, NIGHT, eid)).toMatchObject({ taraweeh: true, suhoorEnds: times.nextFajr });
+    expect(rows('2027-03-09', NOON, eid).iftar).toMatchObject({ ifFasting: false });
     // Nobody asks on the evening of day 30.
-    expect(card('2027-03-09', EVENING, eid)).toMatchObject({ meal: 'iftar', note: 'eidTomorrow' });
+    expect(card('2027-03-09', EVENING, eid)).toEqual({ kind: 'note', note: 'eidTomorrow' });
     expect(card('2027-03-10', NOON, eid)).toEqual({ kind: 'eid', canStillFast: false });
   });
 
@@ -220,7 +224,7 @@ describe('ramadanMoment, the end', () => {
 
   it('follows an Eid day after 28 or 31 fasts', () => {
     expect(card('2027-03-08', NOON, set(FIRST, '2027-03-08'))).toMatchObject({ kind: 'eid' });
-    expect(card('2027-03-10', NOON, set(FIRST, '2027-03-11'))).toMatchObject({ meal: 'iftar' });
+    expect(rows('2027-03-10', NOON, set(FIRST, '2027-03-11')).iftar).not.toBeNull();
   });
 });
 

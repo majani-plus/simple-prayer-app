@@ -431,6 +431,8 @@
       "kept": "You marked a fast on {{date}}. That day is now before Ramadan. The mark is kept, but it is not counted."
     },
     "ask": {
+      "fasted": "I fasted",
+      "notFasted": "Not fasting",
       "startTomorrow": "Does Ramadan start tomorrow?",
       "startToday": "Does Ramadan start today, {{weekday}}?",
       "yesTomorrow": "Yes, tomorrow",
@@ -449,12 +451,10 @@
     },
     "note": {
       "expected": "Day {{day}}. This is the expected date.",
-      "startsTomorrow": "Ramadan starts tomorrow.",
       "eidTomorrow": "Tomorrow is Eid."
     },
     "ended": {
       "day": "day {{day}}",
-      "over": "the fast has ended",
       "ifFasting": "if you are fasting"
     },
     "eid": {

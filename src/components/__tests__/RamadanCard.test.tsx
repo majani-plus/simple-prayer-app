@@ -8,7 +8,7 @@
 
 import { act, configure, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { RamadanCard, RamadanDayRows } from '../RamadanCard';
+import { IftarRow, RamadanCard, RamadanDayRows, SuhoorRow, TaraweehRow } from '../RamadanCard';
 import { initI18n } from '@/i18n';
 import { useRamadanStore } from '@/stores/ramadanStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -43,24 +43,27 @@ const TIMES = {
 };
 const at = (hour: number, minute = 0) => new Date(2027, 1, 16, hour, minute).getTime();
 
-async function card(asOf: number, props: { day?: string; isExempt?: boolean } = {}) {
-  jest.setSystemTime(asOf);
-  await render(cardAt(asOf, props));
-}
-
 const onSetFirstDay = jest.fn();
 const onFill = jest.fn();
-const cardAt = (asOf: number, props: { day?: string; isExempt?: boolean } = {}) => (
-  <RamadanCard
+const onNotFasting = jest.fn();
+
+const iftarAt = (asOf: number, props: { isExempt?: boolean; ifFasting?: boolean } = {}) => (
+  <IftarRow
     day={DAY}
-    times={TIMES}
-    asOf={asOf}
-    isExempt={false}
-    onSetFirstDay={onSetFirstDay}
-    onFill={onFill}
-    {...props}
+    iftar={{
+      at: TIMES.maghrib,
+      asks: asOf >= TIMES.maghrib.getTime(),
+      ifFasting: props.ifFasting ?? false,
+    }}
+    isExempt={props.isExempt ?? false}
+    onNotFasting={onNotFasting}
   />
 );
+
+async function iftar(asOf: number, props: Parameters<typeof iftarAt>[1] = {}) {
+  jest.setSystemTime(asOf);
+  await render(iftarAt(asOf, props));
+}
 
 const press = async (testID: string) => {
   await act(async () => {
@@ -95,6 +98,7 @@ beforeEach(() => {
   toggle.mockClear();
   onSetFirstDay.mockClear();
   onFill.mockClear();
+  onNotFasting.mockClear();
   useSettingsStore.getState().setRamadanDates(1448, { first: null, eid: null });
   useSettingsStore.getState().setRamadanMode('auto');
   useSettingsStore.getState().setTimeFormat('12h');
@@ -105,55 +109,99 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('RamadanCard', () => {
-  it('names the iftar time by day, with the fast to mark and no Taraweeh', async () => {
-    await card(at(13, 10));
+describe('IftarRow (D230)', () => {
+  it('names the time by day, and has nothing to answer yet', async () => {
+    await iftar(at(13, 10));
     expect(screen.getByText('Iftar')).toBeTruthy();
     expect(screen.getByText('5:20 pm')).toBeTruthy();
-    expect(screen.getByTestId('ramadan-card-countdown')).toBeTruthy();
-    expect(screen.getByTestId('ramadan-card-fast').props.accessibilityLabel).toBe(
-      'Fasted, not marked'
-    );
-    expect(screen.queryByTestId('ramadan-card-taraweeh')).toBeNull();
+    expect(screen.getByTestId('iftar-row-countdown')).toBeTruthy();
+    expect(screen.getByTestId('iftar-row-waiting')).toBeTruthy();
+    expect(screen.queryByText('I fasted')).toBeNull();
+    expect(screen.queryByText('Not fasting')).toBeNull();
   });
 
-  it('turns to suhoor at Maghrib and adds Taraweeh at Isha', async () => {
-    await card(at(17, 30));
-    expect(screen.getByText('Suhoor ends')).toBeTruthy();
-    expect(screen.getByText('5:35 am')).toBeTruthy();
-    expect(screen.queryByTestId('ramadan-card-taraweeh')).toBeNull();
-
-    await screen.rerender(cardAt(at(19)));
-    expect(screen.getByTestId('ramadan-card-taraweeh')).toBeTruthy();
-    expect(screen.getByTestId('ramadan-card-fast')).toBeTruthy();
-  });
-
-  it('marks with one tap and clears with one more', async () => {
-    await card(at(13));
-    await press('ramadan-card-fast');
+  it('asks from iftar, and "I fasted" becomes a seal that one tap clears', async () => {
+    await iftar(at(17, 20));
+    expect(screen.queryByTestId('iftar-row-countdown')).toBeNull();
+    expect(screen.getByText('Not fasting')).toBeTruthy();
+    await press('iftar-row-fast-yes');
     expect(toggle).toHaveBeenLastCalledWith(DAY, 'fast', expect.any(Function));
-    expect(screen.getByTestId('ramadan-card-fast').props.accessibilityLabel).toBe('Fasted, marked');
-    await press('ramadan-card-fast');
-    expect(screen.getByTestId('ramadan-card-fast').props.accessibilityLabel).toBe(
-      'Fasted, not marked'
-    );
+    expect(screen.queryByTestId('iftar-row-fast-yes')).toBeNull();
+    expect(screen.getByText('Fasted')).toBeTruthy();
+    expect(screen.getByTestId('iftar-row-seal').props.accessibilityLabel).toBe('Fasted, marked');
+    await press('iftar-row-seal');
+    expect(screen.getByTestId('iftar-row-fast-yes')).toBeTruthy();
+  });
+
+  it('opens the two choices for "Not fasting", and then says which it was', async () => {
+    await iftar(at(19));
+    await press('iftar-row-fast-no');
+    expect(onNotFasting).toHaveBeenCalled();
+    expect(toggle).not.toHaveBeenCalled();
+    await act(async () => void markNotFasting(DAY, 'owed'));
+    expect(screen.getByText('Not fasting · to make up later')).toBeTruthy();
+    expect(screen.queryByTestId('iftar-row-fast-yes')).toBeNull();
+  });
+
+  it('shows a "not fasting" from the menu before iftar too', async () => {
+    markNotFasting(DAY, 'notOwed');
+    await iftar(at(13));
+    expect(screen.getByText('Not fasting · not required')).toBeTruthy();
+    expect(screen.getByTestId('iftar-row-seal')).toBeTruthy();
   });
 
   it('asks nothing of an excused day', async () => {
-    await card(at(19), { isExempt: true });
-    const seal = screen.getByTestId('ramadan-card-fast');
-    expect(seal.props.accessibilityLabel).toBe('Not fasting, to make up later');
-    await press('ramadan-card-fast');
+    await iftar(at(19), { isExempt: true });
+    expect(screen.getByTestId('iftar-row-seal').props.accessibilityLabel).toBe(
+      'Not fasting, to make up later'
+    );
+    await press('iftar-row-seal');
     expect(toggle).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('ramadan-card-taraweeh')).toBeNull();
+    expect(screen.queryByTestId('iftar-row-fast-yes')).toBeNull();
   });
 
-  it('renders nothing on an ordinary day or with the setting off', async () => {
-    await card(at(13), { day: '2027-04-16' });
+  it('never turns a day that may be Eid into a fast to make up', async () => {
+    await iftar(at(19), { ifFasting: true });
+    expect(screen.getByText('if you are fasting')).toBeTruthy();
+    expect(screen.getByTestId('iftar-row-fast-yes')).toBeTruthy();
+    expect(screen.queryByTestId('iftar-row-fast-no')).toBeNull();
+  });
+});
+
+describe('the night’s rows (D230)', () => {
+  it('marks Taraweeh with one tap', async () => {
+    await render(<TaraweehRow day={DAY} />);
+    expect(screen.getByText('not marked')).toBeTruthy();
+    await press('ramadan-taraweeh-row-seal');
+    expect(toggle).toHaveBeenLastCalledWith(DAY, 'taraweeh', expect.any(Function));
+    expect(screen.getByText('marked')).toBeTruthy();
+  });
+
+  it('counts down to the end of suhoor', async () => {
+    jest.setSystemTime(at(19));
+    await render(<SuhoorRow at={TIMES.nextFajr} />);
+    expect(screen.getByText('Suhoor ends')).toBeTruthy();
+    expect(screen.getByText('5:35 am')).toBeTruthy();
+    expect(screen.getByTestId('suhoor-row-countdown')).toBeTruthy();
+  });
+});
+
+describe('RamadanCard', () => {
+  it('has nothing to say on most days of Ramadan, or with the setting off', async () => {
+    await cardOn(DAY, 13);
     expect(screen.toJSON()).toBeNull();
-    await act(async () => useSettingsStore.getState().setRamadanMode('off'));
-    await screen.rerender(cardAt(at(13)));
+    await cardOn(DAY, 19);
     expect(screen.toJSON()).toBeNull();
+    useSettingsStore.getState().setRamadanMode('off');
+    await cardOn('2027-02-07', 19);
+    expect(screen.toJSON()).toBeNull();
+  });
+
+  it('says in the first days that the date is only expected, with a way to change it', async () => {
+    await cardOn('2027-02-09', 13);
+    expect(screen.getByText('Day 2. This is the expected date.')).toBeTruthy();
+    await press('ramadan-card-change');
+    expect(onSetFirstDay).toHaveBeenCalled();
   });
 });
 
@@ -213,7 +261,6 @@ async function cardOn(day: string, hour: number, minute = 0) {
         nextFajr: new Date(year, month - 1, date + 1, 5, 35),
       }}
       asOf={asOf}
-      isExempt={false}
       onSetFirstDay={onSetFirstDay}
       onFill={onFill}
     />

@@ -21,7 +21,7 @@ import type { SealPickMeta } from '@/components/PrayerSeal';
 import { SunriseMarker } from '@/components/SunriseMarker';
 import { QadaCard } from '@/components/QadaCard';
 import { NotFastingSheet } from '@/components/NotFastingChoices';
-import { RamadanCard } from '@/components/RamadanCard';
+import { IftarRow, RamadanCard, SuhoorRow, TaraweehRow } from '@/components/RamadanCard';
 import { FillFastsSheet, FirstDaySheet, type FillKind } from '@/components/RamadanSheets';
 import { SealDismissBoundary } from '@/components/SealDismiss';
 import { TodayGlancePane } from '@/components/TodayGlancePane';
@@ -29,7 +29,7 @@ import { TodayHeader } from '@/components/TodayHeader';
 import { TwoPaneLayout } from '@/components/TwoPaneLayout';
 import { YesterdayCard } from '@/components/YesterdayCard';
 import { addDays, diffDays } from '@/domain/dates';
-import { fastDays } from '@/domain/ramadan';
+import { fastDays, ramadanRows } from '@/domain/ramadan';
 import { ramadanStanding } from '@/domain/ramadanDates';
 import { findOngoingPeriod } from '@/domain/exemptions';
 import { afterSheetDismissed } from '@/utils/sheetTransition';
@@ -505,34 +505,37 @@ export default function TodayScreen() {
     gap: spacing.lg,
   };
 
-  // From Isha the card sits under Isha's row, which it would push off a phone's screen (D221). Not
-  // on the two evenings that ask about tomorrow (D229): the question, and what was answered, stay
-  // where somebody who comes from its notification sees them.
-  const questionEvening = standing?.daysUntil === 1 || standing?.number === 29;
-  const ramadanUnderIsha = today.hasStarted('isha') && !questionEvening;
-
-  // Iftar, suhoor and the fast's seal (D220). Renders nothing outside Ramadan.
-  const ramadanCard = ready ? (
-    <RamadanCard
-      day={day}
-      times={{
+  const ramadanTimes = ready
+    ? {
         maghrib: times.times.maghrib,
         isha: times.times.isha,
         nextFajr: today.windows.find((window) => window.prayer === 'isha')?.end ?? null,
-      }}
-      asOf={today.asOf}
-      isExempt={today.isExempt}
-      onSetFirstDay={() => {
-        setSheet('firstDay');
-      }}
-      onFill={(kind) => {
-        // Opening it is the answer: the offer is made once.
-        if (standing !== null) setRamadanOfferSeen(kind, standing.year);
-        setFillKind(kind);
-        setSheet('fill');
-      }}
-    />
-  ) : null;
+      }
+    : null;
+  // Iftar, Taraweeh and the end of suhoor stand in the list where they fall in the day (D230).
+  const ramadan =
+    ramadanOn && standing !== null && ramadanTimes !== null
+      ? ramadanRows(standing, ramadanTimes, today.asOf)
+      : null;
+
+  // The countdown, the two questions and Eid (D229). Renders nothing on most days.
+  const ramadanCard =
+    ready && ramadanTimes !== null ? (
+      <RamadanCard
+        day={day}
+        times={ramadanTimes}
+        asOf={today.asOf}
+        onSetFirstDay={() => {
+          setSheet('firstDay');
+        }}
+        onFill={(kind) => {
+          // Opening it is the answer: the offer is made once.
+          if (standing !== null) setRamadanOfferSeen(kind, standing.year);
+          setFillKind(kind);
+          setSheet('fill');
+        }}
+      />
+    ) : null;
 
   /**
    * The reward loop, in one piece: header, hero, the five rows, yesterday, qada, footer.
@@ -637,7 +640,7 @@ export default function TodayScreen() {
         <View testID="prayer-rows" style={{ gap: ROW_GAP }}>
           {/* Above the prayers by day; under Isha once it starts, so the prayer that is due
               stays on screen (D221). */}
-          {ramadanUnderIsha ? null : ramadanCard}
+          {ramadanCard}
           {PRAYERS.map((prayer) => {
             const isNext = today.isNext(prayer);
             const isCurrent = today.isCurrent(prayer);
@@ -656,6 +659,16 @@ export default function TodayScreen() {
             const nameKey = prayerNameKey(prayer, day);
             return (
               <Fragment key={prayer}>
+                {prayer === 'maghrib' && ramadan !== null && ramadan.iftar !== null ? (
+                  <IftarRow
+                    day={day}
+                    iftar={ramadan.iftar}
+                    isExempt={today.isExempt}
+                    onNotFasting={() => {
+                      setSheet('notFasting');
+                    }}
+                  />
+                ) : null}
                 <PrayerRow
                   testID={`prayer-row-${prayer}`}
                   prayer={prayer}
@@ -698,8 +711,11 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
-                {prayer === 'isha' && ramadanUnderIsha ? ramadanCard : null}
-                {/* Islamic midnight closes the list (D216), the same rule with a moon. Only
+                {/* An excused night has no Taraweeh to mark. */}
+                {prayer === 'isha' && ramadan?.taraweeh === true && !today.isExempt ? (
+                  <TaraweehRow day={day} />
+                ) : null}
+                {/* Islamic midnight closes the prayers (D216), the same rule with a moon. Only
                       when it falls after Isha: at high latitudes in summer Isha can be later,
                       and a line above its own row would break the time order. The Isha
                       reminder uses the same test (`getIshaNudgeTimeFrom`). */}
@@ -710,6 +726,9 @@ export default function TodayScreen() {
                     kind="midnight"
                     time={times.times.middleOfTheNight}
                   />
+                ) : null}
+                {prayer === 'isha' && ramadan !== null && ramadan.suhoorEnds !== null ? (
+                  <SuhoorRow at={ramadan.suhoorEnds} />
                 ) : null}
               </Fragment>
             );

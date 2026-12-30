@@ -1402,56 +1402,69 @@ describe('Friday’s midday prayer (D75)', () => {
   });
 });
 
-describe('where the Ramadan card sits (D220, D221)', () => {
+describe('Ramadan in the list of prayers (D230)', () => {
   const RAMADAN_DAY = '2027-02-16';
   const order = () =>
     within(screen.getByTestId('prayer-rows'))
-      .getAllByTestId(/^(prayer-row-(fajr|maghrib|isha)|ramadan-card|midnight-marker)$/)
+      .getAllByTestId(
+        /^(prayer-row-(fajr|asr|maghrib|isha)|ramadan-card(-soon)?|iftar-row|ramadan-taraweeh-row|suhoor-row|midnight-marker)$/
+      )
       .map((node) => node.props.testID as string);
+  const startOf = (day: string, index: number) =>
+    getPrayerWindows(day, LOCATION, useSettingsStore.getState().calculation)[index].start.getTime();
+  const MINUTES = 60 * 1000;
 
   beforeEach(() => {
     mockRecord.current = unloggedDayRecord(RAMADAN_DAY);
     useRamadanStore.setState({ marks: {}, loadDay: jest.fn() });
   });
 
-  it('is above the prayers until Isha, then directly under Isha', async () => {
-    const isha = getPrayerWindows(
-      RAMADAN_DAY,
-      LOCATION,
-      useSettingsStore.getState().calculation
-    )[4].start.getTime();
+  it('puts iftar above Maghrib and asks about the fast only from then on', async () => {
+    const maghrib = startOf(RAMADAN_DAY, 3);
+    const day = ['prayer-row-fajr', 'prayer-row-asr', 'iftar-row', 'prayer-row-maghrib'];
 
-    await renderScreen(new Date(isha - 10 * 60 * 1000));
-    expect(order()).toEqual([
-      'ramadan-card',
-      'prayer-row-fajr',
-      'prayer-row-maghrib',
-      'prayer-row-isha',
-      'midnight-marker',
-    ]);
+    await renderScreen(new Date(maghrib - 10 * MINUTES));
+    expect(order()).toEqual([...day, 'prayer-row-isha', 'midnight-marker']);
+    expect(screen.queryByTestId('iftar-row-fast-yes')).toBeNull();
 
     await screen.unmount();
-    await renderScreen(new Date(isha + 10 * 60 * 1000));
-    expect(order()).toEqual([
-      'prayer-row-fajr',
-      'prayer-row-maghrib',
+    await renderScreen(new Date(maghrib + 10 * MINUTES));
+    expect(order()).toEqual([...day, 'prayer-row-isha', 'midnight-marker', 'suhoor-row']);
+    expect(screen.getByTestId('iftar-row-fast-yes')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('iftar-row-fast-no'));
+    expect(screen.getByTestId('not-fasting-choices-owed')).toBeTruthy();
+  });
+
+  it('adds Taraweeh after Isha and the end of suhoor last', async () => {
+    await renderScreen(new Date(startOf(RAMADAN_DAY, 4) + 10 * MINUTES));
+    expect(order().slice(-4)).toEqual([
       'prayer-row-isha',
-      'ramadan-card',
+      'ramadan-taraweeh-row',
       'midnight-marker',
+      'suhoor-row',
     ]);
   });
 
-  it('stays above the prayers on the evening that asks whether Ramadan starts tomorrow', async () => {
+  it('asks above the prayers on the evening before Ramadan', async () => {
     const eve = '2027-02-07';
     mockRecord.current = unloggedDayRecord(eve);
-    const isha = getPrayerWindows(
-      eve,
-      LOCATION,
-      useSettingsStore.getState().calculation
-    )[4].start.getTime();
-    await renderScreen(new Date(isha + 10 * 60 * 1000));
-    expect(order()[0]).toBe('ramadan-card');
+    await renderScreen(new Date(startOf(eve, 4) + 10 * MINUTES));
+    expect(order()[0]).toBe('ramadan-card-soon');
+    expect(order()).not.toContain('iftar-row');
     expect(screen.getByTestId('ramadan-card-start-yes')).toBeTruthy();
+  });
+
+  it('adds nothing with the setting off', async () => {
+    useSettingsStore.getState().setRamadanMode('off');
+    await renderScreen(new Date(startOf(RAMADAN_DAY, 4) + 10 * MINUTES));
+    expect(order()).toEqual([
+      'prayer-row-fajr',
+      'prayer-row-asr',
+      'prayer-row-maghrib',
+      'prayer-row-isha',
+      'midnight-marker',
+    ]);
+    useSettingsStore.getState().setRamadanMode('auto');
   });
 });
 

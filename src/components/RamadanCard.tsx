@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
@@ -19,7 +19,7 @@ import { PillButton } from './PillButton';
 import { SEAL_SIZE } from './PrayerSeal';
 import { PressableScale } from './PressableScale';
 import { addDays, todayDay } from '@/domain/dates';
-import { fastDays, ramadanMoment, type RamadanTimes } from '@/domain/ramadan';
+import { fastDays, ramadanMoment, type RamadanRows, type RamadanTimes } from '@/domain/ramadan';
 import { isRamadanDay } from '@/domain/ramadanDates';
 import type { PrayerDay, RamadanKind, RamadanOffer, RamadanStatus } from '@/domain/types';
 import { useDayName, useRamadanMarks, useRamadanStanding, useToggleFast } from '@/hooks/useRamadan';
@@ -39,21 +39,21 @@ import { formatTime } from '@/utils/formatTime';
 import { errorHaptic, markHaptic, tickHaptic } from '@/utils/haptics';
 
 /**
- * Ramadan on Today and in the History day sheet (D220, D229).
+ * Ramadan on Today and in the History day sheet (D220, D229, D230).
  *
- * {@link RamadanCard} is one card under the hero: the countdown before Ramadan, then when the fast
- * ends or when suhoor ends, with a seal for the fast and, from Isha, one for Taraweeh. It asks two
- * questions a year, on the evening before the expected first day and on the evening of day 29, and
- * goes on without an answer to either. {@link RamadanDayRows} are the same seals again, as rows on
- * a past day.
+ * {@link RamadanCard} is one card under the hero, there only while it has something to say: the
+ * countdown before Ramadan, a date nobody confirmed, Eid. It asks two questions a year, on the
+ * evening before the expected first day and on the evening of day 29, and goes on without an answer
+ * to either.
  *
- * Both render nothing when there is nothing to say, or with the setting off. An unmarked seal says "not marked"
- * and never "missed", on any day and in either tracking mode. A day not fasted is only ever the
- * person's own word (D223), or an excused day, whose fast is made up later.
+ * What a fasting day repeats is in the list of prayers, each in its own place: {@link IftarRow}
+ * above Maghrib, which asks about the fast once it is over, then {@link TaraweehRow} and
+ * {@link SuhoorRow} after Isha. {@link RamadanDayRows} are the marks again, as rows on a past day.
+ *
+ * All render nothing when there is nothing to say. An unmarked seal says "not marked" and never
+ * "missed", on any day and in either tracking mode. A day not fasted is only ever the person's own
+ * word (D223), or an excused day, whose fast is made up later.
  */
-
-/** Room for the longest seal word at the default text size, and no less than the seal. */
-const SEAL_COLUMN = 58;
 
 /** The day's stored marks, read once the database is ready. */
 function useMark(day: PrayerDay, kind: RamadanKind): RamadanStatus | undefined {
@@ -82,6 +82,8 @@ interface RamadanSealProps {
   /** Which day it is, said before the seal's own name where many stand together. */
   dayLabel?: string;
   size?: number;
+  /** The seal takes the place of the button that was just pressed, so it plays the bounce. */
+  arriving?: boolean;
   testID: string;
 }
 
@@ -97,6 +99,7 @@ export function RamadanSeal({
   isExempt,
   dayLabel,
   size = SEAL_SIZE,
+  arriving = false,
   testID,
 }: RamadanSealProps) {
   const { t } = useTranslation();
@@ -106,6 +109,19 @@ export function RamadanSeal({
   const toggleFast = useToggleFast();
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
+
+  // The prayer seal's own small bounce (D197).
+  const bounce = useCallback(() => {
+    pop.set(
+      withSequence(
+        withTiming(1.1, { duration: 70, easing: Easing.bezier(0.2, 0, 0, 1) }),
+        withSpring(1, { stiffness: 700, damping: 18, mass: 1 })
+      )
+    );
+  }, [pop]);
+  useEffect(() => {
+    if (arriving && !reduceMotion) bounce();
+  }, [arriving, reduceMotion, bounce]);
 
   const state = sealState(mark, isExempt);
   const resting = state === 'owed' || state === 'notOwed';
@@ -147,14 +163,7 @@ export function RamadanSeal({
     AccessibilityInfo.announceForAccessibility(
       t(marked ? 'ramadan.a11y.cleared' : 'ramadan.a11y.marked', { name })
     );
-    if (marked || reduceMotion) return;
-    // The prayer seal's own small bounce (D197).
-    pop.set(
-      withSequence(
-        withTiming(1.1, { duration: 70, easing: Easing.bezier(0.2, 0, 0, 1) }),
-        withSpring(1, { stiffness: 700, damping: 18, mass: 1 })
-      )
-    );
+    if (!marked && !reduceMotion) bounce();
   };
 
   return (
@@ -190,36 +199,11 @@ export function RamadanSeal({
   );
 }
 
-/** A seal with its word under it, for the card, where two can stand side by side. */
-function LabelledSeal(props: Omit<RamadanSealProps, 'mark'>) {
-  const { t } = useTranslation();
-  const mark = useMark(props.day, props.kind);
-  const state = sealState(mark, props.isExempt);
-  const resting = state === 'owed' || state === 'notOwed';
-  return (
-    <View style={styles.sealColumn}>
-      <RamadanSeal {...props} mark={mark} />
-      {/* Spoken by the seal itself. */}
-      <AppText
-        variant="tabLabel"
-        weight={600}
-        tone="muted"
-        numberOfLines={1}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      >
-        {t(resting ? 'ramadan.seal.notFasting' : `ramadan.seal.${props.kind}`)}
-      </AppText>
-    </View>
-  );
-}
-
 export interface RamadanCardProps {
   day: PrayerDay;
   times: RamadanTimes;
   /** The screen's own instant (`usePrayerDay().asOf`), which moves at Maghrib and at Isha. */
   asOf: number;
-  isExempt: boolean;
   /** Opens the first-day sheet. */
   onSetFirstDay: () => void;
   /** Opens the sheet that fills in several fasts. */
@@ -230,19 +214,17 @@ export interface RamadanCardProps {
 /**
  * The Ramadan card.
  *
- * @returns The card, or `null` on every instant that has nothing to do with Ramadan.
+ * @returns The card, or `null` when there is nothing to say or to ask, as on most days of Ramadan.
  */
 export function RamadanCard({
   day,
   times,
   asOf,
-  isExempt,
   onSetFirstDay,
   onFill,
   testID = 'ramadan-card',
 }: RamadanCardProps) {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
   const mode = useRamadanMode();
   const timeFormat = useTimeFormat();
   const standing = useRamadanStanding(day);
@@ -263,22 +245,34 @@ export function RamadanCard({
   const moment = ramadanMoment(standing, times, asOf);
 
   if (moment === null) {
-    if (offer?.kind !== 'after') return null;
+    if (offer === null) return null;
+    const { kind } = offer;
     return (
-      <Card testID={`${testID}-after`} border="mid" style={styles.stack}>
-        <Title
-          name={t('fasts.card.heading', { year: number(year) })}
-          arabicName={t('ramadan.arabic.ramadan')}
-        />
-        <AppText variant="caption" tone="muted" style={styles.caption}>
-          {t('ramadan.fill.after', { count: offer.fasted })}
-        </AppText>
+      <Card testID={`${testID}-${kind}`} border="mid" style={styles.stack}>
+        {offer.kind === 'after' ? (
+          <>
+            <Title
+              name={t('fasts.card.heading', { year: number(year) })}
+              arabicName={t('ramadan.arabic.ramadan')}
+            />
+            <AppText variant="caption" tone="muted" style={styles.caption}>
+              {t('ramadan.fill.after', { count: offer.fasted })}
+            </AppText>
+          </>
+        ) : (
+          <View>
+            <AppText variant="rowName" weight={600}>
+              {t('ramadan.fill.offer', { from: number(offer.from), to: number(offer.to) })}
+            </AppText>
+            <AppText variant="hint">{t('ramadan.fill.offerHint')}</AppText>
+          </View>
+        )}
         <TwoAnswers
           testID={`${testID}-fill`}
           yes={t('ramadan.fill.yes')}
           no={t('ramadan.fill.no')}
-          onYes={() => onFill('after')}
-          onNo={() => setRamadanOfferSeen('after', year)}
+          onYes={() => onFill(kind)}
+          onNo={() => setRamadanOfferSeen(kind, year)}
         />
       </Card>
     );
@@ -290,28 +284,59 @@ export function RamadanCard({
 
   if (moment.kind === 'countdown') {
     const { firstSet, first } = standing;
+    // Past midnight the first day is the one already on the clock, and only its name is right.
     const when =
-      moment.days === 1
-        ? t(firstSet ? 'ramadan.countdown.tomorrow' : 'ramadan.countdown.maybeTomorrow')
-        : t(firstSet ? 'ramadan.countdown.exact' : 'ramadan.countdown.about', {
-            count: moment.days,
-          });
+      afterMidnight && moment.days === 1
+        ? null
+        : moment.days === 1
+          ? t(firstSet ? 'ramadan.countdown.tomorrow' : 'ramadan.countdown.maybeTomorrow')
+          : t(firstSet ? 'ramadan.countdown.exact' : 'ramadan.countdown.about', {
+              count: moment.days,
+            });
     const date = t(firstSet ? 'ramadan.countdown.starts' : 'ramadan.countdown.expected', {
       date: dayName(first),
     });
     const name = t('ramadan.countdown.name');
+    if (moment.asks) {
+      return (
+        <Card testID={`${testID}-soon`} border="mid" style={styles.stack}>
+          <View accessible accessibilityRole="text" style={styles.text}>
+            <Title name={name} arabicName={t('ramadan.arabic.ramadan')} />
+            <AppText variant="caption" tone="muted">
+              {date}
+            </AppText>
+          </View>
+          <Hairline />
+          <AppText variant="rowName" weight={600}>
+            {afterMidnight
+              ? t('ramadan.ask.startToday', { weekday: dayName(tomorrow, 'weekday') })
+              : t('ramadan.ask.startTomorrow')}
+          </AppText>
+          <TwoAnswers
+            testID={`${testID}-start`}
+            yes={t(afterMidnight ? 'ramadan.ask.yesToday' : 'ramadan.ask.yesTomorrow')}
+            no={t('ramadan.ask.notYet')}
+            onYes={() => answer({ first: tomorrow })}
+            onNo={() => answer({ first: addDays(tomorrow, 1) })}
+          />
+          <AppText variant="hint">{t('ramadan.ask.startHint')}</AppText>
+        </Card>
+      );
+    }
     return (
       <Card testID={`${testID}-soon`} border="mid" style={[styles.card, styles.wrap]}>
         <View
           accessible
           accessibilityRole="text"
-          accessibilityLabel={`${name} ${when}. ${date}`}
+          accessibilityLabel={when === null ? `${name}. ${date}` : `${name} ${when}. ${date}`}
           style={styles.grow}
         >
           <Title name={name} arabicName={t('ramadan.arabic.ramadan')} />
-          <AppText variant="time" weight={700} tone="strong" style={styles.caption}>
-            {when}
-          </AppText>
+          {when === null ? null : (
+            <AppText variant="time" weight={700} tone="strong" style={styles.caption}>
+              {when}
+            </AppText>
+          )}
           <AppText variant="caption" tone="muted">
             {date}
           </AppText>
@@ -328,166 +353,239 @@ export function RamadanCard({
     );
   }
 
-  if (moment.kind === 'ended' || moment.kind === 'unsure') {
-    const ended = moment.kind === 'ended';
-    const eidDay = ended ? tomorrow : day;
-    const suhoorEnds = ended && moment.suhoorEnds !== null ? moment.suhoorEnds : null;
+  if (moment.kind === 'note') {
+    const { note } = moment;
     return (
-      <Card testID={`${testID}-${moment.kind}`} border="mid" style={styles.stack}>
-        <View style={styles.row}>
-          <View accessible accessibilityRole="text" style={styles.text}>
-            <Title
-              name={t(ended ? 'ramadan.countdown.name' : 'ramadan.iftar')}
-              arabicName={t(ended ? 'ramadan.arabic.ramadan' : 'ramadan.arabic.iftar')}
-            />
-            <View style={styles.line}>
-              <AppText variant="time" weight={700} tone="strong" style={styles.time}>
-                {ended
-                  ? t('ramadan.ended.day', { day: number(standing.number ?? 0) })
-                  : formatTime(moment.at, { timeFormat })}
-              </AppText>
-              <AppText variant="caption" color={colors.accent} style={styles.caption}>
-                {t(ended ? 'ramadan.ended.over' : 'ramadan.ended.ifFasting')}
-              </AppText>
-            </View>
-          </View>
-          {ended ? (
-            <View style={styles.seals}>
-              <LabelledSeal day={day} kind="fast" isExempt={isExempt} testID={`${testID}-fast`} />
-            </View>
-          ) : null}
-        </View>
-        <Hairline />
-        <AppText variant="rowName" weight={600}>
-          {!ended
-            ? t('ramadan.ask.eidToday')
-            : afterMidnight
-              ? t('ramadan.ask.eidTodayNamed', { weekday: dayName(eidDay, 'weekday') })
-              : t('ramadan.ask.eidTomorrow')}
+      <Card testID={testID} border="mid" style={[styles.row, styles.noteRow]}>
+        <AppText variant="caption" tone="muted" style={styles.grow}>
+          {t(`ramadan.note.${note}`, { day: number(standing.number ?? 0) })}
         </AppText>
-        <TwoAnswers
-          testID={`${testID}-eid`}
-          yes={t('ramadan.ask.yesEid')}
-          no={t(ended ? 'ramadan.ask.oneMore' : 'ramadan.ask.stillFasting')}
-          onYes={() => answer({ eid: eidDay })}
-          onNo={() => answer({ eid: addDays(eidDay, 1) })}
-        />
-        {!ended || suhoorEnds !== null ? (
-          <AppText variant="hint">
-            {suhoorEnds === null
-              ? t('ramadan.ask.lastDay')
-              : t(afterMidnight ? 'ramadan.ask.suhoorIfToday' : 'ramadan.ask.suhoorIf', {
-                  time: formatTime(suhoorEnds, { timeFormat }),
-                })}
+        <PressableScale
+          testID={`${testID}-change`}
+          accessibilityRole="button"
+          accessibilityLabel={t('ramadan.countdown.change')}
+          // The evening's Eid answer is taken back, and asked again; a date is chosen.
+          onPress={note === 'eidTomorrow' ? () => answer({ eid: null }) : onSetFirstDay}
+          style={styles.change}
+        >
+          <AppText variant="caption" weight={600} tone="accent" style={styles.caption}>
+            {t('ramadan.countdown.change')}
           </AppText>
-        ) : null}
+        </PressableScale>
       </Card>
     );
   }
 
-  const key = moment.meal === 'iftar' ? 'iftar' : 'suhoorEnds';
-  const name = t(`ramadan.${key}`);
-  const time = formatTime(moment.at, { timeFormat });
-  // Excused days owe no voluntary prayer a mark either; the fast's own seal says why.
-  const taraweeh = moment.taraweeh && !isExempt;
-  const { note } = moment;
-
-  const meal = (
-    <View style={styles.row}>
-      <View
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={t('ramadan.a11y.time', { name, time })}
-        style={styles.text}
-      >
-        <Title name={name} arabicName={t(`ramadan.arabic.${key}`)} />
-        <View style={styles.line}>
-          <AppText variant="time" weight={700} tone="strong" style={styles.time} numberOfLines={1}>
-            {time}
-          </AppText>
-          {moment.counting ? (
-            <LiveCountdown
-              testID={`${testID}-countdown`}
-              target={moment.at}
-              durationStyle="compact"
-              variant="caption"
-              color={colors.accent}
-              numberOfLines={1}
-              style={styles.caption}
-            />
-          ) : null}
-        </View>
+  const ended = moment.kind === 'ended';
+  const eidDay = ended ? tomorrow : day;
+  const suhoorEnds = ended ? moment.suhoorEnds : null;
+  return (
+    <Card testID={`${testID}-${moment.kind}`} border="mid" style={styles.stack}>
+      <View accessible accessibilityRole="text" style={styles.text}>
+        <Title name={t('ramadan.countdown.name')} arabicName={t('ramadan.arabic.ramadan')} />
+        <AppText variant="caption" tone="muted" style={styles.caption}>
+          {t('ramadan.ended.day', { day: number(standing.number ?? 0) })}
+        </AppText>
       </View>
-      <View style={styles.seals}>
-        {moment.fast ? (
-          <LabelledSeal day={day} kind="fast" isExempt={isExempt} testID={`${testID}-fast`} />
+      <Hairline />
+      <AppText variant="rowName" weight={600}>
+        {!ended
+          ? t('ramadan.ask.eidToday')
+          : afterMidnight
+            ? t('ramadan.ask.eidTodayNamed', { weekday: dayName(eidDay, 'weekday') })
+            : t('ramadan.ask.eidTomorrow')}
+      </AppText>
+      <TwoAnswers
+        testID={`${testID}-eid`}
+        yes={t('ramadan.ask.yesEid')}
+        no={t(ended ? 'ramadan.ask.oneMore' : 'ramadan.ask.stillFasting')}
+        onYes={() => answer({ eid: eidDay })}
+        onNo={() => answer({ eid: addDays(eidDay, 1) })}
+      />
+      {!ended || suhoorEnds !== null ? (
+        <AppText variant="hint">
+          {suhoorEnds === null
+            ? t('ramadan.ask.lastDay')
+            : t(afterMidnight ? 'ramadan.ask.suhoorIfToday' : 'ramadan.ask.suhoorIf', {
+                time: formatTime(suhoorEnds, { timeFormat }),
+              })}
+        </AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+/** A name and a time in the list of prayers, with the time still to go. */
+function TimeLine({
+  name,
+  arabicName,
+  at,
+  caption,
+  countdown,
+  testID,
+}: {
+  name: string;
+  arabicName: string;
+  at: Date;
+  /** Words beside the time, in place of the countdown when there is none. */
+  caption?: string;
+  countdown: boolean;
+  testID: string;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const time = formatTime(at, { timeFormat: useTimeFormat() });
+  const spoken = t('ramadan.a11y.time', { name, time });
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={caption === undefined ? spoken : `${spoken}. ${caption}`}
+      style={styles.text}
+    >
+      <Title name={name} arabicName={arabicName} />
+      <View style={styles.line}>
+        <AppText variant="time" tone="muted" style={styles.time} numberOfLines={1}>
+          {time}
+        </AppText>
+        {countdown ? (
+          <LiveCountdown
+            testID={`${testID}-countdown`}
+            target={at}
+            durationStyle="compact"
+            variant="caption"
+            color={colors.accent}
+            numberOfLines={1}
+            style={styles.caption}
+          />
         ) : null}
-        {taraweeh ? (
-          <LabelledSeal day={day} kind="taraweeh" isExempt={false} testID={`${testID}-taraweeh`} />
-        ) : null}
+        {caption === undefined ? null : (
+          <AppText variant="caption" tone="muted" style={styles.caption}>
+            {caption}
+          </AppText>
+        )}
       </View>
     </View>
   );
+}
+
+/**
+ * Iftar, just above Maghrib (D230). By day it is a time to look forward to, and nothing to answer.
+ * From iftar it asks about the fast, side by side: "I fasted" or "Not fasting". The answer takes
+ * the buttons' place as a seal, and a tap on the seal clears it.
+ *
+ * Nobody has to answer: the buttons are gone at the next Fajr and nothing is counted against
+ * anybody.
+ */
+export function IftarRow({
+  day,
+  iftar,
+  isExempt,
+  onNotFasting,
+  testID = 'iftar-row',
+}: {
+  day: PrayerDay;
+  iftar: NonNullable<RamadanRows['iftar']>;
+  /** An excused day: its fast is made up later, and there is nothing to answer. */
+  isExempt: boolean;
+  /** Opens the two choices: made up later, or not required. */
+  onNotFasting: () => void;
+  testID?: string;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const mark = useMark(day, 'fast');
+  const toggleFast = useToggleFast();
+  // The day the button was pressed for, so only that press plays the seal's bounce.
+  const [answered, setAnswered] = useState<PrayerDay | null>(null);
+  const state = sealState(mark, isExempt);
+  const { asks } = iftar;
+
+  const status =
+    state === 'unmarked'
+      ? iftar.ifFasting
+        ? t('ramadan.ended.ifFasting')
+        : undefined
+      : state === 'marked'
+        ? t('ramadan.seal.fast')
+        : `${t('ramadan.seal.notFasting')} · ${t(`ramadan.status.${state}`)}`;
 
   return (
-    <Card testID={testID} border="mid" style={styles.stack}>
-      {meal}
-      {moment.asksStart ? (
-        <>
-          <Hairline />
-          <AppText variant="rowName" weight={600}>
-            {afterMidnight
-              ? t('ramadan.ask.startToday', { weekday: dayName(tomorrow, 'weekday') })
-              : t('ramadan.ask.startTomorrow')}
-          </AppText>
-          <TwoAnswers
-            testID={`${testID}-start`}
-            yes={t(afterMidnight ? 'ramadan.ask.yesToday' : 'ramadan.ask.yesTomorrow')}
-            no={t('ramadan.ask.notYet')}
-            onYes={() => answer({ first: tomorrow })}
-            onNo={() => answer({ first: addDays(tomorrow, 1) })}
-          />
-          <AppText variant="hint">{t('ramadan.ask.startHint')}</AppText>
-        </>
-      ) : note !== null ? (
-        <>
-          <Hairline />
-          <View style={[styles.row, styles.noteRow]}>
-            <AppText variant="caption" tone="muted" style={styles.grow}>
-              {t(`ramadan.note.${note}`, { day: number(standing.number ?? 0) })}
-            </AppText>
-            <PressableScale
-              testID={`${testID}-change`}
-              accessibilityRole="button"
-              accessibilityLabel={t('ramadan.countdown.change')}
-              // The evening's Eid answer is taken back, and asked again; a date is chosen.
-              onPress={note === 'eidTomorrow' ? () => answer({ eid: null }) : onSetFirstDay}
-              style={styles.change}
+    <Card testID={testID} variant="quiet" border={asks ? 'mid' : undefined} style={styles.stack}>
+      <View style={styles.row}>
+        <TimeLine
+          testID={testID}
+          name={t('ramadan.iftar')}
+          arabicName={t('ramadan.arabic.iftar')}
+          at={iftar.at}
+          countdown={!asks}
+          caption={status}
+        />
+        <View style={styles.trailing}>
+          {state !== 'unmarked' ? (
+            <RamadanSeal
+              day={day}
+              kind="fast"
+              mark={mark}
+              isExempt={isExempt}
+              arriving={answered === day}
+              testID={`${testID}-seal`}
+            />
+          ) : asks ? null : (
+            // The dormant ring of a prayer whose time has not come. The time beside it says why.
+            <View
+              testID={`${testID}-waiting`}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[styles.face, styles.waiting, { borderColor: colors.borderMid }]}
             >
-              <AppText variant="caption" weight={600} tone="accent" style={styles.caption}>
-                {t('ramadan.countdown.change')}
-              </AppText>
-            </PressableScale>
-          </View>
-        </>
-      ) : offer?.kind === 'during' ? (
-        <>
-          <Hairline />
-          <View>
-            <AppText variant="rowName" weight={600}>
-              {t('ramadan.fill.offer', { from: number(offer.from), to: number(offer.to) })}
-            </AppText>
-            <AppText variant="hint">{t('ramadan.fill.offerHint')}</AppText>
-          </View>
-          <TwoAnswers
-            testID={`${testID}-fill`}
-            yes={t('ramadan.fill.yes')}
-            no={t('ramadan.fill.no')}
-            onYes={() => onFill('during')}
-            onNo={() => setRamadanOfferSeen('during', year)}
-          />
-        </>
+              <Icon name="circle" size={10} color={colors.soft} />
+            </View>
+          )}
+        </View>
+      </View>
+      {asks && state === 'unmarked' ? (
+        <TwoAnswers
+          testID={`${testID}-fast`}
+          yes={t('ramadan.ask.fasted')}
+          no={t('ramadan.ask.notFasted')}
+          onYes={() => {
+            if (!toggleFast(day)) return;
+            setAnswered(day);
+            markHaptic();
+            AccessibilityInfo.announceForAccessibility(
+              t('ramadan.a11y.marked', { name: t('ramadan.seal.fast') })
+            );
+          }}
+          // On an unanswered day 30 the other answer is Eid, which the card above asks: a day that
+          // may be Eid must not become a fast to make up.
+          onNo={iftar.ifFasting ? undefined : onNotFasting}
+        />
       ) : null}
+    </Card>
+  );
+}
+
+/** Taraweeh, under Isha on a night before a fast. */
+export function TaraweehRow({ day }: { day: PrayerDay }) {
+  const mark = useMark(day, 'taraweeh');
+  return (
+    <SealRow day={day} kind="taraweeh" mark={mark} isExempt={false} testID="ramadan-taraweeh-row" />
+  );
+}
+
+/** The end of suhoor, the last line of a night before a fast. */
+export function SuhoorRow({ at, testID = 'suhoor-row' }: { at: Date; testID?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Card testID={testID} variant="quiet" style={styles.card}>
+      <TimeLine
+        testID={testID}
+        name={t('ramadan.suhoorEnds')}
+        arabicName={t('ramadan.arabic.suhoorEnds')}
+        at={at}
+        countdown
+      />
     </Card>
   );
 }
@@ -562,7 +660,8 @@ function TwoAnswers({
   yes: string;
   no: string;
   onYes: () => void;
-  onNo: () => void;
+  /** Absent: there is only one answer to give here. */
+  onNo?: () => void;
   testID: string;
 }) {
   return (
@@ -574,7 +673,9 @@ function TwoAnswers({
         onPress={onYes}
         style={styles.answer}
       />
-      <PillButton testID={`${testID}-no`} label={no} onPress={onNo} style={styles.answer} />
+      {onNo === undefined ? null : (
+        <PillButton testID={`${testID}-no`} label={no} onPress={onNo} style={styles.answer} />
+      )}
     </View>
   );
 }
@@ -699,7 +800,9 @@ const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   centred: { alignItems: 'center', gap: 2, paddingVertical: spacing.md },
   grow: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 1 },
-  noteRow: { justifyContent: 'space-between' },
+  noteRow: { justifyContent: 'space-between', paddingVertical: 6, paddingHorizontal: 14 },
+  trailing: { marginStart: 'auto' },
+  waiting: { width: SEAL_SIZE, height: SEAL_SIZE, borderWidth: 1 },
   change: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   answer: { flexGrow: 1, flexBasis: '40%' },
@@ -707,17 +810,8 @@ const styles = StyleSheet.create({
   text: { flexShrink: 1, minWidth: 0, gap: 1 },
   // Wraps rather than truncates: large text puts the countdown on a line of its own.
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.sm },
-  time: { fontSize: typeScale.rowTimeNext },
+  time: { fontSize: typeScale.rowTimeQuiet },
   caption: { fontSize: typeScale.rowCaption },
-  // The seal column is wider than the seal, so pull it out by the difference: the fast's seal
-  // then stands on the same vertical line as the five below it.
-  seals: {
-    flexDirection: 'row',
-    marginStart: 'auto',
-    marginEnd: -(SEAL_COLUMN - SEAL_SIZE) / 2,
-    gap: 2,
-  },
-  sealColumn: { minWidth: SEAL_COLUMN, alignItems: 'center', gap: 4 },
   // The made-up action's metrics, which sits under the prayer rows above this one.
   quietAction: {
     flexDirection: 'row',

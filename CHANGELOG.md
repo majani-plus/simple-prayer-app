@@ -23,6 +23,9 @@ would recognise, not commit subjects.
 
 ### Changed
 
+- **The fast is now marked at iftar.** Iftar has its own place in the list, just above Maghrib. When
+  it is time, tap "I fasted" or "Not fasting". Taraweeh and the end of suhoor come after Isha.
+
 ### Fixed
 
 ## [1.10.1] - 2026-12-29

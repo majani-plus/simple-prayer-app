@@ -431,6 +431,8 @@
       "kept": "{{date}} günü oruç işaretledin. O gün artık Ramazan’dan önce. İşaretin duruyor ama sayılmıyor."
     },
     "ask": {
+      "fasted": "Oruç tuttum",
+      "notFasted": "Tutmadım",
       "startTomorrow": "Ramazan yarın mı başlıyor?",
       "startToday": "Ramazan bugün mü başlıyor, {{weekday}}?",
       "yesTomorrow": "Evet, yarın",
@@ -449,12 +451,10 @@
     },
     "note": {
       "expected": "{{day}}. gün. Bu, beklenen tarih.",
-      "startsTomorrow": "Ramazan yarın başlıyor.",
       "eidTomorrow": "Yarın bayram."
     },
     "ended": {
       "day": "{{day}}. gün",
-      "over": "oruç bitti",
       "ifFasting": "oruçluysan"
     },
     "eid": {

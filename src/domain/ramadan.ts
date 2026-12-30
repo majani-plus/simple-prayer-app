@@ -1,5 +1,6 @@
 /**
- * Ramadan mode (D220, D229): what the Ramadan card says at an instant, and what the marks add up to.
+ * Ramadan mode (D220, D229, D230): what Today's list and the Ramadan card hold at an instant, and
+ * what the marks add up to.
  *
  * **There is no new day-boundary logic here.** A prayer day runs Fajr → next Fajr and a fast also
  * starts at Fajr, so the fast of prayer day D is simply D's. The night *before* a fast belongs to
@@ -60,7 +61,7 @@ export function ramadanDay(day: PrayerDay, hijri: HijriSettings, mode: RamadanMo
   return fasting || fastingTomorrow ? { fasting, fastingTomorrow } : NOT_RAMADAN;
 }
 
-/** The instants of a prayer day the card needs. */
+/** The instants of a prayer day that Ramadan needs. */
 export interface RamadanTimes {
   maghrib: Date;
   isha: Date;
@@ -68,36 +69,69 @@ export interface RamadanTimes {
   nextFajr: Date | null;
 }
 
-/** The card with a time on it: iftar by day, the end of suhoor by night. */
-export interface RamadanMeal {
-  kind: 'meal';
-  /** Which time the card names. */
-  meal: 'iftar' | 'suhoor';
-  at: Date;
-  /** Whether `at` is still ahead, so a countdown makes sense. */
-  counting: boolean;
-  /** Whether the fast's seal is offered: any time on a fasting day. */
-  fast: boolean;
-  /** Whether the Taraweeh seal is offered: from Isha, on a night before a fast. */
+/** What Ramadan adds to the day's list of prayers, each in its own place in time (D230). */
+export interface RamadanRows {
+  /** Just above Maghrib, on a day that may be a fast. */
+  iftar: {
+    at: Date;
+    /** From iftar until the next Fajr the row asks about the fast; before it, there is no answer. */
+    asks: boolean;
+    /** Day 30 with no Eid day set: the time is for whoever is fasting. */
+    ifFasting: boolean;
+  } | null;
+  /** Under Isha once it has started, on a night before a fast. */
   taraweeh: boolean;
-  /** The evening before an expected first day: "Does Ramadan start tomorrow?" */
-  asksStart: boolean;
-  /**
-   * One quiet line with a way to change the date: the first three days of a date nobody confirmed,
-   * and the evening after somebody answered, so that a wrong tap can be taken back.
-   */
-  note: 'expected' | 'startsTomorrow' | 'eidTomorrow' | null;
+  /** The last line of the list, from Maghrib, on a night before a fast. */
+  suhoorEnds: Date | null;
 }
 
-/** What the Ramadan card shows. */
+/** Whether `standing`'s day is the last fast, as far as the dates say. */
+function isLastFast({ number, first, eid }: RamadanStanding): boolean {
+  return number !== null && addDays(first, number) >= eid;
+}
+
+/**
+ * The rows Ramadan adds to Today's list.
+ *
+ * On the evening of day 29 with no Eid day set the night's two rows wait for the answer: nobody
+ * knows yet whether tomorrow is a fast.
+ *
+ * @param now - Epoch ms.
+ */
+export function ramadanRows(
+  standing: RamadanStanding,
+  times: RamadanTimes,
+  now: number
+): RamadanRows {
+  const { number, daysUntil, isEid, unsure, asksEid } = standing;
+  const evening = now >= times.maghrib.getTime();
+  const fastTomorrow =
+    daysUntil === 1 || (number !== null && !unsure && !asksEid && !isLastFast(standing));
+  const night = evening && fastTomorrow;
+  return {
+    iftar:
+      number === null || isEid ? null : { at: times.maghrib, asks: evening, ifFasting: unsure },
+    taraweeh: night && now >= times.isha.getTime(),
+    suhoorEnds: night ? times.nextFajr : null,
+  };
+}
+
+/** What the Ramadan card says. The times and the marks are in the list ({@link ramadanRows}). */
 export type RamadanMoment =
-  /** The two weeks before: how long to go, and a way to set the date. */
-  | { kind: 'countdown'; days: number }
-  | RamadanMeal
+  /**
+   * The two weeks before: how long to go, and a way to set the date. `asks` on the evening before
+   * an expected first day: "Does Ramadan start tomorrow?"
+   */
+  | { kind: 'countdown'; days: number; asks: boolean }
+  /**
+   * One quiet line with a way to change the date: the first three days of a date nobody confirmed,
+   * and the evening after "Yes, Eid", so that a wrong tap can be taken back.
+   */
+  | { kind: 'note'; note: 'expected' | 'eidTomorrow' }
   /** The evening of day 29 with no Eid day set: "Is tomorrow Eid?" */
   | { kind: 'ended'; suhoorEnds: Date | null }
   /** Day 30 with no Eid day set: "Is today Eid?" */
-  | { kind: 'unsure'; at: Date }
+  | { kind: 'unsure' }
   /** Eid, for one day, because the person said so. */
   | { kind: 'eid'; canStillFast: boolean };
 
@@ -108,7 +142,7 @@ const EXPECTED_NOTE_DAYS = 3;
  * @param standing - The day, from {@link ramadanStanding}.
  * @param times - The prayer day's instants.
  * @param now - Epoch ms.
- * @returns The card's content, or `null` when there is no card at this instant.
+ * @returns The card's content, or `null` when there is nothing to say or ask, as on most fasts.
  */
 export function ramadanMoment(
   standing: RamadanStanding,
@@ -117,47 +151,23 @@ export function ramadanMoment(
 ): RamadanMoment | null {
   const { number, daysUntil } = standing;
   const evening = now >= times.maghrib.getTime();
-  const lastFast = number !== null && addDays(standing.first, number) >= standing.eid;
 
   if (standing.isEid) {
     const fasts = diffDays(standing.first, standing.eid);
     return { kind: 'eid', canStillFast: fasts < LONG_MONTH };
   }
-  if (standing.unsure) return { kind: 'unsure', at: times.maghrib };
+  if (standing.unsure) return { kind: 'unsure' };
   if (evening && standing.asksEid) return { kind: 'ended', suhoorEnds: times.nextFajr };
-
-  const fastTomorrow = daysUntil === 1 || (number !== null && !lastFast);
-  if (evening && fastTomorrow && times.nextFajr !== null) {
-    return {
-      kind: 'meal',
-      meal: 'suhoor',
-      at: times.nextFajr,
-      counting: times.nextFajr.getTime() > now,
-      fast: number !== null,
-      taraweeh: now >= times.isha.getTime(),
-      asksStart: standing.asksStart,
-      note: daysUntil === 1 && standing.firstSet ? 'startsTomorrow' : null,
-    };
+  if (daysUntil !== null) {
+    return { kind: 'countdown', days: daysUntil, asks: evening && standing.asksStart };
   }
-  if (daysUntil !== null) return { kind: 'countdown', days: daysUntil };
-  // Fajr to Maghrib, and the last evening of all: the fast can still be marked until Fajr, but
-  // there is no suhoor to name, so the card keeps the iftar time without a countdown.
   if (number === null) return null;
-  return {
-    kind: 'meal',
-    meal: 'iftar',
-    at: times.maghrib,
-    counting: times.maghrib.getTime() > now,
-    fast: true,
-    taraweeh: false,
-    asksStart: false,
-    note:
-      evening && lastFast && standing.eidSet
-        ? 'eidTomorrow'
-        : !standing.firstSet && number <= EXPECTED_NOTE_DAYS
-          ? 'expected'
-          : null,
-  };
+  if (evening && standing.eidSet && isLastFast(standing)) {
+    return { kind: 'note', note: 'eidTomorrow' };
+  }
+  return !standing.firstSet && number <= EXPECTED_NOTE_DAYS
+    ? { kind: 'note', note: 'expected' }
+    : null;
 }
 
 // ---------------------------------------------------------------------------
