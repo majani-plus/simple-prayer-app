@@ -99,6 +99,50 @@ The app and its relay are open source. Anyone can read the code.
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
+### App Store — What's New (1.11.0)
+
+```
+• A countdown to Ramadan starts two weeks before.
+• You can set the first day of Ramadan and the day of Eid. The app asks you the evening before.
+• Iftar now has its own place in the list, just above Maghrib. When it is time, tap once to mark your fast.
+• You can fill in fasts you did not mark. History has the whole month.
+• Fasts to make up are now on the same screen as prayers to make up.
+• VoiceOver can now reach the choices in every sheet that opens from the bottom.
+```
+
+Arabic:
+
+```
+• عدّ تنازلي لرمضان يبدأ قبله بأسبوعين.
+• يمكنك تحديد أول يوم في رمضان ويوم العيد. ويسألك التطبيق في الليلة السابقة.
+• أصبح للإفطار مكانه في القائمة، فوق المغرب مباشرة. وعند الإفطار، نقرة واحدة تسجّل صيامك.
+• يمكنك تسجيل أيام صيام لم تسجّلها من قبل. وفي «السجلّ» الشهر كاملًا.
+• أصبح قضاء الصيام وقضاء الصلاة في شاشة واحدة.
+• يصل VoiceOver الآن إلى الخيارات في كل نافذة تفتح من أسفل الشاشة.
+```
+
+Turkish:
+
+```
+• Ramazan’a iki hafta kala geri sayım başlıyor.
+• Ramazan’ın ilk gününü ve bayramı seçebilirsin. Uygulama bir akşam önce sorar.
+• İftarın artık listede kendi yeri var, akşam namazının hemen üstünde. Vakti gelince orucunu tek dokunuşla işaretle.
+• İşaretlemediğin oruçları sonradan doldurabilirsin. Geçmiş’te bütün ay var.
+• Kaza oruçları artık kaza namazlarıyla aynı ekranda.
+• VoiceOver artık alttan açılan her penceredeki seçeneklere ulaşabiliyor.
+```
+
+Urdu:
+
+```
+• رمضان سے دو ہفتے پہلے دنوں کی گنتی شروع ہوتی ہے۔
+• آپ رمضان کا پہلا دن اور عید کا دن چن سکتے ہیں۔ ایپ ایک شام پہلے پوچھتی ہے۔
+• افطار کی اب فہرست میں اپنی جگہ ہے، مغرب کے ٹھیک اوپر۔ وقت ہونے پر ایک بار دبا کر روزہ درج کریں۔
+• جو روزے درج نہیں ہوئے، وہ آپ بعد میں درج کر سکتے ہیں۔ ریکارڈ میں پورا مہینہ ہے۔
+• قضا روزے اب قضا نمازوں والی اسکرین پر ہیں۔
+• VoiceOver اب نیچے سے کھلنے والی ہر ونڈو کے انتخاب تک پہنچتا ہے۔
+```
+
 ### App Store — What's New (1.10.0)
 
 ```
