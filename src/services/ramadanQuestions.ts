@@ -12,7 +12,8 @@
 import { isValidDay, parseDay } from '../domain/dates';
 import type { RamadanQuestion } from '../domain/ramadanQuestions';
 import type { RamadanDates } from '../domain/types';
-import { formatDate } from '../i18n/numerals';
+import { SHORT_MONTH } from '../domain/ramadanDates';
+import { formatDate, formatNumber } from '../i18n/numerals';
 
 export const RAMADAN_QUESTION_PREFIX = 'ramadan-question';
 export const RAMADAN_CHANNEL_ID = 'ramadan-dates';
@@ -58,7 +59,9 @@ export function ramadanQuestionContent(
   if (question.kind === 'eid') {
     return {
       title: translate('notifications.ramadan.eidTitle'),
-      body: translate('notifications.ramadan.eidBody'),
+      body: translate('notifications.ramadan.eidBody', {
+        short: formatNumber(SHORT_MONTH, locale),
+      }),
       categoryId: RAMADAN_EID_CATEGORY_ID,
     };
   }

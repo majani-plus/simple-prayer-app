@@ -55,6 +55,8 @@ interface ModalProps {
   /** The sheet container's own style, as the real library applies it. */
   style?: StyleProp<ViewStyle>;
   onDismiss?: () => void;
+  /** On by default, as in the real library: one element that hides what is inside it on iOS. */
+  accessible?: boolean | null;
 }
 
 /** The methods `components/BottomSheet` drives the sheet with. */
@@ -77,7 +79,15 @@ export function BottomSheetModalProvider({ children }: PropsWithChildren) {
  */
 export const BottomSheetModal = forwardRef<BottomSheetModalMethods, ModalProps>(
   function BottomSheetModal(
-    { children, backdropComponent, handleComponent, backgroundStyle, style, onDismiss },
+    {
+      children,
+      backdropComponent,
+      handleComponent,
+      backgroundStyle,
+      style,
+      onDismiss,
+      accessible = true,
+    },
     ref
   ) {
     const [presented, setPresented] = useState(false);
@@ -113,7 +123,7 @@ export const BottomSheetModal = forwardRef<BottomSheetModalMethods, ModalProps>(
         {backdropComponent?.({ ...slots, style: StyleSheet.absoluteFill })}
         <View style={backgroundStyle} />
         {handleComponent?.(slots)}
-        {children}
+        <View accessible={accessible ?? undefined}>{children}</View>
       </View>
     );
   }

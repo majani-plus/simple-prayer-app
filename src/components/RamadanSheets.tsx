@@ -76,7 +76,9 @@ export function FirstDaySheet({
   const [picked, pick] = useChoice(visible);
 
   const ramadan = ramadanOf(year, calculation);
-  const { expectedFirst, firstSet } = ramadan;
+  const { expectedFirst, firstSet, eidSet } = ramadan;
+  // Setting Eid stores the first day with it, so there "the expected date" may be what is stored.
+  const canUseExpected = firstSet && !(eidSet && ramadan.first === expectedFirst);
   const selected = picked ?? ramadan.first;
   const choices = firstDayChoices(year, calculation);
   // A fast marked on a day this choice leaves before Ramadan. It stays where it is, and says so.
@@ -118,10 +120,23 @@ export function FirstDaySheet({
                   },
                 ]}
               >
-                <AppText variant="hint" italic={false} color={color} numberOfLines={1}>
+                <AppText
+                  variant="hint"
+                  italic={false}
+                  color={color}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.3}
+                >
                   {formatDate(parseDay(day), i18n.language, { weekday: 'short' })}
                 </AppText>
-                <AppText variant="rowName" weight={700} color={color} tabularNums>
+                <AppText
+                  variant="rowName"
+                  weight={700}
+                  color={color}
+                  tabularNums
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.6}
+                >
                   {formatNumber(Number(day.slice(8)), i18n.language)}
                 </AppText>
                 {/* The check is drawn for every day so that choosing one never moves the row.
@@ -133,7 +148,14 @@ export function FirstDaySheet({
               {/* The day's own label has already said it. */}
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {labels.map((label) => (
-                  <AppText key={label} variant="hint" tone="muted" style={styles.centred}>
+                  <AppText
+                    key={label}
+                    variant="hint"
+                    tone="muted"
+                    // A fifth of the sheet: larger, the word would break. The day is named below.
+                    maxFontSizeMultiplier={1.2}
+                    style={styles.centred}
+                  >
                     {label}
                   </AppText>
                 ))}
@@ -162,7 +184,7 @@ export function FirstDaySheet({
             onSaved(selected);
           }}
         />
-        {firstSet ? (
+        {canUseExpected ? (
           <PillButton
             testID={`${testID}-use-expected`}
             label={t('ramadan.firstDay.useExpected')}
@@ -192,8 +214,9 @@ export function EidSheet({
   onClose,
   testID = 'eid-sheet',
 }: Omit<DateSheetProps, 'today'> & { testID?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const number = (value: number) => formatNumber(value, i18n.language);
   const dayName = useDayName();
   const calculation = useCalculationSettings();
   const { setRamadanDates } = useSettingsActions();
@@ -206,7 +229,7 @@ export function EidSheet({
   return (
     <SheetShell visible={visible} title={t('ramadan.eid.title')} onClose={onClose} testID={testID}>
       <AppText variant="caption" tone="muted">
-        {t('ramadan.eid.body')}
+        {t('ramadan.eid.body', { short: number(SHORT_MONTH) })}
       </AppText>
       <View style={styles.list} accessibilityRole="radiogroup">
         {eidChoices(year, calculation).map((day) => {
@@ -238,7 +261,9 @@ export function EidSheet({
         })}
       </View>
       {fasts === null || fasts === SHORT_MONTH || fasts === LONG_MONTH ? null : (
-        <InfoNote testID={`${testID}-unusual`}>{t('ramadan.eid.unusual')}</InfoNote>
+        <InfoNote testID={`${testID}-unusual`}>
+          {t('ramadan.eid.unusual', { short: number(SHORT_MONTH), long: number(LONG_MONTH) })}
+        </InfoNote>
       )}
       <View style={styles.actions}>
         {selected === null ? null : (

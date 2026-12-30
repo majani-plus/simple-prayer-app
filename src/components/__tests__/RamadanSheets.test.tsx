@@ -31,7 +31,10 @@ const press = async (testID: string) => {
 };
 const toggle = jest.fn((day: string) => {
   useRamadanStore.setState((state) => ({
-    marks: { ...state.marks, [day]: { fast: state.marks[day]?.fast === undefined ? 'done' : undefined } },
+    marks: {
+      ...state.marks,
+      [day]: { fast: state.marks[day]?.fast === undefined ? 'done' : undefined },
+    },
   }));
   return true;
 });
@@ -82,6 +85,17 @@ describe('FirstDaySheet', () => {
     await press('first-day-sheet-use-expected');
     expect(dates()).toBeUndefined();
   });
+
+  it('does not offer the expected date when setting Eid has stored that same day', async () => {
+    useSettingsStore.getState().setRamadanDates(1448, { eid: '2027-03-10' });
+    await open('2027-02-10');
+    expect(screen.queryByTestId('first-day-sheet-use-expected')).toBeNull();
+    await screen.unmount();
+    useSettingsStore.getState().setRamadanDates(1448, { first: '2027-02-09' });
+    await open('2027-02-10');
+    await press('first-day-sheet-use-expected');
+    expect(dates()?.first).toBe('2027-02-08');
+  });
 });
 
 describe('EidSheet', () => {
@@ -103,9 +117,7 @@ describe('FillFastsSheet', () => {
     await render(
       <FillFastsSheet visible kind="first" year={1448} today="2027-02-10" onClose={jest.fn()} />
     );
-    expect(
-      screen.getByText('Ramadan started on Sunday, February 7. Today is day 4.')
-    ).toBeTruthy();
+    expect(screen.getByText('Ramadan started on Sunday, February 7. Today is day 4.')).toBeTruthy();
     expect(screen.queryByTestId('fill-fasts-sheet-grid-4')).toBeNull();
     expect(screen.getByTestId('fill-fasts-sheet-grid-1').props.accessibilityLabel).toBe(
       'Day 1, Sunday, February 7, Fasted, not marked'
@@ -122,7 +134,11 @@ describe('FillFastsSheet', () => {
       <FillFastsSheet visible kind="during" year={1448} today="2027-02-13" onClose={jest.fn()} />
     );
     await press('fill-fasts-sheet-all');
-    expect(toggle.mock.calls.map(([day]) => day)).toEqual(['2027-02-10', '2027-02-11', '2027-02-12']);
+    expect(toggle.mock.calls.map(([day]) => day)).toEqual([
+      '2027-02-10',
+      '2027-02-11',
+      '2027-02-12',
+    ]);
   });
 
   it('after Ramadan it asks which day Eid was, and the thirtieth fast appears with it', async () => {

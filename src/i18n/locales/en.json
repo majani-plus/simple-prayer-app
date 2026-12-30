@@ -447,7 +447,7 @@
       "stillFasting": "Still fasting",
       "suhoorIf": "If you fast tomorrow, suhoor ends at {{time}}.",
       "suhoorIfToday": "If you fast today, suhoor ends at {{time}}.",
-      "lastDay": "After today Ramadan ends by itself. It is never longer than 30 days."
+      "lastDay": "After today Ramadan ends by itself. It is never longer than {{long}} days."
     },
     "note": {
       "expected": "Day {{day}}. This is the expected date.",
@@ -464,10 +464,10 @@
       "fasted_one": "You fasted {{count}} day this Ramadan.",
       "fasted_other": "You fasted {{count}} days this Ramadan.",
       "stillFasting": "Still fasting today",
-      "body": "Eid is the day after your last fast. If you do not set it, the app asks on the evening of day 29.",
+      "body": "Eid is the day after your last fast. If you do not set it, the app asks on the evening of day {{short}}.",
       "after_one": "after {{count}} fast",
       "after_other": "after {{count}} fasts",
-      "unusual": "Ramadan has 29 or 30 days. Another number can happen if you travelled during Ramadan. If you are not sure, ask a scholar you trust."
+      "unusual": "Ramadan has {{short}} or {{long}} days. Another number can happen if you travelled during Ramadan. If you are not sure, ask a scholar you trust."
     },
     "fill": {
       "title": "Your first days",
@@ -1231,7 +1231,7 @@
         "firstDay": "First day",
         "eid": "Eid",
         "setByYou": "{{date}} · set by you",
-        "eidAsk": "The app asks on the evening of day 29."
+        "eidAsk": "The app asks on the evening of day {{short}}."
       },
       "sign": {
         "plus": "+{{value}}",
@@ -1670,7 +1670,7 @@
       "startTitle": "Does Ramadan start tomorrow?",
       "startBody": "It is expected on {{date}}.",
       "eidTitle": "Is tomorrow Eid?",
-      "eidBody": "Today was day 29 of Ramadan.",
+      "eidBody": "Today was day {{short}} of Ramadan.",
       "channel": "Ramadan dates",
       "channelDescription": "Two questions a year: when Ramadan starts, and when Eid is."
     }

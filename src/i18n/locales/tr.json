@@ -447,7 +447,7 @@
       "stillFasting": "Oruç sürüyor",
       "suhoorIf": "Yarın oruç tutarsan sahur {{time}} vaktinde biter.",
       "suhoorIfToday": "Bugün oruç tutarsan sahur {{time}} vaktinde biter.",
-      "lastDay": "Bugünden sonra Ramazan kendiliğinden biter. Ramazan 30 günden uzun olmaz."
+      "lastDay": "Bugünden sonra Ramazan kendiliğinden biter. Ramazan {{long}} günden uzun olmaz."
     },
     "note": {
       "expected": "{{day}}. gün. Bu, beklenen tarih.",
@@ -464,10 +464,10 @@
       "fasted_one": "Bu Ramazan {{count}} gün oruç tuttun.",
       "fasted_other": "Bu Ramazan {{count}} gün oruç tuttun.",
       "stillFasting": "Bugün hâlâ oruçluyum",
-      "body": "Bayram, son orucundan sonraki gündür. Seçmezsen uygulama 29. günün akşamı sorar.",
+      "body": "Bayram, son orucundan sonraki gündür. Seçmezsen uygulama {{short}}. günün akşamı sorar.",
       "after_one": "{{count}} oruçtan sonra",
       "after_other": "{{count}} oruçtan sonra",
-      "unusual": "Ramazan 29 ya da 30 gündür. Ramazan’da yolculuk yaptıysan sayı farklı olabilir. Emin değilsen güvendiğin bir hocaya sor."
+      "unusual": "Ramazan {{short}} ya da {{long}} gündür. Ramazan’da yolculuk yaptıysan sayı farklı olabilir. Emin değilsen güvendiğin bir hocaya sor."
     },
     "fill": {
       "title": "İlk günlerin",
@@ -1231,7 +1231,7 @@
         "firstDay": "İlk gün",
         "eid": "Bayram",
         "setByYou": "{{date}} · sen seçtin",
-        "eidAsk": "Uygulama 29. günün akşamı sorar."
+        "eidAsk": "Uygulama {{short}}. günün akşamı sorar."
       },
       "sign": {
         "plus": "+{{value}}",
@@ -1670,7 +1670,7 @@
       "startTitle": "Ramazan yarın mı başlıyor?",
       "startBody": "Beklenen gün: {{date}}.",
       "eidTitle": "Yarın bayram mı?",
-      "eidBody": "Bugün Ramazan’ın 29. günüydü.",
+      "eidBody": "Bugün Ramazan’ın {{short}}. günüydü.",
       "channel": "Ramazan tarihleri",
       "channelDescription": "Yılda iki soru: Ramazan ne zaman başlıyor, bayram ne zaman."
     }

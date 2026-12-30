@@ -70,7 +70,7 @@ export function FastGlyph({ mark, colors }: { mark: FastMark; colors: Palette })
         style={{
           width: 7,
           height: 7,
-          borderRadius: 4,
+          borderRadius: 3.5,
           borderWidth: 1,
           borderColor: colors.muted,
         }}

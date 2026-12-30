@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -11,6 +11,7 @@ import { PaperBackground } from '@/components/PaperBackground';
 import { PressableScale } from '@/components/PressableScale';
 import { canSetEid, EidSheet, FastGrid, FirstDaySheet } from '@/components/RamadanSheets';
 import { SectionDivider } from '@/components/SectionDivider';
+import { STACK_SCALE } from '@/components/SettingRow';
 import { fastDays } from '@/domain/ramadan';
 import { currentRamadanYear, ramadanOf } from '@/domain/ramadanDates';
 import { useFasting } from '@/hooks/useFasting';
@@ -159,6 +160,8 @@ function DateRow({
   testID: string;
 }) {
   const { colors } = useTheme();
+  // Large text gives the date the whole width, so no word of it breaks.
+  const stacked = useWindowDimensions().fontScale >= STACK_SCALE;
   return (
     <PressableScale
       testID={testID}
@@ -169,14 +172,14 @@ function DateRow({
     >
       <Card
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.md,
+          flexDirection: stacked ? 'column' : 'row',
+          alignItems: stacked ? 'stretch' : 'center',
+          gap: stacked ? spacing.xs : spacing.md,
           paddingVertical: spacing.md,
           paddingHorizontal: spacing.lg,
         }}
       >
-        <View style={{ flex: 1, gap: 1 }}>
+        <View style={{ flexGrow: 1, flexShrink: 1, gap: 1 }}>
           <AppText variant="caption" tone="header" italic={false}>
             {label}
           </AppText>

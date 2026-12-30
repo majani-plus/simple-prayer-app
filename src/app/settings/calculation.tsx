@@ -21,7 +21,7 @@ import { SettingRow, SettingSwitchRow } from '@/components/SettingRow';
 import { SettingStepperRow } from '@/components/SettingStepperRow';
 import { todayDay } from '@/domain/dates';
 import { MAX_HIJRI_OFFSET, formatHijri } from '@/domain/hijri';
-import { currentRamadanYear, hijriDate, ramadanOf } from '@/domain/ramadanDates';
+import { currentRamadanYear, hijriDate, ramadanOf, SHORT_MONTH } from '@/domain/ramadanDates';
 import {
   METHOD_DESCRIPTION_KEYS,
   METHOD_LABEL_KEYS,
@@ -534,7 +534,9 @@ export default function CalculationSettingsScreen() {
               description={
                 ramadan.eidSet
                   ? t('settings.calculation.ramadan.setByYou', { date: dayName(ramadan.eid) })
-                  : t('settings.calculation.ramadan.eidAsk')
+                  : t('settings.calculation.ramadan.eidAsk', {
+                      short: formatNumber(SHORT_MONTH, i18n.language),
+                    })
               }
               onPress={() => setRamadanSheet('eid')}
             />

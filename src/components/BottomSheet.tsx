@@ -277,6 +277,11 @@ export function BottomSheet({
       overrideReduceMotion={ReduceMotion.Never}
       animationConfigs={reduceMotion ? jumpCut : open}
       onDismiss={handleDismiss}
+      // The library makes the whole sheet one accessibility element, named "Bottom Sheet". On iOS
+      // that hides everything inside it, so VoiceOver could not reach a single choice.
+      accessible={false}
+      accessibilityLabel={null}
+      accessibilityRole={null}
       keyboardBehavior={keyboard ? 'interactive' : undefined}
       keyboardBlurBehavior={keyboard ? 'restore' : undefined}
       android_keyboardInputMode={keyboard ? 'adjustResize' : undefined}

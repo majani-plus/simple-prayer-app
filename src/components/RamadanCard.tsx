@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -18,9 +25,10 @@ import { NotFastingChoices } from './NotFastingChoices';
 import { PillButton } from './PillButton';
 import { SEAL_SIZE } from './PrayerSeal';
 import { PressableScale } from './PressableScale';
+import { STACK_SCALE } from './SettingRow';
 import { addDays, todayDay } from '@/domain/dates';
 import { fastDays, ramadanMoment, type RamadanRows, type RamadanTimes } from '@/domain/ramadan';
-import { isRamadanDay } from '@/domain/ramadanDates';
+import { isRamadanDay, LONG_MONTH } from '@/domain/ramadanDates';
 import type { PrayerDay, RamadanKind, RamadanOffer, RamadanStatus } from '@/domain/types';
 import { useDayName, useRamadanMarks, useRamadanStanding, useToggleFast } from '@/hooks/useRamadan';
 import { useRamadanOffer } from '@/hooks/useRamadanOffer';
@@ -405,7 +413,7 @@ export function RamadanCard({
       {!ended || suhoorEnds !== null ? (
         <AppText variant="hint">
           {suhoorEnds === null
-            ? t('ramadan.ask.lastDay')
+            ? t('ramadan.ask.lastDay', { long: number(LONG_MONTH) })
             : t(afterMidnight ? 'ramadan.ask.suhoorIfToday' : 'ramadan.ask.suhoorIf', {
                 time: formatTime(suhoorEnds, { timeFormat }),
               })}
@@ -649,7 +657,7 @@ function Hairline() {
   return <View style={{ height: 1, backgroundColor: colors.borderFaint }} />;
 }
 
-/** Two answers side by side. Large text wraps them onto two lines. */
+/** Two answers side by side, or one above the other when large text would break a word in two. */
 function TwoAnswers({
   yes,
   no,
@@ -664,17 +672,14 @@ function TwoAnswers({
   onNo?: () => void;
   testID: string;
 }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= STACK_SCALE;
+  const answer = stacked ? styles.answerStacked : styles.answer;
   return (
-    <View style={styles.answers}>
-      <PillButton
-        testID={`${testID}-yes`}
-        label={yes}
-        emphasis
-        onPress={onYes}
-        style={styles.answer}
-      />
+    <View style={[styles.answers, stacked && styles.answersStacked]}>
+      <PillButton testID={`${testID}-yes`} label={yes} emphasis onPress={onYes} style={answer} />
       {onNo === undefined ? null : (
-        <PillButton testID={`${testID}-no`} label={no} onPress={onNo} style={styles.answer} />
+        <PillButton testID={`${testID}-no`} label={no} onPress={onNo} style={answer} />
       )}
     </View>
   );
@@ -805,7 +810,9 @@ const styles = StyleSheet.create({
   waiting: { width: SEAL_SIZE, height: SEAL_SIZE, borderWidth: 1 },
   change: { paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  answersStacked: { flexDirection: 'column', flexWrap: 'nowrap' },
   answer: { flexGrow: 1, flexBasis: '40%' },
+  answerStacked: { flexGrow: 0 },
   eidArabic: { fontSize: 28 },
   text: { flexShrink: 1, minWidth: 0, gap: 1 },
   // Wraps rather than truncates: large text puts the countdown on a line of its own.

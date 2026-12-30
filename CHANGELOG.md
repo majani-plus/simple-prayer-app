@@ -28,6 +28,8 @@ would recognise, not commit subjects.
 
 ### Fixed
 
+- On iPhone, VoiceOver can now reach the choices in every sheet that opens from the bottom.
+
 ## [1.10.1] - 2026-12-29
 
 ### Fixed
