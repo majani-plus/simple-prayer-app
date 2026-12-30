@@ -75,11 +75,11 @@ Each screen is a caption and, under the ornament, one short supporting fact in a
 
 | # | Frame | Caption (en) | Pill (en) | Play |
 |---|---|---|---|---|
-| 1 | Today on 11 Ramadan, 19 minutes before iftar, the fast already marked | **See when iftar is, every day of Ramadan** | One tap marks the day you fasted | yes |
+| 1 | Today on 11 Ramadan, a few minutes after iftar: the Iftar row marked "Fasted", above Maghrib (D230) | **See when iftar is, every day of Ramadan** | One tap marks the day you fasted | yes |
 | 2 | Today, Fajr's seal open on Prayed · Late · Missed | **Today's five prayers. Tap one to mark it.** | Works without internet | yes |
 | 3 | Qibla — dial, Makkah on the ring, turn guidance | **Know which way to face** | It even senses how you hold the phone | yes |
-| 4 | Today that night in the dark theme, suhoor and Taraweeh under Isha | **At night, see when suhoor ends** | You can mark Taraweeh too | yes |
-| 5 | History during Ramadan: the month, days fasted, nights of Taraweeh, fasts to make up (D223) | **See how many days you fasted** | And how many fasts you have left to make up | yes |
+| 4 | Today that night in the dark theme, scrolled down: Taraweeh marked under Isha, then when suhoor ends | **At night, see when suhoor ends** | You can mark Taraweeh too | yes |
+| 5 | History during Ramadan: the month with the fasts marked under its days, days fasted, nights of Taraweeh, fasts to make up (D223) | **See how many days you fasted** | And how many fasts you have left to make up | yes |
 | 6 | The watch's Today screen, in a drawn watch case | **Your prayers, on your wrist.** | You can mark a prayer from the watch, without your phone | yes, `06-watch-play.png` |
 | 7 | History — month calendar, streak, completion | **See how the month has gone** | You can change any day later | no |
 | 8 | Reminders, a REAL adhan notification banner in frame | **A reminder for each prayer** | You can mark the prayer right from the notification | yes |

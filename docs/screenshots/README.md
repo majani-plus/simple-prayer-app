@@ -53,7 +53,7 @@ travel, qada, pledge). Raw capture files per locale/theme:
 | `03-qibla.png` | Qibla, aligned (green dial) | heading pinned to Istanbul's bearing |
 | `04-reminders.png` | Settings → Reminders, voices open | |
 | `05-qada.png` | Qada: 52 owed, 46 made up, projected clear date | |
-| `light/…/06-ramadan-iftar.png` | Today on 11 Ramadan, with the iftar card | browser capture, see `docs/STORE_SCREENS.md` |
+| `light/…/06-ramadan-iftar.png` | Today on 11 Ramadan just after iftar, the Iftar row marked | browser capture, see `docs/STORE_SCREENS.md` |
 | `dark/6.5/07-ramadan-suhoor.png` | The same night, with suhoor and Taraweeh | browser capture |
 | `light/6.5/08-ramadan-fasts.png` | History in Ramadan: days fasted, fasts to make up | browser capture |
 
