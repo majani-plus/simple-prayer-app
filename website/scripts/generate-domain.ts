@@ -217,7 +217,7 @@ export interface AppStrings {
   ramadan: {
     iftar: string;
     suhoorEnds: string;
-    arabic: { ramadan: string; iftar: string; suhoorEnds: string };
+    arabic: Record<'ramadan' | 'iftar' | 'suhoorEnds' | 'taraweeh', string>;
     seal: { fast: string; taraweeh: string; notFasting: string };
     status: Record<'marked' | 'unmarked' | 'owed' | 'notOwed', string>;
   };
