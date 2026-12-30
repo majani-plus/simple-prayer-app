@@ -8,13 +8,14 @@ import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { PaperBackground } from '@/components/PaperBackground';
+import { PillButton } from '@/components/PillButton';
 import { PressableScale } from '@/components/PressableScale';
 import { SectionDivider } from '@/components/SectionDivider';
 import { useFasting } from '@/hooks/useFasting';
 import { useLayout } from '@/hooks/useLayout';
 import { backChevron } from '@/i18n/direction';
 import { formatNumber } from '@/i18n/numerals';
-import { radius, spacing, type as typeScale, useTheme } from '@/theme';
+import { spacing, type as typeScale, useTheme } from '@/theme';
 import { markHaptic, tickHaptic } from '@/utils/haptics';
 
 /**
@@ -113,6 +114,7 @@ export default function FastsScreen() {
                   icon="check"
                   label={t('fasts.makeUp')}
                   emphasis
+                  large
                   onPress={() => {
                     fasting.makeUp();
                     markHaptic();
@@ -148,47 +150,5 @@ export default function FastsScreen() {
         )}
       </ScrollView>
     </PaperBackground>
-  );
-}
-
-function PillButton({
-  icon,
-  label,
-  emphasis = false,
-  onPress,
-  testID,
-}: {
-  icon: 'check' | 'add';
-  label: string;
-  emphasis?: boolean;
-  onPress: () => void;
-  testID: string;
-}) {
-  const { colors } = useTheme();
-  const color = emphasis ? colors.sealFg : colors.header;
-  return (
-    <PressableScale
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        minHeight: emphasis ? 48 : 38,
-        paddingVertical: spacing.sm,
-        paddingHorizontal: spacing.xl,
-        borderRadius: radius.pill,
-        borderWidth: 1,
-        borderColor: emphasis ? colors.accent : colors.borderMid,
-        backgroundColor: emphasis ? colors.accent : colors.card,
-      }}
-    >
-      <Icon name={icon} size={emphasis ? 20 : 16} color={color} />
-      <AppText variant={emphasis ? 'rowName' : 'time'} weight={600} color={color}>
-        {label}
-      </AppText>
-    </PressableScale>
   );
 }

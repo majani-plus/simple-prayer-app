@@ -53,7 +53,8 @@
 import * as adhan from 'adhan';
 
 import { addDays, parseDay, resolvePrayerDayForInstant, toDayString } from './dates';
-import { clampHijriOffset, isRamadan } from './hijri';
+import { clampHijriOffset } from './hijri';
+import { isRamadanDay } from './ramadanDates';
 import {
   buildParameters,
   resolveMadhab,
@@ -223,7 +224,7 @@ function computeRaw(
   // so Isha moves on the same days as the Ramadan card.
   if (
     usesRamadanIsha(settings.method, location.countryCode) &&
-    isRamadan(day, clampHijriOffset(settings.hijriOffset))
+    isRamadanDay(day, { ...settings, hijriOffset: clampHijriOffset(settings.hijriOffset) })
   ) {
     parameters.ishaInterval = UMM_AL_QURA_RAMADAN_ISHA_MINUTES;
   }

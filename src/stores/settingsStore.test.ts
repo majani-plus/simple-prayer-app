@@ -94,6 +94,7 @@ function snapshot(store: Store): AppSettings {
     location: s.location,
     useAutoLocation: s.useAutoLocation,
     calculation: s.calculation,
+    ramadanOffersSeen: s.ramadanOffersSeen,
     streakMode: s.streakMode,
     trackingMode: s.trackingMode,
     simpleModeSince: s.simpleModeSince,
@@ -174,6 +175,7 @@ describe('DEFAULT_SETTINGS', () => {
         'crashReportingEnabled',
         'trackingMode',
         'ramadanMode',
+        'ramadanOffersSeen',
         'simpleModeSince',
         'simpleQadaMadeUp',
       ])

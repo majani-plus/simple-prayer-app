@@ -21,8 +21,8 @@ export function FastingCard({
   onPress,
   testID = 'fasting-card',
 }: {
-  /** Opens "Making up fasts". */
-  onPress: () => void;
+  /** Opens that Ramadan, or "Making up fasts" when nothing belongs to one (`null`). */
+  onPress: (year: number | null) => void;
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -53,8 +53,10 @@ export function FastingCard({
       accessibilityLabel={[heading, ...figures.map(({ value, label }) => `${value} ${label}`)].join(
         ', '
       )}
-      accessibilityHint={t('fasts.card.a11yHint')}
-      onPress={onPress}
+      accessibilityHint={t(
+        fasting.year === null ? 'fasts.card.a11yHint' : 'fasts.card.a11yHintMonth'
+      )}
+      onPress={() => onPress(fasting.year)}
     >
       <Card style={{ padding: spacing.lg, gap: spacing.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>

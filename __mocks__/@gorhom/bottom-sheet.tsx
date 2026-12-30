@@ -51,10 +51,13 @@ interface ModalProps {
   children?: ReactNode;
   backdropComponent?: (props: SlotProps) => ReactNode;
   handleComponent?: (props: SlotProps) => ReactNode;
+  backgroundComponent?: (props: SlotProps) => ReactNode;
   backgroundStyle?: StyleProp<ViewStyle>;
   /** The sheet container's own style, as the real library applies it. */
   style?: StyleProp<ViewStyle>;
   onDismiss?: () => void;
+  /** On by default, as in the real library: one element that hides what is inside it on iOS. */
+  accessible?: boolean | null;
 }
 
 /** The methods `components/BottomSheet` drives the sheet with. */
@@ -77,7 +80,16 @@ export function BottomSheetModalProvider({ children }: PropsWithChildren) {
  */
 export const BottomSheetModal = forwardRef<BottomSheetModalMethods, ModalProps>(
   function BottomSheetModal(
-    { children, backdropComponent, handleComponent, backgroundStyle, style, onDismiss },
+    {
+      children,
+      backdropComponent,
+      handleComponent,
+      backgroundComponent,
+      backgroundStyle,
+      style,
+      onDismiss,
+      accessible = true,
+    },
     ref
   ) {
     const [presented, setPresented] = useState(false);
@@ -111,9 +123,14 @@ export const BottomSheetModal = forwardRef<BottomSheetModalMethods, ModalProps>(
     return (
       <View style={style}>
         {backdropComponent?.({ ...slots, style: StyleSheet.absoluteFill })}
-        <View style={backgroundStyle} />
+        {backgroundComponent === undefined ? (
+          // The library's own, which screen readers stop at.
+          <View accessible accessibilityLabel="Bottom Sheet" style={backgroundStyle} />
+        ) : (
+          backgroundComponent({ ...slots, style: backgroundStyle })
+        )}
         {handleComponent?.(slots)}
-        {children}
+        <View accessible={accessible ?? undefined}>{children}</View>
       </View>
     );
   }

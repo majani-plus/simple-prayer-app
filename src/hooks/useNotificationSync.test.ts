@@ -590,6 +590,28 @@ describe('startNotificationSync', () => {
     stop();
   });
 
+  it('stores the date a Ramadan answer carries, and never over one that is already set', async () => {
+    const { service, adapter } = makeService();
+    const stop = startNotificationSync({
+      service,
+      planDays: 2,
+      navigate: () => undefined,
+      startupDelayMs: 0,
+    });
+    await settle();
+    const dates = () => useSettingsStore.getState().calculation.ramadanDates?.[1448];
+    const answer = (first: string) =>
+      adapter.emitTap({ url: '/', payload: null, ramadanAnswer: { year: 1448, dates: { first } } });
+
+    answer('2027-02-08');
+    expect(dates()).toEqual({ first: '2027-02-08' });
+    answer('2027-02-09');
+    expect(dates()).toEqual({ first: '2027-02-08' });
+
+    useSettingsStore.getState().setRamadanDates(1448, { first: null });
+    stop();
+  });
+
   it('syncs again when the day rolls over', async () => {
     const { service, syncs } = makeService();
     const stop = startNotificationSync({ service, planDays: 2, navigate: null, startupDelayMs: 0 });

@@ -62,7 +62,8 @@ import { AppState, type AppStateStatus, type NativeEventSubscription } from 'rea
 
 import { REVIEW_TRIGGERS, type ReviewTriggerConfig } from '@/config/reviewTriggers';
 import { addDays } from '@/domain/dates';
-import { toHijri } from '@/domain/hijri';
+import type { HijriDate } from '@/domain/hijri';
+import { hijriDate, type HijriSettings } from '@/domain/ramadanDates';
 import { getCurrentPrayerDay, getPrayerWindows } from '@/domain/prayerTimes';
 import { streakMilestone } from '@/domain/streaks';
 import type { CalculationSettings, DayRecord, PrayerDay } from '@/domain/types';
@@ -422,8 +423,8 @@ export function useReviewPrompt(options: UseReviewPromptOptions = {}): ReviewPro
             adhanPlaying: latest.current.isAdhanPlaying?.() ?? false,
             setupComplete: location !== null,
             alreadyGaveThisSession: hasSessionMoment('tipPrompt'),
-            hijriToday: safeHijri(today, calculation.hijriOffset),
-            hijriTomorrow: safeHijri(addDays(today, 1), calculation.hijriOffset),
+            hijriToday: safeHijri(today, calculation),
+            hijriTomorrow: safeHijri(addDays(today, 1), calculation),
           };
           void service.request(trigger, moment).then((outcome) => {
             // D29: the tip jar must never appear in a session that already asked for a review.
@@ -665,10 +666,10 @@ export function isPrayingNow(
   }
 }
 
-/** `toHijri`, but a malformed day yields `null` (which disables only the Ramadan check). */
-function safeHijri(day: PrayerDay, offsetDays: number): ReturnType<typeof toHijri> | null {
+/** `hijriDate`, but a malformed day yields `null` (which disables only the Ramadan check). */
+function safeHijri(day: PrayerDay, hijri: HijriSettings): HijriDate | null {
   try {
-    return toHijri(day, offsetDays);
+    return hijriDate(day, hijri);
   } catch {
     return null;
   }

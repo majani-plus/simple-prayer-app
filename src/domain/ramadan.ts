@@ -1,31 +1,46 @@
 /**
- * Ramadan mode (D220): which days are fasting days, and what the Ramadan card says at an instant.
+ * Ramadan mode (D220, D229, D230): what Today's list and the Ramadan card hold at an instant, and
+ * what the marks add up to.
  *
  * **There is no new day-boundary logic here.** A prayer day runs Fajr → next Fajr and a fast also
  * starts at Fajr, so the fast of prayer day D is simply D's. The night *before* a fast belongs to
  * the previous prayer day, which gives two derived facts:
  *
- * - `fasting` — D is in Ramadan. Covers the iftar time and the fast's own seal.
- * - `fastingTomorrow` — D + 1 is in Ramadan. Covers suhoor and Taraweeh. True on the last evening
- *   of Sha'ban, when Taraweeh starts; false on the last evening of Ramadan, which is Eid eve.
+ * - `fasting`: D may be fasted. Covers the iftar time and the fast's own seal.
+ * - `fastingTomorrow`: D + 1 may be fasted. Covers suhoor and Taraweeh.
  *
- * "In Ramadan" is the Hijri date the app already shows, the user's ±2 day shift included, so there
- * is one thing to correct when a local announcement differs. Iftar is the day's Maghrib and the end
- * of suhoor is the next day's Fajr: nothing is computed that the timeline does not already hold.
+ * Which days are Ramadan is `domain/ramadanDates`: the calendar's, unless the person set them.
+ * Iftar is the day's Maghrib and the end of suhoor is the next day's Fajr: nothing is computed that
+ * the timeline does not already hold.
  *
  * Pure TypeScript, no clock reads.
  */
 
-import { addDays } from './dates';
+import { addDays, daysBetween, diffDays } from './dates';
 import { expandExemptDays } from './exemptions';
-import { isRamadan, RAMADAN_MONTH, toHijri } from './hijri';
-import type { ExemptPeriod, PrayerDay, RamadanKind, RamadanMode, RamadanStatus } from './types';
+import { RAMADAN_MONTH } from './hijri';
+import {
+  hijriDate,
+  LONG_MONTH,
+  ramadanStanding,
+  type HijriSettings,
+  type RamadanOfYear,
+  type RamadanStanding,
+} from './ramadanDates';
+import type {
+  ExemptPeriod,
+  PrayerDay,
+  RamadanKind,
+  RamadanMode,
+  RamadanOffer,
+  RamadanStatus,
+} from './types';
 
 /** The two facts a prayer day carries about Ramadan. */
 export interface RamadanDay {
-  /** The day itself is a fasting day. */
+  /** The day itself may be a fasting day. */
   fasting: boolean;
-  /** The next day is a fasting day. */
+  /** The next day may be a fasting day. */
   fastingTomorrow: boolean;
 }
 
@@ -33,19 +48,20 @@ export interface RamadanDay {
 export const NOT_RAMADAN: RamadanDay = Object.freeze({ fasting: false, fastingTomorrow: false });
 
 /**
- * @param day - Prayer day (`YYYY-MM-DD`).
- * @param hijriOffset - The user's Hijri date shift, in days.
+ * What a widget needs to know. A day 30 nobody has answered for counts as a fast: a widget cannot
+ * ask, and somebody who is fasting needs the iftar time more than somebody at Eid minds seeing it.
+ *
+ * @param day - Prayer day (`YYYY-MM-DD`), today or later.
  * @param mode - `'off'` answers {@link NOT_RAMADAN} for every day.
- * @returns What the day has to do with Ramadan.
  */
-export function ramadanDay(day: PrayerDay, hijriOffset: number, mode: RamadanMode): RamadanDay {
+export function ramadanDay(day: PrayerDay, hijri: HijriSettings, mode: RamadanMode): RamadanDay {
   if (mode === 'off') return NOT_RAMADAN;
-  const fasting = isRamadan(day, hijriOffset);
-  const fastingTomorrow = isRamadan(addDays(day, 1), hijriOffset);
+  const fasting = ramadanStanding(day, hijri).number !== null;
+  const fastingTomorrow = ramadanStanding(addDays(day, 1), hijri).number !== null;
   return fasting || fastingTomorrow ? { fasting, fastingTomorrow } : NOT_RAMADAN;
 }
 
-/** The instants of a prayer day the card needs. */
+/** The instants of a prayer day that Ramadan needs. */
 export interface RamadanTimes {
   maghrib: Date;
   isha: Date;
@@ -53,50 +69,177 @@ export interface RamadanTimes {
   nextFajr: Date | null;
 }
 
-/** What the Ramadan card shows. */
-export interface RamadanMoment {
-  /** Which time the card names. */
-  meal: 'iftar' | 'suhoor';
-  at: Date;
-  /** Whether `at` is still ahead, so a countdown makes sense. */
-  counting: boolean;
-  /** Whether the fast's seal is offered: any time on a fasting day. */
-  fast: boolean;
-  /** Whether the Taraweeh seal is offered: from Isha, on a night before a fast. */
+/** What Ramadan adds to the day's list of prayers, each in its own place in time (D230). */
+export interface RamadanRows {
+  /** Just above Maghrib, on a day that may be a fast. */
+  iftar: {
+    at: Date;
+    /** From iftar until the next Fajr the row asks about the fast; before it, there is no answer. */
+    asks: boolean;
+    /** Day 30 with no Eid day set: the time is for whoever is fasting. */
+    ifFasting: boolean;
+  } | null;
+  /** Under Isha once it has started, on a night before a fast. */
   taraweeh: boolean;
+  /** The last line of the list, from Maghrib, on a night before a fast. */
+  suhoorEnds: Date | null;
+}
+
+/** Whether `standing`'s day is the last fast, as far as the dates say. */
+function isLastFast({ number, first, eid }: RamadanStanding): boolean {
+  return number !== null && addDays(first, number) >= eid;
 }
 
 /**
- * @param ramadan - From {@link ramadanDay}.
+ * The rows Ramadan adds to Today's list.
+ *
+ * On the evening of day 29 with no Eid day set the night's two rows wait for the answer: nobody
+ * knows yet whether tomorrow is a fast.
+ *
+ * @param now - Epoch ms.
+ */
+export function ramadanRows(
+  standing: RamadanStanding,
+  times: RamadanTimes,
+  now: number
+): RamadanRows {
+  const { number, daysUntil, isEid, unsure, asksEid } = standing;
+  const evening = now >= times.maghrib.getTime();
+  const fastTomorrow =
+    daysUntil === 1 || (number !== null && !unsure && !asksEid && !isLastFast(standing));
+  const night = evening && fastTomorrow;
+  return {
+    iftar:
+      number === null || isEid ? null : { at: times.maghrib, asks: evening, ifFasting: unsure },
+    taraweeh: night && now >= times.isha.getTime(),
+    suhoorEnds: night ? times.nextFajr : null,
+  };
+}
+
+/** What the Ramadan card says. The times and the marks are in the list ({@link ramadanRows}). */
+export type RamadanMoment =
+  /**
+   * The two weeks before: how long to go, and a way to set the date. `asks` on the evening before
+   * an expected first day: "Does Ramadan start tomorrow?"
+   */
+  | { kind: 'countdown'; days: number; asks: boolean }
+  /**
+   * One quiet line with a way to change the date: the first three days of a date nobody confirmed,
+   * and the evening after "Yes, Eid", so that a wrong tap can be taken back.
+   */
+  | { kind: 'note'; note: 'expected' | 'eidTomorrow' }
+  /** The evening of day 29 with no Eid day set: "Is tomorrow Eid?" */
+  | { kind: 'ended'; suhoorEnds: Date | null }
+  /** Day 30 with no Eid day set: "Is today Eid?" */
+  | { kind: 'unsure' }
+  /** Eid, for one day, because the person said so. */
+  | { kind: 'eid'; canStillFast: boolean };
+
+/** The expected date is named on the card for this many days. */
+const EXPECTED_NOTE_DAYS = 3;
+
+/**
+ * @param standing - The day, from {@link ramadanStanding}.
  * @param times - The prayer day's instants.
  * @param now - Epoch ms.
- * @returns The card's content, or `null` when there is no card at this instant.
+ * @returns The card's content, or `null` when there is nothing to say or ask, as on most fasts.
  */
 export function ramadanMoment(
-  ramadan: RamadanDay,
+  standing: RamadanStanding,
   times: RamadanTimes,
   now: number
 ): RamadanMoment | null {
-  const { fasting, fastingTomorrow } = ramadan;
-  if (now >= times.maghrib.getTime() && fastingTomorrow && times.nextFajr !== null) {
-    return {
-      meal: 'suhoor',
-      at: times.nextFajr,
-      counting: times.nextFajr.getTime() > now,
-      fast: fasting,
-      taraweeh: now >= times.isha.getTime(),
-    };
+  const { number, daysUntil } = standing;
+  const evening = now >= times.maghrib.getTime();
+
+  if (standing.isEid) {
+    const fasts = diffDays(standing.first, standing.eid);
+    return { kind: 'eid', canStillFast: fasts < LONG_MONTH };
   }
-  // Fajr to Maghrib, and the last evening of all: the fast can still be marked until Fajr, but
-  // there is no suhoor to name, so the card keeps the iftar time without a countdown.
-  if (!fasting) return null;
-  return {
-    meal: 'iftar',
-    at: times.maghrib,
-    counting: times.maghrib.getTime() > now,
-    fast: true,
-    taraweeh: false,
-  };
+  if (standing.unsure) return { kind: 'unsure' };
+  if (evening && standing.asksEid) return { kind: 'ended', suhoorEnds: times.nextFajr };
+  if (daysUntil !== null) {
+    return { kind: 'countdown', days: daysUntil, asks: evening && standing.asksStart };
+  }
+  if (number === null) return null;
+  if (evening && standing.eidSet && isLastFast(standing)) {
+    return { kind: 'note', note: 'eidTomorrow' };
+  }
+  return !standing.firstSet && number <= EXPECTED_NOTE_DAYS
+    ? { kind: 'note', note: 'expected' }
+    : null;
+}
+
+// ---------------------------------------------------------------------------
+// Filling in fasts (D229)
+// ---------------------------------------------------------------------------
+
+/** One day of a Ramadan, for the grids that fill in several at once. */
+export interface FastDay {
+  day: PrayerDay;
+  /** Which fast it is, from 1. */
+  number: number;
+}
+
+/** Every fast of a Ramadan, up to `until` when given. */
+export function fastDays(ramadan: RamadanOfYear, until?: PrayerDay): FastDay[] {
+  const last = addDays(ramadan.eid, -1);
+  return daysBetween(ramadan.first, until !== undefined && until < last ? until : last).map(
+    (day, index) => ({ day, number: index + 1 })
+  );
+}
+
+export interface RamadanOfferInput {
+  standing: RamadanStanding;
+  today: PrayerDay;
+  /** Every stored mark, by prayer day. */
+  marks: Readonly<Record<PrayerDay, RamadanDayMarks>>;
+  isExempt: (day: PrayerDay) => boolean;
+  /** The Hijri year each offer was last answered in. */
+  seen: Readonly<Record<RamadanOffer, number>>;
+  /** Whether anything at all was marked before this Ramadan. */
+  marksThings: boolean;
+}
+
+/** No offer in the first days: the expected-date line is there, and yesterday has its own card. */
+const OFFER_FROM_DAY = 4;
+
+/**
+ * The one-time offer to fill in fasts, if there is one. It is only ever for somebody who marks
+ * things in this app: a person who opens it for the prayer times is never asked about days.
+ *
+ * @returns `during`: back in the middle of Ramadan with several days unmarked. `after`: Ramadan is
+ * over, some fasts were marked and some were not. `null` otherwise.
+ */
+export function ramadanOffer({
+  standing,
+  today,
+  marks,
+  isExempt,
+  seen,
+  marksThings,
+}: RamadanOfferInput):
+  { kind: 'during'; from: number; to: number } | { kind: 'after'; fasted: number } | null {
+  const { number, year } = standing;
+  const unmarked = (days: FastDay[]) =>
+    days.filter(({ day }) => marks[day]?.fast === undefined && !isExempt(day));
+
+  if (number !== null) {
+    if (number < OFFER_FROM_DAY || standing.unsure || !marksThings || seen.during >= year)
+      return null;
+    const missing = unmarked(fastDays(standing, addDays(today, -1)));
+    // One day alone is the yesterday card's, or somebody's own choice.
+    if (missing.length < 2) return null;
+    return { kind: 'during', from: missing[0].number, to: missing[missing.length - 1].number };
+  }
+  // From the day after Eid until the end of Shawwal. An Eid day nobody set is just another day.
+  const sinceEid = diffDays(standing.eid, today);
+  if (sinceEid < (standing.eidSet ? 1 : 0) || sinceEid >= LONG_MONTH) return null;
+  if (seen.after >= year) return null;
+  const days = fastDays(standing);
+  const fasted = days.filter(({ day }) => marks[day]?.fast === 'done').length;
+  if (fasted === 0 || unmarked(days).length === 0) return null;
+  return { kind: 'after', fasted };
 }
 
 // ---------------------------------------------------------------------------
@@ -120,7 +263,7 @@ export interface FastingInput {
   periods: ExemptPeriod[];
   /** Whether excused days are switched on. Off, a day's own mark is believed over a period. */
   exemptionEnabled: boolean;
-  hijriOffset: number;
+  hijri: HijriSettings;
   today: PrayerDay;
 }
 
@@ -144,14 +287,14 @@ export interface FastingSummary {
  * An excused day wins over a mark on it, because bleeding that begins before Maghrib ends that
  * day's fast.
  *
- * @returns The totals. Days that are not Ramadan by the current Hijri shift are left out, as they
+ * @returns The totals. Days that are not Ramadan by the dates as they stand are left out, as they
  * are everywhere else.
  */
 export function fastingSummary({
   marks,
   periods,
   exemptionEnabled,
-  hijriOffset,
+  hijri: settings,
   today,
 }: FastingInput): FastingSummary {
   const years = new Map<number, { fasted: number; taraweeh: number }>();
@@ -168,7 +311,7 @@ export function fastingSummary({
       excused.delete(day);
       continue;
     }
-    const hijri = toHijri(day, hijriOffset);
+    const hijri = hijriDate(day, settings);
     if (hijri.month !== RAMADAN_MONTH) continue;
     inYear(hijri.year);
     owed += 1;
@@ -176,7 +319,7 @@ export function fastingSummary({
 
   for (const [day, { fast, taraweeh }] of Object.entries(marks)) {
     if (fast !== undefined && !excused.has(day)) {
-      const hijri = toHijri(day, hijriOffset);
+      const hijri = hijriDate(day, settings);
       if (hijri.month === RAMADAN_MONTH) {
         const year = inYear(hijri.year);
         if (fast === 'done') year.fasted += 1;
@@ -185,7 +328,7 @@ export function fastingSummary({
     }
     if (taraweeh !== undefined) {
       // Taraweeh is prayed the night before its fast, so it belongs to the next day's month.
-      const hijri = toHijri(addDays(day, 1), hijriOffset);
+      const hijri = hijriDate(addDays(day, 1), settings);
       if (hijri.month === RAMADAN_MONTH) inYear(hijri.year).taraweeh += 1;
     }
   }

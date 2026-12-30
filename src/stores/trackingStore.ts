@@ -249,6 +249,8 @@ export interface TrackingActions {
   dayRecordFor(day: PrayerDay): DayRecord;
   /** Whether a day is exempt, honouring the `exemptionModeEnabled` setting. */
   isExemptDay(day: PrayerDay): boolean;
+  /** Whether any prayer was marked on a day before this one. `false` when it cannot be read. */
+  hasLogsBefore(day: PrayerDay): boolean;
 
   // -- logging --------------------------------------------------------------
   /**
@@ -815,6 +817,13 @@ export function createTrackingStore(deps: TrackingStoreDeps) {
         isExemptDay(day) {
           if (!deps.getSettings().exemptionModeEnabled) return false;
           return exemptions.isDayExempt(day, get().exemptPeriods);
+        },
+
+        hasLogsBefore(day) {
+          return attempt(false, () => {
+            const first = queries.firstLoggedDay(openDb());
+            return first !== null && isAfterDay(day, first);
+          });
         },
 
         // -- logging --------------------------------------------------------

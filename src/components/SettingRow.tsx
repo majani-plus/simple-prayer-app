@@ -77,7 +77,7 @@ const VALUE_MAX_WIDTH = '45%';
  * 45%) is too tight for an ordinary English word. It is the same size at which the tip-jar
  * tiers stop sitting three across.
  */
-const STACK_SCALE = 1.5;
+export const STACK_SCALE = 1.5;
 
 /**
  * How many lines a row label may take, given the OS Dynamic Type multiplier.
