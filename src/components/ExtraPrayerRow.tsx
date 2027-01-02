@@ -150,7 +150,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
-  text: { flexShrink: 1, minWidth: 0, gap: 1 },
+  // Grows: sized to its own content, it rounds short on iPhone and the line below wraps for nothing.
+  text: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 1 },
   // Wraps rather than truncates at large text sizes.
   line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.sm },
   trailing: { marginStart: 'auto' },

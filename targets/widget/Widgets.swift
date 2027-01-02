@@ -366,12 +366,15 @@ struct SunriseRule: View {
         Text(strings.sunrise)
           .font(WidgetFonts.ui(language, 10.5, italic: true))
           .foregroundStyle(c("faint"))
+          .layoutPriority(1)
         // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
         Text([sunriseText, day.duhaText].compactMap { $0 }.joined(separator: " · "))
           .font(WidgetFonts.ui(language, 10.5))
           .foregroundStyle(c("faint"))
           .lineLimit(1)
           .minimumScaleFactor(0.75)
+          // Before the hairlines, which would otherwise take a share of the width and cut it.
+          .layoutPriority(1)
         Rectangle().fill(c("hairline")).frame(height: 1)
       }
       .padding(.horizontal, 4)
