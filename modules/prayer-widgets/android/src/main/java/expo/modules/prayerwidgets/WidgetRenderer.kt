@@ -44,8 +44,10 @@ internal object WidgetRenderer {
     if (scheduleIds.isNotEmpty()) {
       manager.updateAppWidget(scheduleIds, buildSchedule(context, snapshot, now, asRows = false))
     }
-    if (listIds.isNotEmpty()) {
-      manager.updateAppWidget(listIds, buildSchedule(context, snapshot, now, asRows = true))
+    // One at a time too: the Witr line is drawn only where there is room for it.
+    for (id in listIds) {
+      val heightDp = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+      manager.updateAppWidget(id, buildSchedule(context, snapshot, now, asRows = true, heightDp = heightDp))
     }
     // One at a time: what fits depends on how large that one was made.
     for (id in nowIds + stripIds) {
@@ -73,11 +75,26 @@ internal object WidgetRenderer {
       manager.getAppWidgetIds(ComponentName(context, NowStripWidgetProvider::class.java)).isNotEmpty()
   }
 
+  /**
+   * The heights, at normal text size, from which the list has room for the Witr line (D231). Below
+   * them the line would press the five rows together and cut the bottom of their times. Arabic
+   * lines are taller.
+   */
+  private const val WITR_MIN_HEIGHT_DP = 350
+  private const val WITR_MIN_HEIGHT_ARABIC_DP = 390
+
   // -------------------------------------------------------------------------
   // Schedule — shared prep, then the columns or the rows face
   // -------------------------------------------------------------------------
 
-  private fun buildSchedule(context: Context, snapshot: Snapshot?, now: Long, asRows: Boolean): RemoteViews {
+  /** [heightDp] is how tall the list was made; 0 where the launcher does not say. */
+  private fun buildSchedule(
+    context: Context,
+    snapshot: Snapshot?,
+    now: Long,
+    asRows: Boolean,
+    heightDp: Int = 0
+  ): RemoteViews {
     val usable = usableSnapshot(context, snapshot, now) ?: return buildEmpty(context, stale = snapshot != null)
     val day = usable.day
     val night = isNight(context, usable.snapshot.theme)
@@ -116,7 +133,9 @@ internal object WidgetRenderer {
     )
 
     if (asRows) {
-      bindScheduleRows(context, views, usable, effective, now, night, strings)
+      val needed = if (arabic) WITR_MIN_HEIGHT_ARABIC_DP else WITR_MIN_HEIGHT_DP
+      val witrFits = heightDp == 0 || heightDp >= needed * context.resources.configuration.fontScale
+      bindScheduleRows(context, views, usable, effective, now, night, strings, witrFits)
     } else {
       bindScheduleColumns(context, views, usable, effective, now, night, strings)
     }
@@ -175,7 +194,8 @@ internal object WidgetRenderer {
     effective: Map<String, String>,
     now: Long,
     night: Boolean,
-    strings: Snapshot.Strings
+    strings: Snapshot.Strings,
+    witrFits: Boolean
   ) {
     val (day, segment) = usable
 
@@ -195,7 +215,7 @@ internal object WidgetRenderer {
     }
 
     // The end of Witr under Isha, for people who show it (D231). A time to read, like sunrise.
-    if (day.witrText != null) {
+    if (day.witrText != null && witrFits) {
       views.setViewVisibility(R.id.witr_row, android.view.View.VISIBLE)
       views.setTextViewText(R.id.witr_text, day.witrText)
       views.setTextColor(R.id.witr_text, palette("faint", night))

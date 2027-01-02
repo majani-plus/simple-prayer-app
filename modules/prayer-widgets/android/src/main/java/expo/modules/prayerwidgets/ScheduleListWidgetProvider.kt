@@ -3,6 +3,7 @@ package expo.modules.prayerwidgets
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.os.Bundle
 
 /**
  * The large Schedule widget (~4×4): the day as a LIST — one row per prayer with the Arabic name
@@ -13,6 +14,16 @@ import android.content.Context
  */
 class ScheduleListWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+    WidgetRenderer.renderAll(context)
+  }
+
+  /** A resize can make room for the Witr line, or take it away (D231). */
+  override fun onAppWidgetOptionsChanged(
+    context: Context,
+    appWidgetManager: AppWidgetManager,
+    appWidgetId: Int,
+    newOptions: Bundle
+  ) {
     WidgetRenderer.renderAll(context)
   }
 
