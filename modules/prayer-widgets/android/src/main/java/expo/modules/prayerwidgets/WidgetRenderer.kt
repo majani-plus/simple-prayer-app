@@ -81,7 +81,7 @@ internal object WidgetRenderer {
    * lines are taller.
    */
   private const val WITR_MIN_HEIGHT_DP = 350
-  private const val WITR_MIN_HEIGHT_ARABIC_DP = 390
+  private const val WITR_MIN_HEIGHT_ARABIC_DP = 405
 
   // -------------------------------------------------------------------------
   // Schedule — shared prep, then the columns or the rows face
