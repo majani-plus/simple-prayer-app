@@ -1,6 +1,30 @@
 diff --git a/node_modules/expo-notifications/.bun-tag-2fa0a9413c03da8a b/.bun-tag-2fa0a9413c03da8a
 new file mode 100644
 index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt b/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt
+--- a/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt
++++ b/android/src/main/java/expo/modules/notifications/notifications/NotificationManager.kt
+@@ -87,12 +87,15 @@
+    * @param response Notification response received
+    */
+   fun onNotificationResponseReceived(response: NotificationResponse) {
+-    if (listeners.isEmpty()) {
++    // simple-prayer patch (D229): keep a response that no listener handled, as iOS does, not only
++    // one that found no listener. `PrayerMarkResponder` listens from the start of the process, so
++    // a button for the JS side, pressed with the app closed, was lost before JS could start.
++    var handled = false
++    for (listener in listeners) {
++      handled = listener.onNotificationResponseReceived(response) || handled
++    }
++    if (!handled) {
+       pendingNotificationResponses.add(response)
+-    } else {
+-      for (listener in listeners) {
+-        listener.onNotificationResponseReceived(response)
+-      }
+     }
+   }
+ 
 diff --git a/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
 index 610d3039cefd589647538ad8ba14587d29fab338..8c425578b90a22ee5f40dcccd44c66609ea940d6 100644
 --- a/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt

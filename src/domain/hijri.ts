@@ -603,18 +603,6 @@ export function toHijri(day: PrayerDay, offsetDays: number): HijriDate {
 /** Ramadan is the ninth Hijri month. */
 export const RAMADAN_MONTH = 9;
 
-/**
- * Whether a prayer day is in Ramadan, by the same Hijri date the app shows. The one definition:
- * Ramadan mode (`domain/ramadan`) and the review prompt both use it.
- *
- * @param day - Prayer day (`YYYY-MM-DD`).
- * @param offsetDays - The user's Hijri date shift.
- * @throws RangeError on malformed input, as {@link toHijri}.
- */
-export function isRamadan(day: PrayerDay, offsetDays: number): boolean {
-  return toHijri(day, offsetDays).month === RAMADAN_MONTH;
-}
-
 // ---------------------------------------------------------------------------
 // Formatting (structural — never English)
 // ---------------------------------------------------------------------------
@@ -697,13 +685,15 @@ const MAX_SPAN_MONTHS = 3;
  * @param monthIndex0 - **Zero-based** month, `0` = January … `11` = December (matches `Date`
  * and `dates.daysInMonth`).
  * @param offsetDays - The user's Hijri offset, applied to both endpoints before conversion.
+ * @param convert - How a day becomes a Hijri date, when the shift alone does not decide it.
  * @returns The distinct Hijri months in ascending order plus the converted first/last day.
  * @throws RangeError if `year`/`monthIndex0` are invalid or `offsetDays` is not a whole number.
  */
 export function hijriMonthSpanForGregorianMonth(
   year: number,
   monthIndex0: number,
-  offsetDays: number
+  offsetDays: number,
+  convert: (day: PrayerDay) => HijriDate = (day) => toHijri(day, offsetDays)
 ): HijriMonthSpan {
   assertOffset(offsetDays);
   // Validates year/monthIndex0 and gives us the month's length in one call.
@@ -711,8 +701,8 @@ export function hijriMonthSpanForGregorianMonth(
   const firstDay = gregorianDay(year, monthIndex0 + 1, 1);
   const lastDay = gregorianDay(year, monthIndex0 + 1, lastDayOfMonth);
 
-  const start = toHijri(firstDay, offsetDays);
-  const end = toHijri(lastDay, offsetDays);
+  const start = convert(firstDay);
+  const end = convert(lastDay);
 
   const months: HijriMonthRef[] = [];
   let currentYear = start.year;

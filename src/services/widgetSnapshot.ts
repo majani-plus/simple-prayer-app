@@ -37,8 +37,9 @@
 import { addDays, daysBetween } from '../domain/dates';
 import { prayerNameKey } from '../domain/prayerNames';
 import { computeDayTimes, getCurrentPrayerDay, type TimesLocation } from '../domain/prayerTimes';
-import { formatHijri, toHijri } from '../domain/hijri';
+import { formatHijri } from '../domain/hijri';
 import { ramadanDay } from '../domain/ramadan';
+import { hijriDate, ramadanStanding, type HijriSettings } from '../domain/ramadanDates';
 import { PRAYERS, type CalculationSettings, type DayTimes, type Prayer, type PrayerDay, type PrayerStatus, type RamadanMode } from '../domain/types';
 import { WINDOW_END_MARKER } from '../domain/windows';
 import { formatTime, type TimeFormatPreference } from '../utils/formatTime';
@@ -226,7 +227,8 @@ export interface WidgetSnapshotDeps {
   timeFormat: TimeFormatPreference;
   theme: 'system' | 'light' | 'dark';
   /** The user's Hijri offset in days (±2). */
-  hijriOffset: number;
+  /** The shift and the set Ramadan days: which Hijri date a day shows. */
+  hijri: HijriSettings;
   /** Whether the Ramadan line is offered (D220). Omitted means it is not. */
   ramadanMode?: RamadanMode;
   /** Statuses for a day, or `undefined` when the log has nothing (→ all unlogged). */
@@ -359,7 +361,7 @@ export function buildWidgetSnapshot(
       };
     });
 
-    const ramadan = ramadanDay(day, deps.hijriOffset, deps.ramadanMode ?? 'off');
+    const ramadan = ramadanDay(day, deps.hijri, deps.ramadanMode ?? 'off');
 
     days.push({
       day,
@@ -458,7 +460,9 @@ function gregorianText(day: PrayerDay, locale: string): string {
 /** "11 Rabiʿ al-Awwal 1448" through the app's own tokens — never Intl's month names. */
 function hijriText(day: PrayerDay, deps: WidgetSnapshotDeps): string {
   try {
-    const formatted = formatHijri(toHijri(day, deps.hijriOffset), { style: 'dayMonthYear' });
+    // Day 30 with no answer about Eid: neither month is claimed (D229), as in Today's header.
+    if (ramadanStanding(day, deps.hijri).unsure) return '';
+    const formatted = formatHijri(hijriDate(day, deps.hijri), { style: 'dayMonthYear' });
     return formatted.tokens
       .map((token) => {
         if (token.type === 'month' || token.type === 'era') return deps.translate(token.key);

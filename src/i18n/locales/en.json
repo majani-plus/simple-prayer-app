@@ -76,7 +76,9 @@
       "count_one": "{{count}} prayer not marked",
       "count_other": "{{count}} prayers not marked",
       "a11yLabel": "Yesterday. {{count}}",
-      "a11yHint": "Opens yesterday so you can mark its prayers"
+      "a11yHint": "Opens yesterday so you can mark its prayers",
+      "fast": "your fast is not marked",
+      "both": "{{prayers}}, and your fast"
     },
     "exemptNote": "These days are exempt — nothing to mark.",
     "timesError": "Prayer times could not be calculated for this location.",
@@ -368,7 +370,9 @@
     "suhoorEnds": "Suhoor ends",
     "arabic": {
       "iftar": "الإفطار",
-      "suhoorEnds": "السحور"
+      "suhoorEnds": "السحور",
+      "ramadan": "رمضان",
+      "taraweeh": "التراويح"
     },
     "seal": {
       "fast": "Fasted",
@@ -402,6 +406,101 @@
       "notOwed": "I do not need to make it up",
       "notOwedBody": "For example old age, or an illness that will not get better. Fidya is given instead.",
       "hint": "The schools differ on some cases. If you are not sure, ask a scholar you trust."
+    },
+    "countdown": {
+      "name": "Ramadan",
+      "about_one": "in about {{count}} day",
+      "about_other": "in about {{count}} days",
+      "exact_one": "in {{count}} day",
+      "exact_other": "in {{count}} days",
+      "maybeTomorrow": "maybe tomorrow",
+      "tomorrow": "tomorrow",
+      "expected": "Expected {{date}}",
+      "starts": "Starts {{date}}",
+      "set": "Set date",
+      "change": "Change"
+    },
+    "firstDay": {
+      "title": "First day of Ramadan",
+      "body": "Many countries announce it the evening before, after looking for the moon. You can set it any time, also after Ramadan has started.",
+      "expected": "expected",
+      "today": "today",
+      "save": "Save",
+      "unknown": "I do not know yet",
+      "useExpected": "Use the expected date",
+      "kept": "You marked a fast on {{date}}. That day is now before Ramadan. The mark is kept, but it is not counted."
+    },
+    "ask": {
+      "fasted": "I fasted",
+      "notFasted": "Not fasting",
+      "startTomorrow": "Does Ramadan start tomorrow?",
+      "startToday": "Does Ramadan start today, {{weekday}}?",
+      "yesTomorrow": "Yes, tomorrow",
+      "yesToday": "Yes, today",
+      "notYet": "Not yet",
+      "startHint": "No answer? The app uses the expected date.",
+      "eidTomorrow": "Is tomorrow Eid?",
+      "eidToday": "Is today Eid?",
+      "eidTodayNamed": "Is today, {{weekday}}, Eid?",
+      "yesEid": "Yes, Eid",
+      "oneMore": "One more fast",
+      "stillFasting": "Still fasting",
+      "suhoorIf": "If you fast tomorrow, suhoor ends at {{time}}.",
+      "suhoorIfToday": "If you fast today, suhoor ends at {{time}}.",
+      "lastDay": "After today Ramadan ends by itself. It is never longer than {{long}} days."
+    },
+    "note": {
+      "expected": "Day {{day}}. This is the expected date.",
+      "eidTomorrow": "Tomorrow is Eid."
+    },
+    "ended": {
+      "day": "day {{day}}",
+      "ifFasting": "if you are fasting"
+    },
+    "eid": {
+      "title": "Eid day",
+      "arabic": "عيد مبارك",
+      "greeting": "Eid Mubarak",
+      "fasted_one": "You fasted {{count}} day this Ramadan.",
+      "fasted_other": "You fasted {{count}} days this Ramadan.",
+      "stillFasting": "Still fasting today",
+      "body": "Eid is the day after your last fast. If you do not set it, the app asks on the evening of day {{short}}.",
+      "after_one": "after {{count}} fast",
+      "after_other": "after {{count}} fasts",
+      "unusual": "Ramadan has {{short}} or {{long}} days. Another number can happen if you travelled during Ramadan. If you are not sure, ask a scholar you trust."
+    },
+    "fill": {
+      "title": "Your first days",
+      "started": "Ramadan started on {{date}}. Today is day {{day}}.",
+      "tapLater": "Tap the days you fasted. You can also do this later in History.",
+      "tap": "Tap the days you fasted",
+      "all": "I fasted all of them",
+      "done": "Done",
+      "day": "Day {{day}}",
+      "offer": "Fill in days {{from}} to {{to}}?",
+      "offerHint": "Only if you want to. This is shown once.",
+      "yes": "Fill in",
+      "no": "Not now",
+      "after_one": "You marked {{count}} fast. You can still fill in the rest.",
+      "after_other": "You marked {{count}} fasts. You can still fill in the rest.",
+      "eidWas": "Eid was on"
+    },
+    "month": {
+      "hint": "Tap a day you fasted. Tap it again to clear it.",
+      "firstDay": "First day",
+      "eid": "Eid",
+      "owed": "Fasts to make up",
+      "back": "Back"
+    },
+    "legend": {
+      "fasted": "fasted",
+      "notFasting": "did not fast",
+      "unmarked": "not marked"
+    },
+    "fastA11y": {
+      "fasted": "fast: fasted",
+      "notFasting": "fast: not fasting",
+      "unmarked": "fast: not marked"
     }
   },
   "qada": {
@@ -519,7 +618,17 @@
       "taraweeh_other": "nights of Taraweeh",
       "owed_one": "fast to make up",
       "owed_other": "fasts to make up",
-      "a11yHint": "Opens making up fasts"
+      "a11yHint": "Opens making up fasts",
+      "a11yHintMonth": "Opens this Ramadan, day by day"
+    },
+    "row": {
+      "name": "Fasts",
+      "arabic": "الصيام",
+      "owed_one": "{{count}} to make up",
+      "owed_other": "{{count}} to make up",
+      "madeUp": "Made up",
+      "a11yMadeUp": "I made up a fast",
+      "a11yOpen": "Opens making up fasts"
     }
   },
   "history": {
@@ -1104,7 +1213,7 @@
       },
       "hijri": {
         "title": "Hijri date",
-        "footer": "Some communities begin the month a day before or after the calculated date.",
+        "footer": "This is for the other months. In Ramadan, the first day you set is used.",
         "label": "Shift the Hijri date",
         "preview": "{{day}} {{month}} {{year}} {{era}}",
         "none": "no change",
@@ -1117,8 +1226,12 @@
       "ramadan": {
         "title": "Ramadan",
         "label": "Show Ramadan on Today",
-        "description": "Iftar and suhoor times, and a seal for each fast.",
-        "footer": "It appears when Ramadan starts and goes away after the last fast. If Ramadan starts on another day where you live, change the Hijri date above."
+        "description": "The countdown, iftar and suhoor times, and a seal for each fast.",
+        "footer": "Changing a date never deletes what you marked. A day outside Ramadan is only not counted.",
+        "firstDay": "First day",
+        "eid": "Eid",
+        "setByYou": "{{date}} · set by you",
+        "eidAsk": "The app asks on the evening of day {{short}}."
       },
       "sign": {
         "plus": "+{{value}}",
@@ -1552,6 +1665,14 @@
       "title": "{{prayer}} ended at sunrise",
       "body": "Next: {{next}} · {{time}}",
       "bodyAlone": "Its time has passed"
+    },
+    "ramadan": {
+      "startTitle": "Does Ramadan start tomorrow?",
+      "startBody": "It is expected on {{date}}.",
+      "eidTitle": "Is tomorrow Eid?",
+      "eidBody": "Today was day {{short}} of Ramadan.",
+      "channel": "Ramadan dates",
+      "channelDescription": "Two questions a year: when Ramadan starts, and when Eid is."
     }
   },
   "sheet": {

@@ -21,14 +21,16 @@ import type { SealPickMeta } from '@/components/PrayerSeal';
 import { SunriseMarker } from '@/components/SunriseMarker';
 import { QadaCard } from '@/components/QadaCard';
 import { NotFastingSheet } from '@/components/NotFastingChoices';
-import { RamadanCard } from '@/components/RamadanCard';
+import { IftarRow, RamadanCard, SuhoorRow, TaraweehRow } from '@/components/RamadanCard';
+import { FillFastsSheet, FirstDaySheet, type FillKind } from '@/components/RamadanSheets';
 import { SealDismissBoundary } from '@/components/SealDismiss';
 import { TodayGlancePane } from '@/components/TodayGlancePane';
 import { TodayHeader } from '@/components/TodayHeader';
 import { TwoPaneLayout } from '@/components/TwoPaneLayout';
 import { YesterdayCard } from '@/components/YesterdayCard';
-import { addDays } from '@/domain/dates';
-import { ramadanDay } from '@/domain/ramadan';
+import { addDays, diffDays } from '@/domain/dates';
+import { fastDays, ramadanRows } from '@/domain/ramadan';
+import { ramadanStanding } from '@/domain/ramadanDates';
 import { findOngoingPeriod } from '@/domain/exemptions';
 import { afterSheetDismissed } from '@/utils/sheetTransition';
 import { prayerNameKey } from '@/domain/prayerNames';
@@ -43,6 +45,7 @@ import {
   type PrayerDay,
   type TimeMarker,
 } from '@/domain/types';
+import { useRamadanMarks } from '@/hooks/useRamadan';
 import { useLayout } from '@/hooks/useLayout';
 import { usePrayerDay } from '@/hooks/usePrayerDay';
 import {
@@ -93,8 +96,13 @@ import { spacing } from '@/theme';
 /** The gap between prayer rows in the mockup (9px, tighter than the 16px section rhythm). */
 const ROW_GAP = 9;
 
+/** Somebody who marked anything in this many days is somebody who logs. */
+const LOGGER_DAYS = 7;
+/** The fasts yesterday's card names for anyone who logs, before a first fast is marked. */
+const FIRST_DAYS = 3;
+
 /** The sheet the screen is showing, if any. Exactly one at a time. */
-type TodaySheet = 'none' | 'overflow' | 'notFasting' | 'begin' | 'end';
+type TodaySheet = 'none' | 'overflow' | 'notFasting' | 'begin' | 'end' | 'firstDay' | 'fill';
 
 export default function TodayScreen() {
   const { t } = useTranslation();
@@ -140,7 +148,8 @@ export default function TodayScreen() {
   // nothing. What the mode flag still gates is everything that has weight — the banner, the
   // paused reminders, the inert seals — none of which appears until somebody actually begins.
   const { enabled: exemptionEnabled } = useExemptionSettings();
-  const { setExemptionModeEnabled, setExemptionMuteReminders } = useSettingsActions();
+  const { setExemptionModeEnabled, setExemptionMuteReminders, setRamadanOfferSeen } =
+    useSettingsActions();
   const exemptPeriods = useExemptPeriods();
   // "Ongoing", not "open-ended": a period may have been begun with an end date, and it counts as
   // current until its last day is past — after which it stops on its own, with nothing scheduled.
@@ -167,6 +176,8 @@ export default function TodayScreen() {
       notFasting: make('notFasting'),
       begin: make('begin'),
       end: make('end'),
+      firstDay: make('firstDay'),
+      fill: make('fill'),
     };
   }, []);
 
@@ -210,11 +221,19 @@ export default function TodayScreen() {
   // first mark of the morning brings the card with it.
   const hydrated = useTrackingHydrated();
   const calculation = useCalculationSettings();
+  const ramadanOn = ramadanMode !== 'off';
+  const standing = useMemo(
+    () => (day === null ? null : ramadanStanding(day, calculation)),
+    [day, calculation]
+  );
   const canSayNotFasting =
-    day !== null &&
+    ramadanOn &&
     !today.isExempt &&
     (fastMark === undefined || fastMark === 'done') &&
-    ramadanDay(day, calculation.hijriOffset, ramadanMode).fasting;
+    standing !== null &&
+    standing.number !== null &&
+    !standing.unsure;
+  const [fillKind, setFillKind] = useState<FillKind>('first');
   const yesterday = day === null ? null : addDays(day, -1);
   const yesterdayRecord = useTrackingStore((state) =>
     yesterday === null ? undefined : state.dayRecords[yesterday]
@@ -234,9 +253,29 @@ export default function TodayScreen() {
     void [statsRevision, day];
     // `detailed`: the gate asks whether this person LOGS, so it reads the stored log. In simple
     // mode the shown misses would otherwise open it for someone who has never tapped a seal.
-    return hydrated ? statsFor(7, 'detailed') : null;
+    return hydrated ? statsFor(LOGGER_DAYS, 'detailed') : null;
   }, [hydrated, statsFor, statsRevision, day]);
   const loggerGate = recentStats !== null && recentStats.totalTracked > 0;
+
+  // Yesterday's fast (D229), for people who mark fasts: any mark this Ramadan, or one of its first
+  // days, when there has been no time to make one. An excused day's fast is counted already.
+  const marks = useRamadanMarks();
+  const yesterdayFastUnmarked = useMemo(() => {
+    if (!ramadanOn || yesterday === null || marks[yesterday]?.fast !== undefined) return false;
+    const ramadan = ramadanStanding(yesterday, calculation);
+    if (ramadan.number === null || ramadan.unsure || yesterdayRecord?.isExempt !== false) {
+      return false;
+    }
+    return (
+      diffDays(ramadan.first, yesterday) < FIRST_DAYS ||
+      fastDays(ramadan, yesterday).some(({ day: fast }) => marks[fast]?.fast !== undefined)
+    );
+  }, [ramadanOn, yesterday, marks, calculation, yesterdayRecord]);
+  const marksFasts =
+    yesterday !== null &&
+    Array.from({ length: LOGGER_DAYS }, (_, index) => addDays(yesterday, -index)).some(
+      (recent) => marks[recent]?.fast !== undefined
+    );
 
   const [yesterdayOpen, setYesterdayOpen] = useState(false);
   const closeYesterday = useCallback(() => {
@@ -466,19 +505,37 @@ export default function TodayScreen() {
     gap: spacing.lg,
   };
 
-  // Iftar, suhoor and the fast's seal (D220). Renders nothing outside Ramadan.
-  const ramadanCard = ready ? (
-    <RamadanCard
-      day={day}
-      times={{
+  const ramadanTimes = ready
+    ? {
         maghrib: times.times.maghrib,
         isha: times.times.isha,
         nextFajr: today.windows.find((window) => window.prayer === 'isha')?.end ?? null,
-      }}
-      asOf={today.asOf}
-      isExempt={today.isExempt}
-    />
-  ) : null;
+      }
+    : null;
+  // Iftar, Taraweeh and the end of suhoor stand in the list where they fall in the day (D230).
+  const ramadan =
+    ramadanOn && standing !== null && ramadanTimes !== null
+      ? ramadanRows(standing, ramadanTimes, today.asOf)
+      : null;
+
+  // The countdown, the two questions and Eid (D229). Renders nothing on most days.
+  const ramadanCard =
+    ready && ramadanTimes !== null ? (
+      <RamadanCard
+        day={day}
+        times={ramadanTimes}
+        asOf={today.asOf}
+        onSetFirstDay={() => {
+          setSheet('firstDay');
+        }}
+        onFill={(kind) => {
+          // Opening it is the answer: the offer is made once.
+          if (standing !== null) setRamadanOfferSeen(kind, standing.year);
+          setFillKind(kind);
+          setSheet('fill');
+        }}
+      />
+    ) : null;
 
   /**
    * The reward loop, in one piece: header, hero, the five rows, yesterday, qada, footer.
@@ -583,7 +640,7 @@ export default function TodayScreen() {
         <View testID="prayer-rows" style={{ gap: ROW_GAP }}>
           {/* Above the prayers by day; under Isha once it starts, so the prayer that is due
               stays on screen (D221). */}
-          {today.hasStarted('isha') ? null : ramadanCard}
+          {ramadanCard}
           {PRAYERS.map((prayer) => {
             const isNext = today.isNext(prayer);
             const isCurrent = today.isCurrent(prayer);
@@ -602,6 +659,16 @@ export default function TodayScreen() {
             const nameKey = prayerNameKey(prayer, day);
             return (
               <Fragment key={prayer}>
+                {prayer === 'maghrib' && ramadan !== null && ramadan.iftar !== null ? (
+                  <IftarRow
+                    day={day}
+                    iftar={ramadan.iftar}
+                    isExempt={today.isExempt}
+                    onNotFasting={() => {
+                      setSheet('notFasting');
+                    }}
+                  />
+                ) : null}
                 <PrayerRow
                   testID={`prayer-row-${prayer}`}
                   prayer={prayer}
@@ -644,8 +711,11 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
-                {prayer === 'isha' && today.hasStarted('isha') ? ramadanCard : null}
-                {/* Islamic midnight closes the list (D216), the same rule with a moon. Only
+                {/* An excused night has no Taraweeh to mark. */}
+                {prayer === 'isha' && ramadan?.taraweeh === true && !today.isExempt ? (
+                  <TaraweehRow day={day} />
+                ) : null}
+                {/* Islamic midnight closes the prayers (D216), the same rule with a moon. Only
                       when it falls after Isha: at high latitudes in summer Isha can be later,
                       and a line above its own row would break the time order. The Isha
                       reminder uses the same test (`getIshaNudgeTimeFrom`). */}
@@ -657,6 +727,9 @@ export default function TodayScreen() {
                     time={times.times.middleOfTheNight}
                   />
                 ) : null}
+                {prayer === 'isha' && ramadan !== null && ramadan.suhoorEnds !== null ? (
+                  <SuhoorRow at={ramadan.suhoorEnds} />
+                ) : null}
               </Fragment>
             );
           })}
@@ -667,7 +740,8 @@ export default function TodayScreen() {
               yesterday's is still unmarked. See the gating note above. */}
       <YesterdayCard
         record={yesterdayRecord}
-        show={loggerGate}
+        show={loggerGate || (hydrated && marksFasts)}
+        fastUnmarked={yesterdayFastUnmarked}
         onPress={() => {
           setYesterdayOpen(true);
         }}
@@ -721,6 +795,28 @@ export default function TodayScreen() {
             }}
             onClose={closeSheetIf.notFasting}
           />
+          {standing !== null && ramadanOn ? (
+            <>
+              <FirstDaySheet
+                visible={sheet === 'firstDay'}
+                year={standing.year}
+                today={day}
+                onClose={closeSheetIf.firstDay}
+                onSaved={(first) => {
+                  // A first day in the past: the fasts since then can be filled in at once.
+                  setFillKind('first');
+                  setSheet(first < day ? 'fill' : 'none');
+                }}
+              />
+              <FillFastsSheet
+                visible={sheet === 'fill'}
+                kind={fillKind}
+                year={standing.year}
+                today={day}
+                onClose={closeSheetIf.fill}
+              />
+            </>
+          ) : null}
           <BeginExemptionSheet
             visible={sheet === 'begin'}
             today={day}

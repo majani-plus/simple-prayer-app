@@ -503,7 +503,7 @@ fails for a tag with a slash). After a release:
 # a second release on release/v1.7.1 and stole "Latest", breaking the website link).
 
 # Play release notes for the alpha release (only languages the Play listing has: en-US, ar, tr-TR, ur).
-# This key can edit listings and testing tracks but not release to production: promote in Play Console.
+# The same key can release to production too (done for 1.10.0), so check --track before every run.
 fastlane supply --package_name app.simpleprayer --json_key fastlane/play_service_account.json \
   --track alpha --version_code N --metadata_path <dir with only the Play languages' changelogs> \
   --skip_upload_apk true --skip_upload_aab true --skip_upload_metadata true \

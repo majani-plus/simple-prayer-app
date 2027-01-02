@@ -129,6 +129,9 @@ export const pressCopy: Record<Locale, PressCopy> = {
     screenshotsText:
       'The store images with their captions, and the app itself with no captions, in the light and dark themes. Full size, one zip for each language:',
     shotAlt: {
+      ramadan: 'Today in Ramadan, with the time of iftar.',
+      suhoor: 'Today at night in Ramadan, with the time suhoor ends.',
+      fasts: 'History in Ramadan: days fasted and fasts to make up.',
       today: 'Today: the five prayers, the next one and a countdown.',
       watch: 'The Apple Watch app.',
       history: 'History: a calendar of the month.',
@@ -219,6 +222,9 @@ export const pressCopy: Record<Locale, PressCopy> = {
     screenshotsText:
       'صور المتاجر مع تعليقاتها، والتطبيق نفسه دون تعليقات، بالمظهر الفاتح والداكن. بالحجم الكامل، وملف zip لكل لغة:',
     shotAlt: {
+      ramadan: 'شاشة اليوم في رمضان، وفيها وقت الإفطار.',
+      suhoor: 'شاشة اليوم في ليل رمضان، وفيها وقت نهاية السحور.',
+      fasts: 'السجل في رمضان: أيام الصيام والأيام الباقية للقضاء.',
       today: 'اليوم: الصلوات الخمس، والصلاة القادمة، وعدّ تنازلي.',
       watch: 'تطبيق Apple Watch.',
       history: 'السجل: تقويم الشهر.',
@@ -310,6 +316,9 @@ export const pressCopy: Record<Locale, PressCopy> = {
     screenshotsText:
       'Mağaza görselleri açıklamalarıyla, uygulamanın kendisi ise açıklamasız; açık ve koyu temada. Tam boyutta, her dil için bir zip:',
     shotAlt: {
+      ramadan: 'Ramazan’da Bugün ekranı ve iftar vakti.',
+      suhoor: 'Ramazan gecesinde Bugün ekranı ve sahurun bittiği vakit.',
+      fasts: 'Ramazan’da Geçmiş: tutulan oruçlar ve kaza oruçları.',
       today: 'Bugün: beş vakit, sıradaki vakit ve geri sayım.',
       watch: 'Apple Watch uygulaması.',
       history: 'Geçmiş: ayın takvimi.',
@@ -400,6 +409,9 @@ export const pressCopy: Record<Locale, PressCopy> = {
     screenshotsText:
       'اسٹور کی تصویریں ان کی تحریر کے ساتھ، اور خود ایپ بغیر تحریر کے، روشن اور گہرے رنگ میں۔ پورے سائز میں، ہر زبان کی ایک zip فائل (اردو اسکرین شاٹس ابھی نہیں ہیں):',
     shotAlt: {
+      ramadan: 'رمضان میں آج کی اسکرین، افطار کے وقت کے ساتھ۔',
+      suhoor: 'رمضان کی رات میں آج کی اسکرین، سحری ختم ہونے کے وقت کے ساتھ۔',
+      fasts: 'رمضان میں ریکارڈ: رکھے ہوئے روزے اور قضا روزے۔',
       today: 'آج: پانچوں نمازیں، اگلی نماز، اور باقی وقت۔',
       watch: 'Apple Watch کی ایپ۔',
       history: 'ریکارڈ: مہینے کا کیلنڈر۔',
@@ -449,3 +461,6 @@ export const pressFiles = {
     { lang: 'tr', label: 'Türkçe', href: '/press/files/simple-prayer-screenshots-tr.zip' },
   ],
 } as const;
+
+/** The captures and store screens that show Ramadan mode, by file name. Hidden until `site.ramadanInStores`. */
+export const ramadanScreen = /-(ramadan|suhoor|fasts)\b[^/]*\.png$/;

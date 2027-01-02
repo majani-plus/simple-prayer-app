@@ -139,7 +139,7 @@ interface ProbeApi {
   payload: Record<string, unknown>;
 }
 
-const MODULES_UNDER_TEST = ['types', 'dates', 'hijri', 'methods', 'windows', 'prayerTimes'] as const;
+const MODULES_UNDER_TEST = ['types', 'dates', 'hijri', 'ramadanDates', 'methods', 'windows', 'prayerTimes'] as const;
 
 /** Directory holding the transpiled ESM copies + a `node_modules` symlink. Built once. */
 let probeDirectory = '';

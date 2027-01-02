@@ -1,5 +1,10 @@
 # Store descriptions — paste-ready
 
+> **Ramadan 2027 version, for the public release of 1.10.0.** What changes back after Eid, and why the
+> search words are what they are: `docs/STORE_LISTINGS.md`, "Ramadan 2027". To get one file per field,
+> run `python3 scripts/build-store-upload.py`. The Play text does not say that the watch app shows iftar
+> and suhoor: the public Wear OS app is still 1.8.0. Add it when Wear 1.9.0 or later is public.
+
 Everything on this page is copy you paste into a store console, in console order, nothing else.
 The reasoning, keywords, category picks, privacy forms and screenshot plans stay in
 `docs/STORE_LISTINGS.md`; the upload steps are in the internal notes. Rewritten 2026-08-28
@@ -27,10 +32,10 @@ Platform truth, so the split below never drifts:
 Simple Prayer: Times & Qibla
 ```
 ```
-Salah Tracker, Athan & Qada
+Ramadan, Iftar & Salah Tracker
 ```
 ```
-Every feature is free. No ads, no account, no tracking. Beautiful prayer times, gentle prayer tracking, accurate Qibla — and nobody watching.
+In Ramadan, see when iftar is and when suhoor ends. Mark each fast with one tap. Prayer times and Qibla all year. Every feature is free. No ads, no account.
 ```
 
 > **Why these read the way they do** (checked against Apple's and Google's own guidance, 2026-09-16):
@@ -56,10 +61,13 @@ Every feature is free. No ads, no account, no tracking. Beautiful prayer times, 
 ### App Store — description
 
 ```
-Simple Prayer shows your five daily prayer times, points you to the Qibla, and records a prayer with one tap. Every feature is free. No ads, no account, and your log stays on your phone unless you add a prayer buddy.
+Simple Prayer shows your five daily prayer times, points you to the Qibla, and records a prayer with one tap. In Ramadan it also shows when iftar is and when suhoor ends. Every feature is free. No ads, no account, and your log stays on your phone unless you add a prayer buddy.
+
+Ramadan
+Today's screen shows when iftar is, and at night when suhoor ends. Tap once to mark a day you fasted, and once for Taraweeh. A fast you do not mark is never called missed. History adds up the days you fasted, and the fasts to make up after illness, travel or menstruation. The home screen widgets and the watch app show these times too. It all goes away by itself after the last fast, and you can turn it off in Settings.
 
 Prayer times
-Times are calculated on your phone, so the app works with no internet at all. It picks the method used in your country: Diyanet, ISNA, Umm al-Qura, Egyptian, Karachi, Moonsighting Committee, Jafari and others. You can change it whenever you like. You can also shift any prayer by a few minutes to match your mosque. Choose Hanafi or Shafi Asr. Move the Hijri date if it reads a day out. If you live far north, where the sun barely sets in summer, there is a rule for those months.
+Times are calculated on your phone, so the app works with no internet at all. It picks the method used in your country: Diyanet, ISNA, Umm al-Qura, Egyptian, Karachi, Moonsighting Committee, Jafari and others. You can change it, and you can shift any prayer by a few minutes to match your mosque. Choose Hanafi or Shafi Asr. Move the Hijri date if it reads a day out.
 
 Reminders
 Each prayer can have three. The adhan as its time comes in. An earlier one to help you wake for Fajr. A last call before the time runs out. Each can be silent, a simple tone, or the adhan itself, with four recitations to choose from. Press and hold a reminder and you can record the prayer from the notification, without opening the app.
@@ -67,15 +75,15 @@ Each prayer can have three. The adhan as its time comes in. An earlier one to he
 Tracking
 When you pray, tap the prayer. That is all it takes. A past prayer takes one more tap: prayed, prayed late, or missed. No day is ever locked, so you can open one in History and change it.
 
-The app does not scold you. Keep a streak if you want one; missing a single prayer does not always end it. During menstruation and after childbirth, excused days mark nothing as missed and ask nothing of you. The mode ends by itself after the days you choose. If you have prayers to make up, the qada counter goes down as you pray them and shows the day you will be finished.
+The app does not scold you. Keep a streak if you want one; missing a single prayer does not always end it. During menstruation and after childbirth, excused days mark nothing as missed and ask nothing of you. If you have prayers to make up, the qada counter goes down as you pray them and shows the day you will be finished.
 
 If you only want times and the Qibla, nothing here will ever ask you to log a prayer.
 
 Qibla
-The compass shows the Kaaba on its dial and tells you which way to turn: "38° to the left." It corrects for the difference between magnetic north and the true north where you live. You do not have to hold the phone flat. The compass notices how you hold it and stays steady.
+The compass shows the Kaaba on its dial and tells you which way to turn: "38° to the left." You do not have to hold the phone flat. The compass notices how you hold it and stays steady.
 
 Prayer buddies (optional)
-Praying is easier when you know someone else is praying too. Pair with one person or a few: your wife or husband, your brother or sister, a parent, a child, a friend. You see on today's screen that they prayed, and they see the same about you. The point is to encourage each other.
+Pair with someone in your family, or with a friend. You see on today's screen that they prayed, and they see the same about you. The point is to encourage each other.
 
 They never see a prayer you missed, or one you have not marked yet. There is no feed, no ranking, no score. It stays off until you turn it on, and either of you can end it whenever you want.
 
@@ -86,9 +94,53 @@ Our pledge
 No ads, ever. No account. No analytics. Your prayer record stays on your phone, and your approximate location only goes to your phone's own map service, to name your city. If you add a prayer buddy, the prayers you mark travel to their phone through a small relay of ours. It deletes each one as soon as their phone has it, and keeps no name, no location and no history. If the app crashes, an anonymous report helps us fix it, and you can switch that off in Settings. If the app helps you, there is an optional tip jar in Settings.
 
 Open source
-The app and its relay are open source. Anyone can read the code to see what they do, or build the app themselves.
+The app and its relay are open source. Anyone can read the code.
 
 Simple Prayer is in English, Arabic, Turkish and Urdu.
+```
+
+### App Store — What's New (1.11.0)
+
+```
+• A countdown to Ramadan starts two weeks before.
+• You can set the first day of Ramadan and the day of Eid. The app asks you the evening before.
+• Iftar now has its own place in the list, just above Maghrib. When it is time, tap once to mark your fast.
+• You can fill in fasts you did not mark. History has the whole month.
+• Fasts to make up are now on the same screen as prayers to make up.
+• VoiceOver can now reach the choices in every sheet that opens from the bottom.
+```
+
+Arabic:
+
+```
+• عدّ تنازلي لرمضان يبدأ قبله بأسبوعين.
+• يمكنك تحديد أول يوم في رمضان ويوم العيد. ويسألك التطبيق في الليلة السابقة.
+• أصبح للإفطار مكانه في القائمة، فوق المغرب مباشرة. وعند الإفطار، نقرة واحدة تسجّل صيامك.
+• يمكنك تسجيل أيام صيام لم تسجّلها من قبل. وفي «السجلّ» الشهر كاملًا.
+• أصبح قضاء الصيام وقضاء الصلاة في شاشة واحدة.
+• يصل VoiceOver الآن إلى الخيارات في كل نافذة تفتح من أسفل الشاشة.
+```
+
+Turkish:
+
+```
+• Ramazan’a iki hafta kala geri sayım başlıyor.
+• Ramazan’ın ilk gününü ve bayramı seçebilirsin. Uygulama bir akşam önce sorar.
+• İftarın artık listede kendi yeri var, akşam namazının hemen üstünde. Vakti gelince orucunu tek dokunuşla işaretle.
+• İşaretlemediğin oruçları sonradan doldurabilirsin. Geçmiş’te bütün ay var.
+• Kaza oruçları artık kaza namazlarıyla aynı ekranda.
+• VoiceOver artık alttan açılan her penceredeki seçeneklere ulaşabiliyor.
+```
+
+Urdu:
+
+```
+• رمضان سے دو ہفتے پہلے دنوں کی گنتی شروع ہوتی ہے۔
+• آپ رمضان کا پہلا دن اور عید کا دن چن سکتے ہیں۔ ایپ ایک شام پہلے پوچھتی ہے۔
+• افطار کی اب فہرست میں اپنی جگہ ہے، مغرب کے ٹھیک اوپر۔ وقت ہونے پر ایک بار دبا کر روزہ درج کریں۔
+• جو روزے درج نہیں ہوئے، وہ آپ بعد میں درج کر سکتے ہیں۔ ریکارڈ میں پورا مہینہ ہے۔
+• قضا روزے اب قضا نمازوں والی اسکرین پر ہیں۔
+• VoiceOver اب نیچے سے کھلنے والی ہر ونڈو کے انتخاب تک پہنچتا ہے۔
 ```
 
 ### App Store — What's New (1.10.0)
@@ -450,7 +502,7 @@ Simple Prayer now lives beyond the app:
 Simple Prayer: Times & Qibla
 ```
 ```
-Prayer times, azan, Qibla & a kind salah tracker. Every feature free. No ads.
+Prayer times, azan, Qibla, salah tracker. Iftar and suhoor in Ramadan. No ads.
 ```
 
 ### Google Play — description
@@ -458,10 +510,13 @@ Prayer times, azan, Qibla & a kind salah tracker. Every feature free. No ads.
 Identical to the App Store description except two sections; paste this full version:
 
 ```
-Simple Prayer shows your five daily prayer times, points you to the Qibla, and records a prayer with one tap. Every feature is free. No ads, no account, and your log stays on your phone unless you add a prayer buddy.
+Simple Prayer shows your five daily prayer times, points you to the Qibla, and records a prayer with one tap. In Ramadan it also shows when iftar is and when suhoor ends. Every feature is free. No ads, no account, and your log stays on your phone unless you add a prayer buddy.
+
+Ramadan
+Today's screen shows when iftar is, and at night when suhoor ends. Tap once to mark a day you fasted, and once for Taraweeh. A fast you do not mark is never called missed. History adds up the days you fasted, and the fasts to make up after illness, travel or menstruation. The home screen widgets show these times too. It all goes away by itself after the last fast, and you can turn it off in Settings.
 
 Prayer times
-Times are calculated on your phone, so the app works with no internet at all. It picks the method used in your country: Diyanet, ISNA, Umm al-Qura, Egyptian, Karachi, Moonsighting Committee, Jafari and others. You can change it whenever you like. You can also shift any prayer by a few minutes to match your mosque. Choose Hanafi or Shafi Asr. Move the Hijri date if it reads a day out. If you live far north, where the sun barely sets in summer, there is a rule for those months.
+Times are calculated on your phone, so the app works with no internet at all. It picks the method used in your country: Diyanet, ISNA, Umm al-Qura, Egyptian, Karachi, Moonsighting Committee, Jafari and others. You can change it, and you can shift any prayer by a few minutes to match your mosque. Choose Hanafi or Shafi Asr. Move the Hijri date if it reads a day out.
 
 Reminders
 Each prayer can have three. The adhan as its time comes in. An earlier one to help you wake for Fajr. A last call before the time runs out. Each can be silent, a simple tone, or the adhan itself, with four recitations to choose from. Press and hold a reminder and you can record the prayer from the notification, without opening the app.
@@ -469,26 +524,26 @@ Each prayer can have three. The adhan as its time comes in. An earlier one to he
 Tracking
 When you pray, tap the prayer. That is all it takes. A past prayer takes one more tap: prayed, prayed late, or missed. No day is ever locked, so you can open one in History and change it.
 
-The app does not scold you. Keep a streak if you want one; missing a single prayer does not always end it. During menstruation and after childbirth, excused days mark nothing as missed and ask nothing of you. The mode ends by itself after the days you choose. If you have prayers to make up, the qada counter goes down as you pray them and shows the day you will be finished.
+The app does not scold you. Keep a streak if you want one; missing a single prayer does not always end it. During menstruation and after childbirth, excused days mark nothing as missed and ask nothing of you. If you have prayers to make up, the qada counter goes down as you pray them and shows the day you will be finished.
 
 If you only want times and the Qibla, nothing here will ever ask you to log a prayer.
 
 Qibla
-The compass shows the Kaaba on its dial and tells you which way to turn: "38° to the left." It corrects for the difference between magnetic north and the true north where you live. You do not have to hold the phone flat. The compass notices how you hold it and stays steady.
+The compass shows the Kaaba on its dial and tells you which way to turn: "38° to the left." You do not have to hold the phone flat. The compass notices how you hold it and stays steady.
 
 Prayer buddies (optional)
-Praying is easier when you know someone else is praying too. Pair with one person or a few: your wife or husband, your brother or sister, a parent, a child, a friend. You see on today's screen that they prayed, and they see the same about you. The point is to encourage each other.
+Pair with someone in your family, or with a friend. You see on today's screen that they prayed, and they see the same about you. The point is to encourage each other.
 
 They never see a prayer you missed, or one you have not marked yet. There is no feed, no ranking, no score. It stays off until you turn it on, and either of you can end it whenever you want.
 
 On your home screen, in your notifications and on your wrist
-Home screen widgets carry a live countdown, and you can mark a prayer straight from the widget. An optional always-on notification keeps the current and next prayer in your shade, with the "I prayed" button on it. The Wear OS app has today's prayers, one-tap marking and the Qibla, and holds two weeks of times for when your phone is not nearby. There is a tile one swipe away, complications for any face, and our own watch face, Manuscript, showing the next prayer and a live countdown. Manuscript is a separate free download: search Google Play for Manuscript Simple Prayer. When your phone is away, the watch can sound the azan itself. Tablets and foldables get two panes side by side.
+Home screen widgets carry a live countdown, and you can mark a prayer straight from the widget. An optional always-on notification keeps the current and next prayer in your shade, with the "I prayed" button on it. The Wear OS app has today's prayers, one-tap marking and the Qibla, and holds two weeks of times for when your phone is not nearby. There is a tile, complications, and our own watch face, Manuscript. Manuscript is a separate free download: search Google Play for Manuscript Simple Prayer. When your phone is away, the watch can sound the azan itself.
 
 Our pledge
 No ads, ever. No account. No analytics. Your prayer record stays on your phone, and your approximate location only goes to your phone's own map service, to name your city. If you add a prayer buddy, the prayers you mark travel to their phone through a small relay of ours. It deletes each one as soon as their phone has it, and keeps no name, no location and no history. If the app crashes, an anonymous report helps us fix it, and you can switch that off in Settings. If the app helps you, there is an optional tip jar in Settings.
 
 Open source
-The app and its relay are open source. Anyone can read the code to see what they do, or build the app themselves.
+The app and its relay are open source. Anyone can read the code.
 
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
@@ -682,16 +737,19 @@ Simple Prayer now lives beyond the app:
 Namaz Vakitleri, Kıble, Kaza
 ```
 ```
-Ezan, Cuma, Hicri Takvim
+Ramazan, İftar, Sahur, Ezan
 ```
 ```
-Her özellik ücretsiz. Reklam yok, hesap yok, izleyici yok. Güzel namaz vakitleri, sade namaz takibi, doğru kıble — ve seni izleyen kimse yok.
+Ramazan’da iftar vaktini ve sahurun ne zaman bittiğini gör. Orucunu tek dokunuşla işaretle. Namaz vakitleri ve kıble her zaman burada. Reklam yok, hesap yok.
 ```
 
 ### App Store — açıklama
 
 ```
-Simple Prayer doğru namaz vakitlerini gösterir, namazlarını takip etmene yardım eder ve kıbleyi bulur. Ücretsizdir; reklam da hesap da yoktur. Namaz arkadaşı eklemezsen namaz kaydın telefonunda kalır.
+Simple Prayer doğru namaz vakitlerini gösterir, namazlarını takip etmene yardım eder ve kıbleyi bulur. Ramazan’da iftar vaktini ve sahurun ne zaman bittiğini de gösterir. Ücretsizdir; reklam da hesap da yoktur. Namaz arkadaşı eklemezsen namaz kaydın telefonunda kalır.
+
+Ramazan
+Bugünün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösterir. Tuttuğun orucu tek dokunuşla işaretlersin, teravihi de öyle. İşaretlemediğin bir oruç asla kaçırıldı diye yazılmaz. Geçmiş, tuttuğun oruçları ve hastalık, yolculuk ya da adet yüzünden kazaya kalanları sayar. Bu vakitler ana ekran widget'larında ve saat uygulamasında da var. Son oruçtan sonra hepsi kendiliğinden kalkar. İstemezsen Ayarlar'dan kapatırsın.
 
 Namaz vakitleri
 Vakitler telefonunda hesaplanır, bu yüzden uygulama internetsiz çalışır. Hesaplama yöntemi ülkene göre kendiliğinden seçilir: Diyanet, ISNA, Ümmü'l-Kurâ, Mısır, Karaçi, Hilal Gözlem Komitesi, Caferî ve diğerleri. İstediğin zaman değiştirebilirsin. Her namazı camine uysun diye dakika dakika ayarlayabilir, ikindi için Hanefî ya da Şâfiî usulünü seçebilir, hicri tarihi düzeltebilirsin.
@@ -700,17 +758,17 @@ Hatırlatmalar
 Her namazın üç hatırlatması olabilir: vakit girince ezan, vakitten önce bir uyandırma (çoğu kişi sabah namazı için kullanıyor) ve vakit çıkmadan sessiz bir son hatırlatma. Her biri sessiz, sade bir ses ya da ezan olabilir; birkaç okuyuş arasından seçersin. Bildirimi basılı tutarsan namazı oradan, uygulamayı açmadan kaydedebilirsin.
 
 Takip
-Namazını kıldığında dokun, kaydedilsin. Geçmiş bir namaz bir dokunuş daha ister: kılındı, geç kılındı ya da kaçırıldı. Her şeyi sonradan Geçmiş'te değiştirebilirsin. İstersen günlük seri tutar, günlerini takvimde görür, dürüst istatistiklere bakarsın.
+Namazını kıldığında dokun, kaydedilsin. Geçmiş bir namaz bir dokunuş daha ister: kılındı, geç kılındı ya da kaçırıldı. Her şeyi sonradan Geçmiş'te değiştirebilirsin. İstersen günlük seri tutarsın.
 
-Uygulama seni hiç azarlamaz. Adet ya da lohusalık günlerinde özel günler modunu açarsın: hiçbir şey kaçırıldı yazmaz, hiçbir hatırlatma gelmez. İstersen gün sayısını seçersin, süre bitince mod kendiliğinden kapanır. Kaza namazın varsa sayaç sen kıldıkça azalır ve bitireceğin günü gösterir. İstersen sayacı bir kenara bırakıp sıfırdan başlarsın.
+Uygulama seni hiç azarlamaz. Adet ya da lohusalık günlerinde özel günler modunu açarsın: hiçbir şey kaçırıldı yazmaz, hiçbir hatırlatma gelmez. İstersen gün sayısını seçersin, süre bitince mod kendiliğinden kapanır. Kaza namazın varsa sayaç sen kıldıkça azalır ve bitireceğin günü gösterir.
 
 Takip her yerde isteğe bağlıdır. Yalnızca vakitler ve kıble istiyorsan, hiçbir şey senden kayıt istemez.
 
 Namaz arkadaşları (isteğe bağlı)
-Başkasının da kıldığını bilmek namaz kılmayı kolaylaştırır. Ailenden ya da arkadaşlarından bir kişiyle veya birkaç kişiyle eşleşebilirsin: eşinle, kardeşinle, annenle ya da babanla, çocuğunla. Bugünün ekranında onun namazını kıldığını görürsün. O da seninkini görür. Amaç birbirinizi yüreklendirmek. Kaçırdığın ya da henüz işaretlemediğin bir namazı asla görmez; akış yok, sıralama yok, puan yok. Sen açana kadar kapalıdır ve ikinizden biri istediği an bitirebilir.
+Ailenden biriyle ya da bir arkadaşınla eşleşebilirsin. Bugünün ekranında onun namazını kıldığını görürsün. O da seninkini görür. Amaç birbirinizi yüreklendirmek. Kaçırdığın ya da henüz işaretlemediğin bir namazı asla görmez; akış yok, sıralama yok, puan yok. Sen açana kadar kapalıdır ve ikinizden biri istediği an bitirebilir.
 
 Kıble
-Pusula Kâbe'yi kadranında gösterir ve ne tarafa döneceğini söyler: "38° sola dön." Kıbleye döndüğünde de kuşkuya yer bırakmadan onaylar. Yön, bulunduğun yere göre gerçek kuzeyden hesaplanır, yalnız manyetik kuzeyden değil. Telefonu düz tutman gerekmez: nasıl tuttuğunu fark eder ve doğru kalır.
+Pusula Kâbe'yi kadranında gösterir ve ne tarafa döneceğini söyler: "38° sola dön." Telefonu düz tutman gerekmez: nasıl tuttuğunu fark eder ve doğru kalır.
 
 Ana ekranında, kilit ekranında ve bileğinde
 Ana ekran widget'larında canlı geri sayım var; namazı doğrudan widget'tan işaretleyebilirsin. Kilit ekranı widget'ları ve StandBy sonraki namazı gösterir: yalnızca vakitler, kaydın sana özel kalır. Canlı Etkinlik, vakti giren namazı kilit ekranında tutar; işaretleme düğmesi üstündedir. Apple Watch uygulamasında günün namazları, tek dokunuşla işaretleme ve kıble var; telefon yanında olmasa da iki haftalık vakti hazır tutar. Kadran komplikasyonları geri sayımı saatinin yüzüne taşır. iPad'de uygulama iki paneli yan yana gösterir.
@@ -719,7 +777,7 @@ Sözümüz
 Reklam yok, hiçbir zaman. Hesap yok. Analiz yok. Namaz kaydın telefonunda kalır; yaklaşık konumun yalnızca şehrinin adını bulmak için telefonunun kendi harita servisine gider. Bir namaz arkadaşı eklersen, işaretlediğin namazlar bize ait küçük bir aktarıcı üzerinden onun telefonuna gider; aktarıcı her birini telefonu aldığı anda siler ve isim, konum ya da geçmiş tutmaz. Uygulama çökerse kimliksiz bir çökme raporu düzeltmemize yardım eder; bunu Ayarlar'dan kapatabilirsin. Uygulama işine yaradıysa Ayarlar'da isteğe bağlı bir bahşiş kavanozu var.
 
 Açık kaynak
-Uygulamanın ve aktarıcının kodu herkese açıktır. Herkes kodu okuyup ne yaptıklarını görebilir ya da uygulamayı kendisi derleyebilir.
+Uygulamanın ve aktarıcının kodu herkese açıktır. Herkes kodu okuyabilir.
 
 Simple Prayer Türkçe, Arapça, Urduca ve İngilizce destekler.
 ```
@@ -785,7 +843,7 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 Namaz Vakitleri, Kıble, Kaza
 ```
 ```
-Namaz vakitleri, ezan, kıble ve sade takip. Tüm özellikler ücretsiz, reklamsız.
+Namaz vakitleri, ezan, kıble. Ramazan’da iftar ve sahur vakitleri. Reklamsız.
 ```
 
 ### Google Play — açıklama
@@ -793,7 +851,10 @@ Namaz vakitleri, ezan, kıble ve sade takip. Tüm özellikler ücretsiz, reklams
 App Store açıklamasıyla iki bölüm dışında aynı; bu tam sürümü yapıştır:
 
 ```
-Simple Prayer doğru namaz vakitlerini gösterir, namazlarını takip etmene yardım eder ve kıbleyi bulur. Ücretsizdir; reklam da hesap da yoktur. Namaz arkadaşı eklemezsen namaz kaydın telefonunda kalır.
+Simple Prayer doğru namaz vakitlerini gösterir, namazlarını takip etmene yardım eder ve kıbleyi bulur. Ramazan’da iftar vaktini ve sahurun ne zaman bittiğini de gösterir. Ücretsizdir; reklam da hesap da yoktur. Namaz arkadaşı eklemezsen namaz kaydın telefonunda kalır.
+
+Ramazan
+Bugünün ekranı iftar vaktini, gece de sahurun ne zaman bittiğini gösterir. Tuttuğun orucu tek dokunuşla işaretlersin, teravihi de öyle. İşaretlemediğin bir oruç asla kaçırıldı diye yazılmaz. Geçmiş, tuttuğun oruçları ve hastalık, yolculuk ya da adet yüzünden kazaya kalanları sayar. Bu vakitler ana ekran widget'larında da var. Son oruçtan sonra hepsi kendiliğinden kalkar. İstemezsen Ayarlar'dan kapatırsın.
 
 Namaz vakitleri
 Vakitler telefonunda hesaplanır, bu yüzden uygulama internetsiz çalışır. Hesaplama yöntemi ülkene göre kendiliğinden seçilir: Diyanet, ISNA, Ümmü'l-Kurâ, Mısır, Karaçi, Hilal Gözlem Komitesi, Caferî ve diğerleri. İstediğin zaman değiştirebilirsin. Her namazı camine uysun diye dakika dakika ayarlayabilir, ikindi için Hanefî ya da Şâfiî usulünü seçebilir, hicri tarihi düzeltebilirsin.
@@ -802,26 +863,26 @@ Hatırlatmalar
 Her namazın üç hatırlatması olabilir: vakit girince ezan, vakitten önce bir uyandırma (çoğu kişi sabah namazı için kullanıyor) ve vakit çıkmadan sessiz bir son hatırlatma. Her biri sessiz, sade bir ses ya da ezan olabilir; birkaç okuyuş arasından seçersin. Bildirimin üzerinde "Kıldım" düğmesi var: namaz, uygulamayı açmadan kaydedilir.
 
 Takip
-Namazını kıldığında dokun, kaydedilsin. Geçmiş bir namaz bir dokunuş daha ister: kılındı, geç kılındı ya da kaçırıldı. Her şeyi sonradan Geçmiş'te değiştirebilirsin. İstersen günlük seri tutar, günlerini takvimde görür, dürüst istatistiklere bakarsın.
+Namazını kıldığında dokun, kaydedilsin. Geçmiş bir namaz bir dokunuş daha ister: kılındı, geç kılındı ya da kaçırıldı. Her şeyi sonradan Geçmiş'te değiştirebilirsin. İstersen günlük seri tutarsın.
 
-Uygulama seni hiç azarlamaz. Adet ya da lohusalık günlerinde özel günler modunu açarsın: hiçbir şey kaçırıldı yazmaz, hiçbir hatırlatma gelmez. İstersen gün sayısını seçersin, süre bitince mod kendiliğinden kapanır. Kaza namazın varsa sayaç sen kıldıkça azalır ve bitireceğin günü gösterir. İstersen sayacı bir kenara bırakıp sıfırdan başlarsın.
+Uygulama seni hiç azarlamaz. Adet ya da lohusalık günlerinde özel günler modunu açarsın: hiçbir şey kaçırıldı yazmaz, hiçbir hatırlatma gelmez. İstersen gün sayısını seçersin, süre bitince mod kendiliğinden kapanır. Kaza namazın varsa sayaç sen kıldıkça azalır ve bitireceğin günü gösterir.
 
 Takip her yerde isteğe bağlıdır. Yalnızca vakitler ve kıble istiyorsan, hiçbir şey senden kayıt istemez.
 
 Namaz arkadaşları (isteğe bağlı)
-Başkasının da kıldığını bilmek namaz kılmayı kolaylaştırır. Ailenden ya da arkadaşlarından bir kişiyle veya birkaç kişiyle eşleşebilirsin: eşinle, kardeşinle, annenle ya da babanla, çocuğunla. Bugünün ekranında onun namazını kıldığını görürsün. O da seninkini görür. Amaç birbirinizi yüreklendirmek. Kaçırdığın ya da henüz işaretlemediğin bir namazı asla görmez; akış yok, sıralama yok, puan yok. Sen açana kadar kapalıdır ve ikinizden biri istediği an bitirebilir.
+Ailenden biriyle ya da bir arkadaşınla eşleşebilirsin. Bugünün ekranında onun namazını kıldığını görürsün. O da seninkini görür. Amaç birbirinizi yüreklendirmek. Kaçırdığın ya da henüz işaretlemediğin bir namazı asla görmez; akış yok, sıralama yok, puan yok. Sen açana kadar kapalıdır ve ikinizden biri istediği an bitirebilir.
 
 Kıble
-Pusula Kâbe'yi kadranında gösterir ve ne tarafa döneceğini söyler: "38° sola dön." Kıbleye döndüğünde de kuşkuya yer bırakmadan onaylar. Yön, bulunduğun yere göre gerçek kuzeyden hesaplanır, yalnız manyetik kuzeyden değil. Telefonu düz tutman gerekmez: nasıl tuttuğunu fark eder ve doğru kalır.
+Pusula Kâbe'yi kadranında gösterir ve ne tarafa döneceğini söyler: "38° sola dön." Telefonu düz tutman gerekmez: nasıl tuttuğunu fark eder ve doğru kalır.
 
 Ana ekranında, bildirimlerinde ve bileğinde
-Ana ekran widget'larında canlı geri sayım var; namazı doğrudan widget'tan işaretleyebilirsin. İsteğe bağlı kalıcı bildirim, o anki ve sonraki namazı bildirim alanında tutar; "Kıldım" düğmesi üstündedir. Wear OS uygulamasında günün namazları, tek dokunuşla işaretleme ve kıble var; telefon yanında olmasa da iki haftalık vakti hazır tutar. Kadrandan bir kaydırma uzaklıkta bir kart var, her kadran için komplikasyonlar var, bir de kendi kadranımız Manuscript: sonraki namaz ve canlı geri sayım. Manuscript ayrı ve ücretsiz bir indirmedir. Google Play'de Manuscript Simple Prayer diye arayabilirsin. Telefon uzaktayken ezanı saat kendisi okuyabilir. Tablet ve katlanabilirlerde iki panel yan yana gelir.
+Ana ekran widget'larında canlı geri sayım var; namazı doğrudan widget'tan işaretleyebilirsin. İsteğe bağlı kalıcı bildirim, o anki ve sonraki namazı bildirim alanında tutar; "Kıldım" düğmesi üstündedir. Wear OS uygulamasında günün namazları, tek dokunuşla işaretleme ve kıble var; telefon yanında olmasa da iki haftalık vakti hazır tutar. Bir kart, komplikasyonlar ve kendi kadranımız Manuscript de var. Manuscript ayrı ve ücretsiz bir indirmedir. Google Play'de Manuscript Simple Prayer diye arayabilirsin. Telefon uzaktayken ezanı saat kendisi okuyabilir.
 
 Sözümüz
 Reklam yok, hiçbir zaman. Hesap yok. Analiz yok. Namaz kaydın telefonunda kalır; yaklaşık konumun yalnızca şehrinin adını bulmak için telefonunun kendi harita servisine gider. Bir namaz arkadaşı eklersen, işaretlediğin namazlar bize ait küçük bir aktarıcı üzerinden onun telefonuna gider; aktarıcı her birini telefonu aldığı anda siler ve isim, konum ya da geçmiş tutmaz. Uygulama çökerse kimliksiz bir çökme raporu düzeltmemize yardım eder; bunu Ayarlar'dan kapatabilirsin. Uygulama işine yaradıysa Ayarlar'da isteğe bağlı bir bahşiş kavanozu var.
 
 Açık kaynak
-Uygulamanın ve aktarıcının kodu herkese açıktır. Herkes kodu okuyup ne yaptıklarını görebilir ya da uygulamayı kendisi derleyebilir.
+Uygulamanın ve aktarıcının kodu herkese açıktır. Herkes kodu okuyabilir.
 
 Simple Prayer Türkçe, Arapça, Urduca ve İngilizce destekler.
 ```
@@ -880,16 +941,19 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 مواقيت الصلاة، قبلة وقضاء
 ```
 ```
-أذان، متابعة لطيفة، جمعة
+رمضان، الإفطار والسحور، أذان
 ```
 ```
-كل الميزات مجانية. بلا إعلانات، بلا حساب، بلا متتبعات. مواقيت دقيقة، متابعة لطيفة لصلاتك، وقبلة صحيحة — ولا أحد يراقبك.
+في رمضان، اعرف وقت الإفطار ووقت نهاية السحور، وسجّل صيام يومك بنقرة واحدة. مواقيت الصلاة والقبلة طوال السنة. كل الميزات مجانية، بلا إعلانات وبلا حساب.
 ```
 
 ### App Store — الوصف
 
 ```
-يعرض «مواقيت الصلاة» مواقيت دقيقة، ويعينك على متابعة صلاتك، ويدلّك على القبلة. مجاني، بلا إعلانات وبلا حساب، وسجل صلاتك يبقى على هاتفك ما لم تُضف رفيقًا للصلاة.
+يعرض «مواقيت الصلاة» مواقيت دقيقة، ويعينك على متابعة صلاتك، ويدلّك على القبلة. وفي رمضان يعرض أيضًا وقت الإفطار ووقت نهاية السحور. مجاني، بلا إعلانات وبلا حساب، وسجل صلاتك يبقى على هاتفك ما لم تُضف رفيقًا للصلاة.
+
+رمضان
+تعرض شاشة اليوم وقت الإفطار، وفي الليل وقت نهاية السحور. نقرة واحدة تسجّل صيام يومك، ونقرة أخرى تسجّل التراويح. واليوم الذي لا تسجّله لا يُكتب أبدًا أنه فات. ويجمع السجلّ أيام صيامك، وما عليك قضاؤه بعد مرض أو سفر أو حيض. ويظهر الوقتان أيضًا في أدوات الشاشة الرئيسية وفي تطبيق الساعة. يختفي كل هذا من تلقاء نفسه بعد آخر يوم صيام، ويمكنك إيقافه من الإعدادات.
 
 المواقيت
 تُحسب المواقيت على هاتفك، فيعمل التطبيق دون إنترنت. تُختار طريقة الحساب تلقائيًا حسب بلدك: أم القرى، المصرية، رابطة العالم الإسلامي، كراتشي، لجنة رؤية الهلال، الجعفري وغيرها. ويمكنك تغييرها متى شئت، وضبط كل صلاة بالدقيقة لتوافق مسجدك، واختيار مذهبك في وقت العصر، وتعديل التاريخ الهجري.
@@ -983,7 +1047,7 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 مواقيت الصلاة، قبلة وقضاء
 ```
 ```
-مواقيت الصلاة والأذان والقبلة ومتابعة لطيفة. كل الميزات مجانية وبلا إعلانات.
+مواقيت الصلاة والأذان والقبلة، ووقت الإفطار والسحور في رمضان. بلا إعلانات.
 ```
 
 ### Google Play — الوصف
@@ -991,7 +1055,10 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 مطابق لوصف App Store عدا قسمين؛ الصق هذه النسخة الكاملة:
 
 ```
-يعرض «مواقيت الصلاة» مواقيت دقيقة، ويعينك على متابعة صلاتك، ويدلّك على القبلة. مجاني، بلا إعلانات وبلا حساب، وسجل صلاتك يبقى على هاتفك ما لم تُضف رفيقًا للصلاة.
+يعرض «مواقيت الصلاة» مواقيت دقيقة، ويعينك على متابعة صلاتك، ويدلّك على القبلة. وفي رمضان يعرض أيضًا وقت الإفطار ووقت نهاية السحور. مجاني، بلا إعلانات وبلا حساب، وسجل صلاتك يبقى على هاتفك ما لم تُضف رفيقًا للصلاة.
+
+رمضان
+تعرض شاشة اليوم وقت الإفطار، وفي الليل وقت نهاية السحور. نقرة واحدة تسجّل صيام يومك، ونقرة أخرى تسجّل التراويح. واليوم الذي لا تسجّله لا يُكتب أبدًا أنه فات. ويجمع السجلّ أيام صيامك، وما عليك قضاؤه بعد مرض أو سفر أو حيض. ويظهر الوقتان أيضًا في أدوات الشاشة الرئيسية. يختفي كل هذا من تلقاء نفسه بعد آخر يوم صيام، ويمكنك إيقافه من الإعدادات.
 
 المواقيت
 تُحسب المواقيت على هاتفك، فيعمل التطبيق دون إنترنت. تُختار طريقة الحساب تلقائيًا حسب بلدك: أم القرى، المصرية، رابطة العالم الإسلامي، كراتشي، لجنة رؤية الهلال، الجعفري وغيرها. ويمكنك تغييرها متى شئت، وضبط كل صلاة بالدقيقة لتوافق مسجدك، واختيار مذهبك في وقت العصر، وتعديل التاريخ الهجري.
@@ -1078,35 +1145,38 @@ Simple Prayer artık uygulamanın dışında da yaşıyor:
 Simple Prayer: نماز کے اوقات
 ```
 ```
-اذان، قبلہ اور نماز کا اندراج
+رمضان، سحری، افطار اور اذان
 ```
 ```
-ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ، نہ کوئی ٹریکر۔ نماز کے اوقات، درست قبلہ اور نمازوں کا نرمی سے اندراج۔ اور کوئی آپ پر نظر نہیں رکھتا۔
+رمضان میں دیکھیں کہ افطار کب ہے اور سحری کب ختم ہوتی ہے۔ ایک بار دبا کر روزہ درج کریں۔ نماز کے اوقات اور قبلہ سارا سال۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔
 ```
 
 ### App Store — تفصیل
 
 ```
-Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قبلہ کی سمت بتاتی ہے، اور ایک بار دبانے سے نماز درج کرتی ہے۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔ آپ کا ریکارڈ آپ کے فون پر رہتا ہے، جب تک آپ نماز کا کوئی ساتھی شامل نہ کریں۔
+Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قبلہ کی سمت بتاتی ہے، اور ایک بار دبانے سے نماز درج کرتی ہے۔ رمضان میں یہ افطار کا وقت اور سحری ختم ہونے کا وقت بھی دکھاتی ہے۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔ آپ کا ریکارڈ آپ کے فون پر رہتا ہے، جب تک آپ نماز کا کوئی ساتھی شامل نہ کریں۔
+
+رمضان
+آج کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ ایک بار دبا کر روزہ درج کریں، اور ایک بار دبا کر تراویح۔ جو روزہ آپ درج نہ کریں، اسے کبھی چھوٹا ہوا نہیں لکھا جاتا۔ ریکارڈ میں آپ کے رکھے ہوئے روزے گنے جاتے ہیں، اور وہ قضا روزے بھی جو بیماری، سفر یا ماہواری کی وجہ سے باقی ہیں۔ یہ اوقات ہوم اسکرین کے وجٹ اور گھڑی کی ایپ میں بھی نظر آتے ہیں۔ آخری روزے کے بعد یہ سب خود ہٹ جاتا ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔
 
 نماز کے اوقات
-اوقات آپ کے فون پر ہی نکالے جاتے ہیں، اس لیے ایپ انٹرنیٹ کے بغیر بھی چلتی ہے۔ ایپ وہ حساب کا طریقہ خود چنتی ہے جو آپ کے ملک میں رائج ہے: Karachi، ISNA، Umm al-Qura، Diyanet، Egyptian، Moonsighting Committee، Jafari اور دوسرے۔ آپ اسے جب چاہیں بدل سکتے ہیں۔ اپنی مسجد کے مطابق کسی بھی نماز کو چند منٹ آگے پیچھے بھی کر سکتے ہیں۔ عصر کا وقت آپ کے ملک کے مطابق خود رکھا جاتا ہے، اور آپ حنفی یا جمہور میں سے چن سکتے ہیں۔ ہجری تاریخ ایک دن آگے یا پیچھے ہو تو اسے ٹھیک کر لیں۔
+اوقات آپ کے فون پر ہی نکالے جاتے ہیں، اس لیے ایپ انٹرنیٹ کے بغیر بھی چلتی ہے۔ ایپ وہ حساب کا طریقہ خود چنتی ہے جو آپ کے ملک میں رائج ہے: Karachi، ISNA، Umm al-Qura، Diyanet، Egyptian، Moonsighting Committee، Jafari اور دوسرے۔ آپ اسے جب چاہیں بدل سکتے ہیں۔ اپنی مسجد کے مطابق کسی بھی نماز کو چند منٹ آگے پیچھے بھی کر سکتے ہیں۔ عصر کے لیے حنفی یا جمہور چن سکتے ہیں۔ ہجری تاریخ ایک دن آگے یا پیچھے ہو تو اسے ٹھیک کر لیں۔
 
 یاد دہانیاں
 ہر نماز کی تین یاد دہانیاں ہو سکتی ہیں۔ وقت شروع ہوتے ہی اذان۔ ایک پہلے والی، جو فجر کے لیے جاگنے میں مدد کرے۔ اور وقت ختم ہونے سے پہلے ایک آخری یاد دہانی۔ ہر ایک خاموش ہو سکتی ہے، سادہ آواز والی، یا چار میں سے کسی ایک اذان کے ساتھ۔ یاد دہانی کو دبا کر رکھیں، تو ایپ کھولے بغیر وہیں سے نماز درج کر سکتے ہیں۔
 
 نمازوں کا اندراج
-نماز پڑھ لیں تو اسے دبا دیں۔ بس اتنا ہی۔ گزری ہوئی نماز کے لیے ایک بار اور دبانا ہوتا ہے: پڑھ لی، دیر سے، یا چھوٹ گئی۔ کوئی دن کبھی بند نہیں ہوتا، اسے بعد میں بھی بدلا جا سکتا ہے۔
+نماز پڑھ لیں تو اسے دبا دیں۔ بس اتنا ہی۔ کوئی دن کبھی بند نہیں ہوتا، اسے بعد میں بھی بدلا جا سکتا ہے۔
 
-ایپ آپ کو کبھی نہیں ڈانٹتی۔ چاہیں تو لگاتار دنوں کی گنتی رکھیں۔ ایک نماز چھوٹ جانے سے یہ گنتی ہمیشہ ختم نہیں ہوتی۔ ماہواری اور نفاس کے دنوں میں مخصوص ایام چالو کریں: کوئی نماز چھوٹی ہوئی نہیں گنی جاتی، اور آپ سے کچھ نہیں مانگا جاتا۔ یہ آپ کے چنے ہوئے دنوں کے بعد خود ختم ہو جاتے ہیں۔ قضا نمازوں کی گنتی ہر قضا پڑھنے پر کم ہوتی ہے، اور بتاتی ہے کہ کب تک پوری ہوں گی۔
+ایپ آپ کو کبھی نہیں ڈانٹتی۔ چاہیں تو لگاتار دنوں کی گنتی رکھیں۔ ماہواری اور نفاس کے دنوں میں مخصوص ایام چالو کریں: کوئی نماز چھوٹی ہوئی نہیں گنی جاتی، اور آپ سے کچھ نہیں مانگا جاتا۔ قضا نمازوں کی گنتی ہر قضا پڑھنے پر کم ہوتی ہے، اور بتاتی ہے کہ کب تک پوری ہوں گی۔
 
 اگر آپ کو صرف اوقات اور قبلہ چاہیے، تو یہاں کوئی چیز کبھی آپ سے نماز درج کرنے کو نہیں کہے گی۔
 
 قبلہ
-قطب نما اپنے دائرے پر کعبہ دکھاتا ہے اور بتاتا ہے کہ کس طرف مڑنا ہے: "38° بائیں طرف"۔ یہ آپ کی جگہ کے حساب سے مقناطیسی اور اصل شمال کا فرق بھی ٹھیک کرتا ہے۔ فون کو سیدھا لٹانا ضروری نہیں۔ آپ فون جیسے بھی پکڑیں، قطب نما ٹھہرا رہتا ہے۔
+قطب نما اپنے دائرے پر کعبہ دکھاتا ہے اور بتاتا ہے کہ کس طرف مڑنا ہے: "38° بائیں طرف"۔ فون کو سیدھا لٹانا ضروری نہیں۔ آپ فون جیسے بھی پکڑیں، قطب نما ٹھہرا رہتا ہے۔
 
 نماز کے ساتھی (اختیاری)
-جب پتا ہو کہ کوئی اور بھی نماز پڑھ رہا ہے، تو نماز آسان ہو جاتی ہے۔ ایک یا چند لوگوں کو ساتھی بنائیں: بیوی یا شوہر، بھائی یا بہن، ماں باپ، بچے، یا کوئی دوست۔ آج کی اسکرین پر آپ دیکھتے ہیں کہ انہوں نے نماز پڑھ لی، اور وہ آپ کے بارے میں یہی دیکھتے ہیں۔ مقصد ایک دوسرے کا حوصلہ بڑھانا ہے۔
+گھر کے کسی فرد یا کسی دوست کو ساتھی بنائیں۔ آج کی اسکرین پر آپ دیکھتے ہیں کہ انہوں نے نماز پڑھ لی، اور وہ آپ کے بارے میں یہی دیکھتے ہیں۔ مقصد ایک دوسرے کا حوصلہ بڑھانا ہے۔
 
 وہ کبھی وہ نماز نہیں دیکھتے جو آپ سے چھوٹ گئی، نہ وہ جو آپ نے ابھی درج نہیں کی۔ نہ سرگرمیوں کی کوئی فہرست ہے، نہ درجہ بندی، نہ اسکور۔ جب تک آپ اسے چالو نہ کریں، یہ بند رہتا ہے، اور آپ دونوں میں سے کوئی بھی جب چاہے اسے ختم کر سکتا ہے۔
 
@@ -1117,7 +1187,7 @@ Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قب
 اشتہار کبھی نہیں۔ کوئی اکاؤنٹ نہیں۔ استعمال کا کوئی تجزیہ نہیں۔ آپ کی نمازوں کا ریکارڈ آپ کے فون پر رہتا ہے۔ آپ کا اندازاً مقام صرف آپ کے فون کی اپنی نقشہ سروس کو جاتا ہے، تاکہ آپ کے شہر کا نام معلوم ہو۔ اگر آپ نماز کا کوئی ساتھی شامل کریں، تو جو نمازیں آپ درج کریں وہ ہمارے ایک چھوٹے سے درمیانی سرور کے ذریعے ان کے فون تک جاتی ہیں۔ ان کے فون پر پہنچتے ہی سرور ہر ایک کو مٹا دیتا ہے، اور نہ کوئی نام رکھتا ہے، نہ مقام، نہ پچھلا ریکارڈ۔ اگر ایپ کریش ہو جائے، تو ایک گمنام رپورٹ ہمیں اسے ٹھیک کرنے میں مدد دیتی ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔ ایپ کام آئے تو ترتیبات میں اختیاری ٹپ دے سکتے ہیں۔
 
 اوپن سورس
-ایپ اور اس کا درمیانی سرور، دونوں اوپن سورس ہیں۔ کوئی بھی ان کا کوڈ پڑھ کر دیکھ سکتا ہے کہ یہ کیا کرتے ہیں، یا خود ایپ بنا سکتا ہے۔
+ایپ اور اس کا درمیانی سرور، دونوں اوپن سورس ہیں۔ کوئی بھی ان کا کوڈ پڑھ سکتا ہے۔
 
 Simple Prayer انگریزی، عربی، ترکی اور اردو میں دستیاب ہے۔ اردو متن مصنوعی ذہانت کی مدد سے لکھا گیا ہے۔ غلطی نظر آئے تو ہمیں بتائیں۔
 ```
@@ -1128,7 +1198,7 @@ Simple Prayer انگریزی، عربی، ترکی اور اردو میں دست
 Simple Prayer: نماز کے اوقات
 ```
 ```
-نماز کے اوقات، اذان، قبلہ اور نمازوں کا نرم اندراج۔ ہر سہولت مفت، اشتہار نہیں۔
+نماز کے اوقات، اذان اور قبلہ۔ رمضان میں سحری اور افطار کے اوقات۔ اشتہار نہیں۔
 ```
 
 ### Google Play — تفصیل
@@ -1136,37 +1206,40 @@ Simple Prayer: نماز کے اوقات
 App Store کی تفصیل جیسی ہے، سوائے دو حصوں کے۔ یہ پوری تفصیل چسپاں کریں:
 
 ```
-Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قبلہ کی سمت بتاتی ہے، اور ایک بار دبانے سے نماز درج کرتی ہے۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔ آپ کا ریکارڈ آپ کے فون پر رہتا ہے، جب تک آپ نماز کا کوئی ساتھی شامل نہ کریں۔
+Simple Prayer پانچوں نمازوں کے اوقات دکھاتی ہے، قبلہ کی سمت بتاتی ہے، اور ایک بار دبانے سے نماز درج کرتی ہے۔ رمضان میں یہ افطار کا وقت اور سحری ختم ہونے کا وقت بھی دکھاتی ہے۔ ہر سہولت مفت ہے۔ نہ اشتہار، نہ اکاؤنٹ۔ آپ کا ریکارڈ آپ کے فون پر رہتا ہے، جب تک آپ نماز کا کوئی ساتھی شامل نہ کریں۔
+
+رمضان
+آج کی اسکرین افطار کا وقت دکھاتی ہے، اور رات کو سحری ختم ہونے کا وقت۔ ایک بار دبا کر روزہ درج کریں، اور ایک بار دبا کر تراویح۔ جو روزہ آپ درج نہ کریں، اسے کبھی چھوٹا ہوا نہیں لکھا جاتا۔ ریکارڈ میں آپ کے رکھے ہوئے روزے گنے جاتے ہیں، اور وہ قضا روزے بھی جو بیماری، سفر یا ماہواری کی وجہ سے باقی ہیں۔ یہ اوقات ہوم اسکرین کے وجٹ میں بھی نظر آتے ہیں۔ آخری روزے کے بعد یہ سب خود ہٹ جاتا ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔
 
 نماز کے اوقات
-اوقات آپ کے فون پر ہی نکالے جاتے ہیں، اس لیے ایپ انٹرنیٹ کے بغیر بھی چلتی ہے۔ ایپ وہ حساب کا طریقہ خود چنتی ہے جو آپ کے ملک میں رائج ہے: Karachi، ISNA، Umm al-Qura، Diyanet، Egyptian، Moonsighting Committee، Jafari اور دوسرے۔ آپ اسے جب چاہیں بدل سکتے ہیں۔ اپنی مسجد کے مطابق کسی بھی نماز کو چند منٹ آگے پیچھے بھی کر سکتے ہیں۔ عصر کا وقت آپ کے ملک کے مطابق خود رکھا جاتا ہے، اور آپ حنفی یا جمہور میں سے چن سکتے ہیں۔ ہجری تاریخ ایک دن آگے یا پیچھے ہو تو اسے ٹھیک کر لیں۔
+اوقات آپ کے فون پر ہی نکالے جاتے ہیں، اس لیے ایپ انٹرنیٹ کے بغیر بھی چلتی ہے۔ ایپ وہ حساب کا طریقہ خود چنتی ہے جو آپ کے ملک میں رائج ہے: Karachi، ISNA، Umm al-Qura، Diyanet، Egyptian، Moonsighting Committee، Jafari اور دوسرے۔ آپ اسے جب چاہیں بدل سکتے ہیں۔ اپنی مسجد کے مطابق کسی بھی نماز کو چند منٹ آگے پیچھے بھی کر سکتے ہیں۔ عصر کے لیے حنفی یا جمہور چن سکتے ہیں۔ ہجری تاریخ ایک دن آگے یا پیچھے ہو تو اسے ٹھیک کر لیں۔
 
 یاد دہانیاں
 ہر نماز کی تین یاد دہانیاں ہو سکتی ہیں۔ وقت شروع ہوتے ہی اذان۔ ایک پہلے والی، جو فجر کے لیے جاگنے میں مدد کرے۔ اور وقت ختم ہونے سے پہلے ایک آخری یاد دہانی۔ ہر ایک خاموش ہو سکتی ہے، سادہ آواز والی، یا چار میں سے کسی ایک اذان کے ساتھ۔ یاد دہانی پر "میں نے پڑھ لی" دبا کر، ایپ کھولے بغیر نماز درج کریں۔
 
 نمازوں کا اندراج
-نماز پڑھ لیں تو اسے دبا دیں۔ بس اتنا ہی۔ گزری ہوئی نماز کے لیے ایک بار اور دبانا ہوتا ہے: پڑھ لی، دیر سے، یا چھوٹ گئی۔ کوئی دن کبھی بند نہیں ہوتا، اسے بعد میں بھی بدلا جا سکتا ہے۔
+نماز پڑھ لیں تو اسے دبا دیں۔ بس اتنا ہی۔ کوئی دن کبھی بند نہیں ہوتا، اسے بعد میں بھی بدلا جا سکتا ہے۔
 
-ایپ آپ کو کبھی نہیں ڈانٹتی۔ چاہیں تو لگاتار دنوں کی گنتی رکھیں۔ ایک نماز چھوٹ جانے سے یہ گنتی ہمیشہ ختم نہیں ہوتی۔ ماہواری اور نفاس کے دنوں میں مخصوص ایام چالو کریں: کوئی نماز چھوٹی ہوئی نہیں گنی جاتی، اور آپ سے کچھ نہیں مانگا جاتا۔ یہ آپ کے چنے ہوئے دنوں کے بعد خود ختم ہو جاتے ہیں۔ قضا نمازوں کی گنتی ہر قضا پڑھنے پر کم ہوتی ہے، اور بتاتی ہے کہ کب تک پوری ہوں گی۔
+ایپ آپ کو کبھی نہیں ڈانٹتی۔ چاہیں تو لگاتار دنوں کی گنتی رکھیں۔ ماہواری اور نفاس کے دنوں میں مخصوص ایام چالو کریں: کوئی نماز چھوٹی ہوئی نہیں گنی جاتی، اور آپ سے کچھ نہیں مانگا جاتا۔ قضا نمازوں کی گنتی ہر قضا پڑھنے پر کم ہوتی ہے، اور بتاتی ہے کہ کب تک پوری ہوں گی۔
 
 اگر آپ کو صرف اوقات اور قبلہ چاہیے، تو یہاں کوئی چیز کبھی آپ سے نماز درج کرنے کو نہیں کہے گی۔
 
 قبلہ
-قطب نما اپنے دائرے پر کعبہ دکھاتا ہے اور بتاتا ہے کہ کس طرف مڑنا ہے: "38° بائیں طرف"۔ یہ آپ کی جگہ کے حساب سے مقناطیسی اور اصل شمال کا فرق بھی ٹھیک کرتا ہے۔ فون کو سیدھا لٹانا ضروری نہیں۔ آپ فون جیسے بھی پکڑیں، قطب نما ٹھہرا رہتا ہے۔
+قطب نما اپنے دائرے پر کعبہ دکھاتا ہے اور بتاتا ہے کہ کس طرف مڑنا ہے: "38° بائیں طرف"۔ فون کو سیدھا لٹانا ضروری نہیں۔ آپ فون جیسے بھی پکڑیں، قطب نما ٹھہرا رہتا ہے۔
 
 نماز کے ساتھی (اختیاری)
-جب پتا ہو کہ کوئی اور بھی نماز پڑھ رہا ہے، تو نماز آسان ہو جاتی ہے۔ ایک یا چند لوگوں کو ساتھی بنائیں: بیوی یا شوہر، بھائی یا بہن، ماں باپ، بچے، یا کوئی دوست۔ آج کی اسکرین پر آپ دیکھتے ہیں کہ انہوں نے نماز پڑھ لی، اور وہ آپ کے بارے میں یہی دیکھتے ہیں۔ مقصد ایک دوسرے کا حوصلہ بڑھانا ہے۔
+گھر کے کسی فرد یا کسی دوست کو ساتھی بنائیں۔ آج کی اسکرین پر آپ دیکھتے ہیں کہ انہوں نے نماز پڑھ لی، اور وہ آپ کے بارے میں یہی دیکھتے ہیں۔ مقصد ایک دوسرے کا حوصلہ بڑھانا ہے۔
 
 وہ کبھی وہ نماز نہیں دیکھتے جو آپ سے چھوٹ گئی، نہ وہ جو آپ نے ابھی درج نہیں کی۔ نہ سرگرمیوں کی کوئی فہرست ہے، نہ درجہ بندی، نہ اسکور۔ جب تک آپ اسے چالو نہ کریں، یہ بند رہتا ہے، اور آپ دونوں میں سے کوئی بھی جب چاہے اسے ختم کر سکتا ہے۔
 
 ہوم اسکرین، اطلاعات اور کلائی پر
-ہوم اسکرین کے وجٹ پر وقت کی الٹی گنتی چلتی رہتی ہے، اور آپ وجٹ سے ہی نماز درج کر سکتے ہیں۔ ایک اختیاری مستقل اطلاع موجودہ اور اگلی نماز دکھاتی ہے، "میں نے پڑھ لی" کے بٹن کے ساتھ۔ Wear OS کی ایپ میں آج کی نمازیں، ایک بار دبا کر اندراج اور قبلہ ہے۔ فون پاس نہ ہو تو بھی اس میں دو ہفتوں کے اوقات رہتے ہیں۔ ٹائل اور کمپلیکیشنز بھی ہیں، اور ہمارا اپنا واچ فیس Manuscript، جو اگلی نماز اور الٹی گنتی دکھاتا ہے۔ یہ الگ سے مفت ملتا ہے: Google Play میں Manuscript Simple Prayer تلاش کریں۔ جب فون پاس نہ ہو، تو گھڑی خود اذان سنا سکتی ہے۔ ٹیبلٹ اور فولڈ فون پر دو حصے ساتھ ساتھ دکھتے ہیں۔
+ہوم اسکرین کے وجٹ پر وقت کی الٹی گنتی چلتی رہتی ہے، اور آپ وجٹ سے ہی نماز درج کر سکتے ہیں۔ ایک اختیاری مستقل اطلاع موجودہ اور اگلی نماز دکھاتی ہے، "میں نے پڑھ لی" کے بٹن کے ساتھ۔ Wear OS کی ایپ میں آج کی نمازیں، ایک بار دبا کر اندراج اور قبلہ ہے۔ فون پاس نہ ہو تو بھی اس میں دو ہفتوں کے اوقات رہتے ہیں۔ ٹائل اور کمپلیکیشنز بھی ہیں، اور ہمارا اپنا واچ فیس Manuscript، جو اگلی نماز اور الٹی گنتی دکھاتا ہے۔ یہ الگ سے مفت ملتا ہے: Google Play میں Manuscript Simple Prayer تلاش کریں۔ جب فون پاس نہ ہو، تو گھڑی خود اذان سنا سکتی ہے۔
 
 ہمارا وعدہ
 اشتہار کبھی نہیں۔ کوئی اکاؤنٹ نہیں۔ استعمال کا کوئی تجزیہ نہیں۔ آپ کی نمازوں کا ریکارڈ آپ کے فون پر رہتا ہے۔ آپ کا اندازاً مقام صرف آپ کے فون کی اپنی نقشہ سروس کو جاتا ہے، تاکہ آپ کے شہر کا نام معلوم ہو۔ اگر آپ نماز کا کوئی ساتھی شامل کریں، تو جو نمازیں آپ درج کریں وہ ہمارے ایک چھوٹے سے درمیانی سرور کے ذریعے ان کے فون تک جاتی ہیں۔ ان کے فون پر پہنچتے ہی سرور ہر ایک کو مٹا دیتا ہے، اور نہ کوئی نام رکھتا ہے، نہ مقام، نہ پچھلا ریکارڈ۔ اگر ایپ کریش ہو جائے، تو ایک گمنام رپورٹ ہمیں اسے ٹھیک کرنے میں مدد دیتی ہے، اور آپ اسے ترتیبات میں بند کر سکتے ہیں۔ ایپ کام آئے تو ترتیبات میں اختیاری ٹپ دے سکتے ہیں۔
 
 اوپن سورس
-ایپ اور اس کا درمیانی سرور، دونوں اوپن سورس ہیں۔ کوئی بھی ان کا کوڈ پڑھ کر دیکھ سکتا ہے کہ یہ کیا کرتے ہیں، یا خود ایپ بنا سکتا ہے۔
+ایپ اور اس کا درمیانی سرور، دونوں اوپن سورس ہیں۔ کوئی بھی ان کا کوڈ پڑھ سکتا ہے۔
 
 Simple Prayer انگریزی، عربی، ترکی اور اردو میں دستیاب ہے۔ اردو متن مصنوعی ذہانت کی مدد سے لکھا گیا ہے۔ غلطی نظر آئے تو ہمیں بتائیں۔
 ```

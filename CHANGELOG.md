@@ -17,6 +17,34 @@ would recognise, not commit subjects.
 
 ### Fixed
 
+## [1.11.0] - 2026-12-30
+
+### Added
+
+- **A countdown to Ramadan.** It appears on Today two weeks before the expected first day.
+- **Set the first day of Ramadan and the day of Eid.** Countries announce them after looking for the
+  moon, so the app asks you the evening before, once each. You can also set them later, or change
+  them.
+- **Fill in fasts you did not mark.** Yesterday's fast is in the Yesterday card, and History has the
+  whole month.
+- **Fasts to make up** are now on the same screen as prayers to make up.
+
+### Changed
+
+- **The fast is now marked at iftar.** Iftar has its own place in the list, just above Maghrib. When
+  it is time, tap "I fasted" or "Not fasting". Taraweeh and the end of suhoor come after Isha.
+
+### Fixed
+
+- On iPhone, VoiceOver can now reach the choices in every sheet that opens from the bottom.
+
+## [1.10.1] - 2026-12-29
+
+### Fixed
+
+- **Buddy notifications on Android now use the name you gave your buddy.** Before, they said "Your
+  buddy prayed Isha" even when you had given your buddy a name.
+
 ## [1.10.0] - 2026-12-29
 
 ### Added
