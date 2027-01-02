@@ -1707,7 +1707,7 @@
       "footer": "Bugün ekranında beş vakitle birlikte görünürler. Vakitleri büyük widget’ta da yazar. Hiçbir zaman kaçırılmış görünmezler ve serini değiştirmezler."
     },
     "widget": {
-      "duha": "Kuşluk {{time}}",
+      "duha": "{{sunrise}} · Kuşluk {{time}}",
       "witr": "Vitir, son vakit {{time}}"
     }
   }

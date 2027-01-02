@@ -133,8 +133,10 @@ export interface WidgetDay {
   /** "Suhoor ends 5:35 am", for the night before a day of Ramadan. Same rules. */
   suhoorText?: string;
   /**
-   * "Duha 7:10 am", while the person shows Duha (D231). Large schedule widget only, on its sunrise
-   * line: a time to read, never a seal to tap. Optional, like the Ramadan texts above.
+   * "6:50 am · Duha 7:10 am", while the person shows Duha (D231): what the large schedule widget's
+   * sunrise line says in place of {@link sunriseText}. One finished text, because a reader that
+   * joined the two times itself put them in the wrong order in Urdu. Optional, like the Ramadan
+   * texts above.
    */
   duhaText?: string;
   /** "Witr until 5:12 am", under Isha. Same rules. */
@@ -411,7 +413,12 @@ export function buildWidgetSnapshot(
           }
         : {}),
       ...(duha !== null
-        ? { duhaText: deps.translate('extraPrayers.widget.duha', { time: timeText(duha) }) }
+        ? {
+            duhaText: deps.translate('extraPrayers.widget.duha', {
+              sunrise: sunrise === null ? '' : timeText(sunrise),
+              time: timeText(duha),
+            }),
+          }
         : {}),
       ...(witr
         ? {

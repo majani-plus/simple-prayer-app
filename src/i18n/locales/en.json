@@ -1707,7 +1707,7 @@
       "footer": "Show them on Today with the five prayers. Their times are also on the large widget. They are never shown as missed, and they do not change your streak."
     },
     "widget": {
-      "duha": "Duha {{time}}",
+      "duha": "{{sunrise}} · Duha {{time}}",
       "witr": "Witr until {{time}}"
     }
   }

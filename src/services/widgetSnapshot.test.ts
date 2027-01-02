@@ -20,6 +20,7 @@ import {
   ramadanLineAt,
 } from './widgetSnapshot';
 import type { TimesLocation } from '../domain/prayerTimes';
+import i18n, { initI18n } from '../i18n';
 import * as formatTimeModule from '../utils/formatTime';
 import {
   PRAYERS,
@@ -622,6 +623,8 @@ describe('Duha and Witr (D231)', () => {
   it('gives each day a Duha and a Witr text, and only when asked', () => {
     const [day] = from({ extraPrayers: both }).days;
     expect(day.duhaText).toContain('extraPrayers.widget.duha');
+    // The line is written whole, sunrise first, so no reader has to join two times itself.
+    expect(day.duhaText).toContain(String(day.sunriseText));
     expect(day.witrText).toContain('extraPrayers.widget.witr');
     const [witrOnly] = from({ extraPrayers: { duha: false, witr: true } }).days;
     expect(witrOnly.duhaText).toBeUndefined();
@@ -633,6 +636,21 @@ describe('Duha and Witr (D231)', () => {
     expect(JSON.stringify(excused)).not.toMatch(/duhaText|witrText/);
     expect(from({ extraPrayers: both }).days[0].prayers).toHaveLength(5);
   });
+
+  it.each(['ar', 'ur'] as const)(
+    'sets the sunrise and Duha line right to left in %s',
+    (language) => {
+      initI18n();
+      const [day] = from({
+        extraPrayers: both,
+        translate: i18n.getFixedT(language) as WidgetSnapshotDeps['translate'],
+        language,
+      }).days;
+      // Starts with a right-to-left mark: "am" would otherwise turn the line round.
+      expect(day.duhaText?.startsWith('\u200f')).toBe(true);
+      expect(day.duhaText?.match(/\u2068[^\u2069]+\u2069/g)).toHaveLength(2);
+    }
+  );
 
   it.each([
     'targets/widget/SnapshotReader.swift',

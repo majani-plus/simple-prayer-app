@@ -185,7 +185,7 @@ internal object WidgetRenderer {
       views.setTextViewText(R.id.sun_label, strings.sunrise)
       views.setTextColor(R.id.sun_label, palette("faint", night))
       // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
-      views.setTextViewText(R.id.sun_time, listOfNotNull(day.sunriseText, day.duhaText).joinToString(" · "))
+      views.setTextViewText(R.id.sun_time, day.duhaText ?: day.sunriseText)
       views.setTextColor(R.id.sun_time, palette("faint", night))
       views.setInt(R.id.sun_glyph, "setColorFilter", palette("faint", night))
       views.setInt(R.id.sun_line_l, "setColorFilter", palette("borderMid", night))

@@ -401,7 +401,7 @@ struct SunriseRule: View {
           .foregroundStyle(c("faint"))
           .layoutPriority(1)
         // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
-        Text([sunriseText, day.duhaText].compactMap { $0 }.joined(separator: " · "))
+        Text(day.duhaText ?? sunriseText)
           .font(WidgetFonts.ui(language, 10.5))
           .foregroundStyle(c("faint"))
           .lineLimit(1)
