@@ -164,6 +164,9 @@ struct ScheduleDayView: View {
               SunriseRule(day: day, night: night, language: language, strings: snapshot.strings)
             }
           }
+          if let witrText = day.witrText {
+            WitrRule(text: witrText, night: night, language: language)
+          }
         }
       } else {
         HStack(spacing: 6) {
@@ -363,13 +366,38 @@ struct SunriseRule: View {
         Text(strings.sunrise)
           .font(WidgetFonts.ui(language, 10.5, italic: true))
           .foregroundStyle(c("faint"))
-        Text(sunriseText)
+        // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
+        Text([sunriseText, day.duhaText].compactMap { $0 }.joined(separator: " · "))
           .font(WidgetFonts.ui(language, 10.5))
           .foregroundStyle(c("faint"))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
         Rectangle().fill(c("hairline")).frame(height: 1)
       }
       .padding(.horizontal, 4)
     }
+  }
+}
+
+/// The end of Witr under Isha, for people who show it (D231). A time to read, like sunrise.
+struct WitrRule: View {
+  let text: String
+  let night: Bool
+  let language: String
+
+  var body: some View {
+    let c = { (role: String) in WidgetPalette.color(role, night: night) }
+    HStack(spacing: 8) {
+      Rectangle().fill(c("hairline")).frame(height: 1)
+      Text(text)
+        .font(WidgetFonts.ui(language, 10.5))
+        .foregroundStyle(c("faint"))
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .layoutPriority(1)
+      Rectangle().fill(c("hairline")).frame(height: 1)
+    }
+    .padding(.horizontal, 4)
   }
 }
 

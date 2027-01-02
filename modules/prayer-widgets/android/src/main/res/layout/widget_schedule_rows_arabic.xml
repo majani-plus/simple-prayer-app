@@ -716,5 +716,43 @@
           </FrameLayout>
         </LinearLayout>
       </FrameLayout>
+      <!-- The end of Witr (D231), built like the sunrise line. GONE unless the person shows it. -->
+      <LinearLayout
+        android:id="@+id/witr_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone">
+        <ImageView
+          android:id="@+id/witr_line_l"
+          android:layout_width="0dp"
+          android:layout_height="1dp"
+          android:layout_weight="1"
+          android:scaleType="fitXY"
+          android:importantForAccessibility="no"
+          android:src="@drawable/card_shape" />
+        <TextView
+          android:id="@+id/witr_text"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="7dp"
+          android:fontFamily="@font/noto_naskh_arabic_600semibold"
+          android:fontFeatureSettings="tnum"
+          android:textSize="12.5sp"
+          android:maxLines="1" />
+        <ImageView
+          android:id="@+id/witr_line_r"
+          android:layout_width="0dp"
+          android:layout_height="1dp"
+          android:layout_weight="1"
+          android:layout_marginStart="7dp"
+          android:scaleType="fitXY"
+          android:importantForAccessibility="no"
+          android:src="@drawable/card_shape" />
+      </LinearLayout>
   </LinearLayout>
 </FrameLayout>

@@ -17,7 +17,7 @@ import { TipJar } from '@/components/TipJar';
 import { parseDay } from '@/domain/dates';
 import { findOngoingPeriod } from '@/domain/exemptions';
 import { methodLabelKey, resolveMethod } from '@/domain/methods';
-import { PRAYERS } from '@/domain/types';
+import { EXTRA_PRAYERS, PRAYERS } from '@/domain/types';
 import { formatDate } from '@/i18n/numerals';
 import { isFossBuild } from '@/services/appInfo';
 import { sentryDsn } from '@/services/telemetry';
@@ -30,6 +30,7 @@ import {
   useCalculationSettings,
   useCrashReportingEnabled,
   useExemptionSettings,
+  useExtraPrayers,
   useLocation,
   useReminders,
   useSettingsActions,
@@ -126,6 +127,7 @@ export default function SettingsScreen() {
   const streakMode = useStreakMode();
   const { enabled: exemptionEnabled } = useExemptionSettings();
   const buddyEnabled = useBuddyEnabled();
+  const extraPrayers = useExtraPrayers();
   const reminders = useReminders();
   const theme = useThemePreference();
   const arabicNumerals = useArabicNumerals();
@@ -135,8 +137,14 @@ export default function SettingsScreen() {
   const { preference: language, chooseLanguage, awaitingRestart, restartNow } = useLanguageSwitch();
   const crashReportingEnabled = useCrashReportingEnabled();
   const trackingMode = useTrackingMode();
-  const { setStreakMode, setTrackingMode, setTheme, setCrashReportingEnabled, setArabicNumerals } =
-    useSettingsActions();
+  const {
+    setStreakMode,
+    setTrackingMode,
+    setExtraPrayer,
+    setTheme,
+    setCrashReportingEnabled,
+    setArabicNumerals,
+  } = useSettingsActions();
   // One controller for both export rows, so the second is disabled while the first is running.
   const dataExport = useDataExport();
 
@@ -330,6 +338,28 @@ export default function SettingsScreen() {
             accessibilityHint={t('buddy.settings.row.a11yHint')}
             onPress={() => router.push(ROUTES.buddies)}
           />
+        </SettingGroup>
+
+        {/* ------------------------------------------------------------- DUHA AND WITR */}
+        {/* Off until asked for (D231). Hiding one keeps its marks. */}
+        <SettingGroup
+          testID="settings-group-extra-prayers"
+          title={t('extraPrayers.settings.title')}
+          footer={t('extraPrayers.settings.footer')}
+        >
+          {EXTRA_PRAYERS.map((prayer) => (
+            <SettingSwitchRow
+              key={prayer}
+              testID={`settings-row-extra-${prayer}`}
+              icon={prayer === 'duha' ? 'sunny' : 'dark_mode'}
+              label={t(`extraPrayers.names.${prayer}`)}
+              description={t(`extraPrayers.when.${prayer}`)}
+              value={extraPrayers[prayer]}
+              onValueChange={(shown) => setExtraPrayer(prayer, shown)}
+              onLabel={t('settings.on')}
+              offLabel={t('settings.off')}
+            />
+          ))}
         </SettingGroup>
 
         {/* ---------------------------------------------------------------- PRAYER LOG */}

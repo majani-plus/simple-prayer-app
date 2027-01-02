@@ -1,0 +1,4 @@
+• You can now see Duha and Witr with the five prayers, and mark them with one tap.
+• Each has its own switch in Settings. Both are off until you turn them on.
+• The large widget can show their times too.
+• They are never shown as missed, and they do not change your streak.

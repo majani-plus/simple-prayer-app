@@ -47,6 +47,7 @@ Per tab, at ≥840pt:
 - **Seal states:** prayed = filled gold circle + check; late = filled burnt-orange + clock; missed = outlined red-brown + ✕; unlogged past = dashed outline + dot; **unlogged current = dashed accent outline + ghosted check ("tap to complete")**; **future = thin solid faint ring + small dot (dormant)**; exempt = neutral filled (see §6).
 - **Friday (D77):** the midday prayer is named **"Jumu’ah · Dhuhr"** (ar "الجمعة · الظهر", tr "Cuma · Öğle") — both names, because Jumu'ah replaces Dhuhr only for whoever prays it in congregation; a woman at home, a traveller or anyone who cannot reach a masjid prays Dhuhr. Display only: the prayer's identity stays `dhuhr` everywhere, and Friday-ness follows the **prayer day** (Fajr→Fajr), never the wall clock. Named at occurrence surfaces (Today rows and hero, History day detail, reminder list, ongoing notification); Settings, qada and per-prayer stats name the slot and stay "Dhuhr".
 - **Islamic midnight (D216):** a hairline rule with a moon after the Isha row — "Islamic midnight 11:47 pm" — the same construction as the sunrise rule between Fajr and Dhuhr. It names adhan-js `middleOfTheNight` (halfway from sunset to Fajr, never offset), the instant Isha's last call already fires at. Drawn only when it falls after Isha, the same test the reminder uses. The last third of the night is not shown; add it only if people ask.
+- **Duha and Witr (D231):** two more quiet rows for whoever switched them on, Duha after the sunrise rule (sunrise + 20 minutes; + 50 with Türkiye's method) and Witr after Isha ("until" the next Fajr). One tap marks, one tap undoes. Off by default, each with its own switch, never shown as missed, and never read by streaks, stats, qada, buddies or reminders. Hidden on excused days.
 - **Qada card** (see §7): compact card below the prayer list, visible only when qada debt > 0.
 - **Yesterday card (D98):** a quiet card between the prayer rows and the qada card — "Yesterday · {n} prayers not marked" — opening yesterday in **History's own day sheet** (the same `DayDetail`, same seals, same made-up conversion), for the person who fills in last night's prayers in the morning. An offer, never an audit: it renders only while yesterday still has an unmarked prayer (an exempt yesterday has none) **and** the user has logged something in the last 7 days, so a non-logger never sees it. It says "not marked", never "missed", and is gone the moment it is used or the day rolls over.
 - Future prayers show "upcoming" and their seal is disabled until the prayer time arrives (loggable from adhan time onward; past prayers of today always loggable).
@@ -108,7 +109,7 @@ Per tab, at ≥840pt:
 ## 8. History tab
 
 - **Month calendar grid:** Gregorian primary; header shows Hijri month span (e.g. "July · Muḥarram/Ṣafar"). Each day cell: progress circle showing prayed count (e.g. ring segments 0–5; late included with distinct shade; exempt days a neutral mark).
-- **Day detail** (tap a date → expanding panel or bottom sheet): the 5 prayers with the same seal rows as Today, fully editable for past days; Hijri date shown; missed→made-up conversion available.
+- **Day detail** (tap a date → expanding panel or bottom sheet): the 5 prayers with the same seal rows as Today, fully editable for past days, and under them Duha and Witr for whoever switched them on (D231); Hijri date shown; missed→made-up conversion available.
 - **Stats section** (below or segmented with calendar):
   - Current + best streak (per active mode, e.g. "best: 61 · started June 9").
   - Per-prayer breakdown over 7/30-day window: most missed, most often late.
@@ -163,7 +164,8 @@ it may never gate.**
   existed migrates to "already seen" and is never sent through it.
 - **Steps:** welcome → location → theme → reminders (off / device sound / adhan, all five prayers
   at once, with per-prayer detail deferred to Settings) → battery reliability (Android only, and
-  only when reminders can actually fire) → streak mode → qada. Qada hands over to the existing
+  only when reminders can actually fire) → tracking mode (D192) → Duha and Witr (D231: both, one or
+  neither; neither is chosen beforehand) → streak mode → qada. Qada hands over to the existing
   setup wizard (§7); nothing in the flow is a second implementation of something Settings owns.
 - **The welcome step states the app's heart (D99).** Title is the greeting — "Assalamu alaikum"
   (السلام عليكم / Selamün aleyküm) — and the body says why the app exists, in plain words: it is
@@ -687,6 +689,7 @@ own screen, whose answer the row shows as its value.
 - **Buddies:** Buddy mode (D174), a navigation row whose value is On/Off, with a one-line footer.
   Its own group, high on the page, because it is the feature nobody could find; still off by
   default and never mentioned outside Settings.
+- **Duha and Witr:** one switch each, off by default (D231).
 - **Your prayer log:** streak mode (soft/hard), Excused days (a navigation row: value On/Off,
   description the neutral-register status or a one-line teaser; the **switch and the paragraph
   under it live on the excused-days screen**, D62/D178), qada entry point, and the two exports
@@ -787,7 +790,7 @@ change, in the app and on the website together.
 - ~~No home/lock-screen widgets in v1~~ **Delivered post-v1 as Milestone W (D100–D104,
   2026-08-24):** Schedule + Now homescreen widgets on both platforms, iOS lockscreen accessories
   (times only, D101), StandBy, and the single-window Live Activity (D104). Widgets render a
-  pushed, fully-resolved snapshot (D102) and their seal tap is a prayed toggle through the D92
+  pushed, fully-resolved snapshot (D102; the large Schedule widget also shows Duha and Witr times, D231) and their seal tap is a prayed toggle through the D92
   queue.
 - ~~No watch apps in v1~~ ~~No Apple Watch/Wear OS~~ **Delivered post-v1 as Milestone V
   (D126–D129, 2026-08-28):** an Apple Watch app (Today hero + seal + qibla) with all four

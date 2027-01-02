@@ -1,26 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  AccessibilityInfo,
-  Platform,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { LiveCountdown } from './LiveCountdown';
+import { MarkSeal } from './MarkSeal';
 import { NotFastingChoices } from './NotFastingChoices';
 import { PillButton } from './PillButton';
 import { SEAL_SIZE } from './PrayerSeal';
@@ -32,7 +18,6 @@ import { isRamadanDay, LONG_MONTH } from '@/domain/ramadanDates';
 import type { PrayerDay, RamadanKind, RamadanOffer, RamadanStatus } from '@/domain/types';
 import { useDayName, useRamadanMarks, useRamadanStanding, useToggleFast } from '@/hooks/useRamadan';
 import { useRamadanOffer } from '@/hooks/useRamadanOffer';
-import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { formatNumber } from '@/i18n/numerals';
 import {
   useCalculationSettings,
@@ -96,9 +81,8 @@ interface RamadanSealProps {
 }
 
 /**
- * The prayer seal's look: one tap marks, one more clears whatever is there. A day not fasted wears
- * the excused crescent, and the words beside it say whether it is made up later. Unmarked wears the
- * quiet dashed ring; the accent ring with the ghosted check stays the current prayer's alone (D58).
+ * A fast's or a Taraweeh's {@link MarkSeal}. A day not fasted wears the excused crescent, and the
+ * words beside it say whether it is made up later.
  */
 export function RamadanSeal({
   day,
@@ -111,25 +95,8 @@ export function RamadanSeal({
   testID,
 }: RamadanSealProps) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const reduceMotion = useReduceMotion();
   const toggle = useRamadanStore((state) => state.toggle);
   const toggleFast = useToggleFast();
-  const pop = useSharedValue(1);
-  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
-
-  // The prayer seal's own small bounce (D197).
-  const bounce = useCallback(() => {
-    pop.set(
-      withSequence(
-        withTiming(1.1, { duration: 70, easing: Easing.bezier(0.2, 0, 0, 1) }),
-        withSpring(1, { stiffness: 700, damping: 18, mass: 1 })
-      )
-    );
-  }, [pop]);
-  useEffect(() => {
-    if (arriving && !reduceMotion) bounce();
-  }, [arriving, reduceMotion, bounce]);
 
   const state = sealState(mark, isExempt);
   const resting = state === 'owed' || state === 'notOwed';
@@ -137,73 +104,30 @@ export function RamadanSeal({
   const name = dayLabel === undefined ? ownName : `${dayLabel}, ${ownName}`;
   const marked = state !== 'unmarked';
 
-  const face: ViewStyle = {
-    marked: {
-      backgroundColor: colors.accent,
-      borderWidth: 1,
-      borderColor: 'transparent',
-      boxShadow: [
-        { offsetX: 0, offsetY: 2, blurRadius: 8, spreadDistance: -2, color: colors.shadowGold },
-      ],
-    },
-    unmarked: {
-      backgroundColor: 'transparent',
-      borderWidth: 1.5,
-      borderColor: colors.unlogged,
-      borderStyle: 'dashed' as const,
-    },
-    resting: {
-      backgroundColor: colors.cardElevated,
-      borderWidth: 1,
-      borderColor: colors.borderMid,
-    },
-  }[resting ? 'resting' : state];
-  const glyph = {
-    marked: { name: 'check', color: colors.sealFg },
-    unmarked: { name: 'circle', color: colors.unlogged },
-    owed: { name: 'bedtime', color: colors.muted },
-    notOwed: { name: 'bedtime', color: colors.muted },
-  } as const;
-
-  const handlePress = () => {
-    if (!(kind === 'fast' ? toggleFast(day) : toggle(day, kind, errorHaptic))) return;
-    (marked ? tickHaptic : markHaptic)();
-    AccessibilityInfo.announceForAccessibility(
-      t(marked ? 'ramadan.a11y.cleared' : 'ramadan.a11y.marked', { name })
-    );
-    if (!marked && !reduceMotion) bounce();
-  };
-
   return (
-    <Animated.View style={popStyle}>
-      <PressableScale
-        // Android does not clear a dashed border in place; see `faceDashed` in PrayerSeal.
-        key={Platform.OS === 'android' && state === 'unmarked' ? 'dashed' : 'solid'}
-        testID={testID}
-        scale={0.88}
-        disabled={isExempt}
-        accessibilityRole="button"
-        accessibilityLabel={t('ramadan.a11y.seal', { name, status: t(`ramadan.status.${state}`) })}
-        accessibilityHint={t(
-          isExempt
-            ? 'ramadan.a11y.hintExempt'
-            : marked
-              ? 'ramadan.a11y.hintUndo'
-              : 'ramadan.a11y.hintMark',
-          { name }
-        )}
-        accessibilityState={{ disabled: isExempt, selected: marked && !isExempt }}
-        minTouchTarget={0}
-        onPress={handlePress}
-        style={[styles.face, { width: size, height: size }, face]}
-      >
-        <Icon
-          name={glyph[state].name}
-          size={size < SEAL_SIZE ? 18 : 20}
-          color={glyph[state].color}
-        />
-      </PressableScale>
-    </Animated.View>
+    <MarkSeal
+      testID={testID}
+      state={resting ? 'resting' : state}
+      size={size}
+      arriving={arriving}
+      disabled={isExempt}
+      accessibilityLabel={t('ramadan.a11y.seal', { name, status: t(`ramadan.status.${state}`) })}
+      accessibilityHint={t(
+        isExempt
+          ? 'ramadan.a11y.hintExempt'
+          : marked
+            ? 'ramadan.a11y.hintUndo'
+            : 'ramadan.a11y.hintMark',
+        { name }
+      )}
+      onToggle={() => {
+        if (!(kind === 'fast' ? toggleFast(day) : toggle(day, kind, errorHaptic))) return false;
+        AccessibilityInfo.announceForAccessibility(
+          t(marked ? 'ramadan.a11y.cleared' : 'ramadan.a11y.marked', { name })
+        );
+        return true;
+      }}
+    />
   );
 }
 

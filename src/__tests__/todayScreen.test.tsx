@@ -26,12 +26,14 @@ import { Dimensions, Linking, StyleSheet, type ViewStyle } from 'react-native';
 
 import TodayScreen from '../app/(tabs)/index';
 import { addDays } from '../domain/dates';
+import { duhaStart } from '../domain/extraPrayers';
 import { computeDayTimes, getCurrentPrayerDay, getPrayerWindows } from '../domain/prayerTimes';
 import { computeStats } from '../domain/stats';
 import { unloggedDayRecord } from '../domain/streaks';
 import { PRAYERS, type DayRecord, type ExemptPeriod } from '../domain/types';
 import { initI18n } from '../i18n';
 import { useLocationStore } from '../stores/locationStore';
+import { useExtraPrayerStore } from '../stores/extraPrayerStore';
 import { useRamadanStore } from '../stores/ramadanStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { paperLight } from '../theme';
@@ -1465,6 +1467,76 @@ describe('Ramadan in the list of prayers (D230)', () => {
       'midnight-marker',
     ]);
     useSettingsStore.getState().setRamadanMode('auto');
+  });
+});
+
+describe('Duha and Witr in the list of prayers (D231)', () => {
+  const A_DAY = '2027-01-14';
+  const order = () =>
+    within(screen.getByTestId('prayer-rows'))
+      .getAllByTestId(
+        /^(prayer-row-(fajr|dhuhr|isha)|sunrise-marker|midnight-marker|extra-prayer-(duha|witr))$/
+      )
+      .map((node) => node.props.testID as string);
+  const times = () => computeDayTimes(A_DAY, LOCATION, useSettingsStore.getState().calculation);
+  const show = (duha: boolean, witr: boolean) => {
+    useSettingsStore.getState().setExtraPrayer('duha', duha);
+    useSettingsStore.getState().setExtraPrayer('witr', witr);
+  };
+
+  beforeEach(() => {
+    mockRecord.current = unloggedDayRecord(A_DAY);
+    useExtraPrayerStore.setState({ marks: {}, loadDay: jest.fn() });
+  });
+  afterEach(() => show(false, false));
+
+  it('shows neither until somebody asks', async () => {
+    await renderScreen(new Date(times().times.dhuhr));
+    expect(order()).toEqual([
+      'prayer-row-fajr',
+      'sunrise-marker',
+      'prayer-row-dhuhr',
+      'prayer-row-isha',
+      'midnight-marker',
+    ]);
+  });
+
+  it('puts Duha before Dhuhr and Witr after Isha, each locked until its time', async () => {
+    show(true, true);
+    const duha = duhaStart(times()) as Date;
+    await renderScreen(new Date(duha.getTime() - 60_000));
+    expect(order()).toEqual([
+      'prayer-row-fajr',
+      'sunrise-marker',
+      'extra-prayer-duha',
+      'prayer-row-dhuhr',
+      'prayer-row-isha',
+      'extra-prayer-witr',
+      'midnight-marker',
+    ]);
+    expect(screen.queryByTestId('extra-prayer-duha-seal')).toBeNull();
+
+    await screen.unmount();
+    await renderScreen(new Date(duha.getTime() + 60_000));
+    expect(screen.getByTestId('extra-prayer-duha-seal')).toBeTruthy();
+    expect(screen.queryByTestId('extra-prayer-witr-seal')).toBeNull();
+  });
+
+  it('marks with one tap', async () => {
+    show(false, true);
+    const toggle = jest.fn(() => true);
+    useExtraPrayerStore.setState({ toggle });
+    await renderScreen(new Date(times().times.isha.getTime() + 60_000));
+    await fireEvent.press(screen.getByTestId('extra-prayer-witr-seal'));
+    expect(toggle).toHaveBeenCalledWith(A_DAY, 'witr', expect.any(Function));
+  });
+
+  it('shows neither on an excused day', async () => {
+    show(true, true);
+    mockRecord.current = { ...unloggedDayRecord(A_DAY), isExempt: true };
+    await renderScreen(new Date(times().times.isha.getTime() + 60_000));
+    expect(order()).not.toContain('extra-prayer-duha');
+    expect(order()).not.toContain('extra-prayer-witr');
   });
 });
 

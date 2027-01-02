@@ -73,6 +73,7 @@ import type {
   PrayerLog,
   QadaDebts,
   QadaEvent,
+  ExtraPrayerLog,
   RamadanLog,
 } from '../domain/types';
 
@@ -135,9 +136,12 @@ const CSV_NEWLINE = '\r\n';
  * `logged_at`, `updated_at` and `ramadan_kind` (`fast` \| `taraweeh`), the last column, which every
  * other row leaves empty.
  *
+ * An `extra_prayer` row (a marked Duha or Witr, D231) uses `day`, `prayer` (`duha` \| `witr`),
+ * `status` (always `prayed`) and `logged_at`.
+ *
  * Every timestamp cell is a UTC ISO-8601 instant; every day cell is a local `YYYY-MM-DD` prayer
  * day. Rows appear in that order: logs oldest-first, then periods, then the five counters, then
- * the audit trail oldest-first, then Ramadan oldest-first.
+ * the audit trail oldest-first, then Ramadan, then Duha and Witr.
  */
 export const CSV_COLUMNS = [
   'record',
@@ -164,6 +168,7 @@ export const CSV_RECORD_TYPES = [
   'qada_debt',
   'qada_event',
   'ramadan',
+  'extra_prayer',
 ] as const;
 export type CsvRecordType = (typeof CSV_RECORD_TYPES)[number];
 
@@ -196,6 +201,8 @@ export interface ExportSource {
   qadaEvents(): QadaEvent[];
   /** Every marked fast and Taraweeh, ascending by day. */
   ramadanLogs(): RamadanLog[];
+  /** Every marked Duha and Witr, ascending by day. */
+  extraPrayerLogs(): ExtraPrayerLog[];
 }
 
 /**
@@ -220,6 +227,7 @@ export function createDatabaseExportSource(resolveDb: () => SyncDatabase = getDb
     qadaDebts: () => queries.getQadaDebts(resolveDb()),
     qadaEvents: () => queries.listQadaEvents(resolveDb()),
     ramadanLogs: () => queries.listRamadanLogs(resolveDb()),
+    extraPrayerLogs: () => queries.listExtraPrayerLogs(resolveDb()),
   };
 }
 
@@ -235,6 +243,7 @@ export interface MemoryExportSourceConfig {
   qadaDebts?: Partial<QadaDebts>;
   qadaEvents?: QadaEvent[];
   ramadanLogs?: RamadanLog[];
+  extraPrayerLogs?: ExtraPrayerLog[];
 }
 
 /**
@@ -263,6 +272,7 @@ export function createMemoryExportSource(config: MemoryExportSourceConfig = {}):
     qadaDebts: () => ({ ...emptyQadaDebts(), ...config.qadaDebts }),
     qadaEvents: () => [...(config.qadaEvents ?? [])],
     ramadanLogs: () => [...(config.ramadanLogs ?? [])],
+    extraPrayerLogs: () => [...(config.extraPrayerLogs ?? [])],
   };
 }
 
@@ -388,6 +398,7 @@ export interface ExportCounts {
   qadaDebts: number;
   qadaEvents: number;
   ramadanLogs: number;
+  extraPrayerLogs: number;
 }
 
 export interface RenderExportOptions {
@@ -441,6 +452,7 @@ interface Collected {
   debts: QadaDebts;
   events: QadaEvent[];
   ramadan: RamadanLog[];
+  extraPrayers: ExtraPrayerLog[];
   bounds: LogBounds | null;
   counts: ExportCounts;
 }
@@ -472,6 +484,7 @@ async function collect(options: RenderExportOptions): Promise<Collected> {
   );
 
   const ramadan = source.ramadanLogs();
+  const extraPrayers = source.extraPrayerLogs();
 
   return {
     logs,
@@ -479,6 +492,7 @@ async function collect(options: RenderExportOptions): Promise<Collected> {
     debts,
     events,
     ramadan,
+    extraPrayers,
     bounds,
     counts: {
       logs: logs.length,
@@ -486,6 +500,7 @@ async function collect(options: RenderExportOptions): Promise<Collected> {
       qadaDebts: PRAYERS.length,
       qadaEvents: events.length,
       ramadanLogs: ramadan.length,
+      extraPrayerLogs: extraPrayers.length,
     },
   };
 }
@@ -512,7 +527,7 @@ function csvHeaderComments(
     `days: ${range}`,
     `records: ${counts.logs} logs, ${counts.exemptPeriods} exempt periods, ` +
       `${counts.qadaDebts} qada counters, ${counts.qadaEvents} qada events, ` +
-      `${counts.ramadanLogs} ramadan marks`,
+      `${counts.ramadanLogs} ramadan marks, ${counts.extraPrayerLogs} duha and witr marks`,
     'days are local prayer days (Fajr to next Fajr); timestamps are UTC ISO-8601',
     'the first column says what kind of record a row is; columns that do not apply are empty',
   ].map((line) => `# ${line.replaceAll(/[\r\n]+/g, ' ')}`);
@@ -590,6 +605,18 @@ function renderCsv(options: RenderExportOptions, collected: Collected, timeZone:
     );
   }
 
+  for (const log of collected.extraPrayers) {
+    lines.push(
+      csvRow({
+        record: 'extra_prayer',
+        day: log.day,
+        prayer: log.prayer,
+        status: 'prayed',
+        logged_at: isoInstant(log.loggedAt),
+      })
+    );
+  }
+
   return lines.join(CSV_NEWLINE) + CSV_NEWLINE;
 }
 
@@ -621,6 +648,8 @@ export interface ExportJsonDocument {
   }[];
   /** Marked fasts and Taraweeh prayers (D220). No entry means not marked. */
   ramadanLogs: RamadanLog[];
+  /** Marked Duha and Witr prayers (D231). No entry means not marked. */
+  extraPrayerLogs: ExtraPrayerLog[];
 }
 
 /** Builds the JSON document object (exported so a caller can assert structure, not string shape). */
@@ -659,6 +688,7 @@ export function toJsonDocument(
       meta: event.meta ?? null,
     })),
     ramadanLogs: collected.ramadan,
+    extraPrayerLogs: collected.extraPrayers,
   };
 }
 

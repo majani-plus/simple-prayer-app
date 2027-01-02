@@ -184,13 +184,25 @@ internal object WidgetRenderer {
       views.setViewVisibility(R.id.sunrise_row, android.view.View.VISIBLE)
       views.setTextViewText(R.id.sun_label, strings.sunrise)
       views.setTextColor(R.id.sun_label, palette("faint", night))
-      views.setTextViewText(R.id.sun_time, day.sunriseText)
+      // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
+      views.setTextViewText(R.id.sun_time, listOfNotNull(day.sunriseText, day.duhaText).joinToString(" · "))
       views.setTextColor(R.id.sun_time, palette("faint", night))
       views.setInt(R.id.sun_glyph, "setColorFilter", palette("faint", night))
       views.setInt(R.id.sun_line_l, "setColorFilter", palette("borderMid", night))
       views.setInt(R.id.sun_line_r, "setColorFilter", palette("borderMid", night))
     } else {
       views.setViewVisibility(R.id.sunrise_row, android.view.View.GONE)
+    }
+
+    // The end of Witr under Isha, for people who show it (D231). A time to read, like sunrise.
+    if (day.witrText != null) {
+      views.setViewVisibility(R.id.witr_row, android.view.View.VISIBLE)
+      views.setTextViewText(R.id.witr_text, day.witrText)
+      views.setTextColor(R.id.witr_text, palette("faint", night))
+      views.setInt(R.id.witr_line_l, "setColorFilter", palette("borderMid", night))
+      views.setInt(R.id.witr_line_r, "setColorFilter", palette("borderMid", night))
+    } else {
+      views.setViewVisibility(R.id.witr_row, android.view.View.GONE)
     }
 
     for ((index, prayer) in day.prayers.withIndex()) {

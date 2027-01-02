@@ -782,6 +782,11 @@
       "body": "Sana uyan yolu seç.",
       "footnote": "Bunu daha sonra Ayarlar'dan değiştirebilirsin. Değiştirmek, işaretlediğin namazları değiştirmez."
     },
+    "extraPrayers": {
+      "title": "Kuşluk ve vitir namazlarını da görmek ister misin?",
+      "body": "Uygulama bunları beş vakitle birlikte gösterebilir. Sen de işaretleyebilirsin.",
+      "footnote": "Hiçbir zaman kaçırılmış görünmezler. Bunu daha sonra Ayarlar’dan değiştirebilirsin."
+    },
     "streak": {
       "title": "Seriyi ne sürdürür?",
       "body": "Seri, üst üste koruduğun günleri sayar. Bir günün neye ihtiyacı olduğunu seç.",
@@ -1682,6 +1687,28 @@
     "qibla": {
       "toLeft": "sola",
       "toRight": "sağa"
+    }
+  },
+  "extraPrayers": {
+    "names": {
+      "duha": "Kuşluk",
+      "witr": "Vitir"
+    },
+    "arabic": {
+      "duha": "الضحى",
+      "witr": "الوتر"
+    },
+    "when": {
+      "duha": "Sabah, güneş doğduktan sonra ve öğleden önce.",
+      "witr": "Gece, yatsıdan sonra ve sabah namazından önce."
+    },
+    "settings": {
+      "title": "Kuşluk ve Vitir",
+      "footer": "Bugün ekranında beş vakitle birlikte görünürler. Vakitleri büyük widget’ta da yazar. Hiçbir zaman kaçırılmış görünmezler ve serini değiştirmezler."
+    },
+    "widget": {
+      "duha": "Kuşluk {{time}}",
+      "witr": "Vitir, son vakit {{time}}"
     }
   }
 }

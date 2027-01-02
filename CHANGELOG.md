@@ -17,6 +17,15 @@ would recognise, not commit subjects.
 
 ### Fixed
 
+## [1.12.0] - 2027-01-02
+
+### Added
+
+- **Duha and Witr.** You can now see them on Today with the five prayers, and mark them with one tap.
+  Each has its own switch in Settings, and both are off until you turn them on. New people are asked
+  during setup. They are never shown as missed and do not change your streak.
+- The large widget shows the times of Duha and Witr too, if you turned them on.
+
 ## [1.11.0] - 2026-12-30
 
 ### Added

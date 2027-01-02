@@ -13,6 +13,7 @@ import { OptionCard } from '@/components/OptionCard';
 import { PressableScale } from '@/components/PressableScale';
 import { TrackingModeDemo } from '@/components/TrackingModeDemo';
 import {
+  EXTRA_PRAYERS,
   PRAYERS,
   type AppLocation,
   type StreakMode,
@@ -38,6 +39,7 @@ import {
   useLocationStatus,
 } from '@/stores/locationStore';
 import {
+  useExtraPrayers,
   useLocation,
   useReminders,
   useSettingsActions,
@@ -78,7 +80,7 @@ import { radius, spacing, useTheme } from '@/theme';
  * Location (the one thing the app cannot work without) → theme (instant, visible, free) →
  * reminders → battery reliability (Android, and only when reminders can actually fire) → the
  * watch (only when one is really there, never in the FOSS build) → how prayers are marked (D192)
- * → streak → qada. The heavier questions come last, once the app has already given something back.
+ * → Duha and Witr (D231) → streak → qada. The heavier questions come last, once the app has already given something back.
  */
 
 /**
@@ -93,6 +95,7 @@ type StepId =
   | 'battery'
   | 'watch'
   | 'tracking'
+  | 'extraPrayers'
   | 'streak'
   | 'qada';
 
@@ -103,8 +106,15 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
 
-  const { setTheme, setAllReminders, setStreakMode, setTrackingMode, setOnboardingCompleted } =
-    useSettingsActions();
+  const {
+    setTheme,
+    setAllReminders,
+    setStreakMode,
+    setTrackingMode,
+    setExtraPrayer,
+    setOnboardingCompleted,
+  } = useSettingsActions();
+  const extraPrayers = useExtraPrayers();
   const today = useTrackingStore((state) => state.todayDay());
   const reminders = useReminders();
   const location = useLocation();
@@ -168,6 +178,7 @@ export default function OnboardingScreen() {
       ...(showBattery ? (['battery'] as const) : []),
       ...(watchStep !== null ? (['watch'] as const) : []),
       'tracking',
+      'extraPrayers',
       'streak',
       'qada',
     ],
@@ -627,6 +638,37 @@ export default function OnboardingScreen() {
               onPress={() => setTrackingDraft(mode.value)}
             />
           </View>
+        ))}
+      </OnboardingScaffold>
+    );
+  }
+
+  /* ------------------------------------------------------------------------- DUHA AND WITR */
+  if (current === 'extraPrayers') {
+    return (
+      <OnboardingScaffold
+        {...common}
+        icon="sunny"
+        title={t('onboarding.extraPrayers.title')}
+        body={t('onboarding.extraPrayers.body')}
+        footnote={t('onboarding.extraPrayers.footnote')}
+        primary={{
+          testID: 'onboarding-extra-continue',
+          label: t('onboarding.continue'),
+          onPress: goNext,
+        }}
+      >
+        {/* Both, one or neither. Neither is chosen for anyone, and Continue alone is "no". */}
+        {EXTRA_PRAYERS.map((prayer) => (
+          <OptionCard
+            key={prayer}
+            multiple
+            testID={`onboarding-extra-${prayer}`}
+            label={t(`extraPrayers.names.${prayer}`)}
+            description={t(`extraPrayers.when.${prayer}`)}
+            selected={extraPrayers[prayer]}
+            onPress={() => setExtraPrayer(prayer, !extraPrayers[prayer])}
+          />
         ))}
       </OnboardingScaffold>
     );

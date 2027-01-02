@@ -26,6 +26,7 @@ import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqli
 
 import type {
   ExemptPeriod,
+  ExtraPrayer,
   Prayer,
   PrayerDay,
   PrayerLog,
@@ -140,6 +141,24 @@ export const ramadanLogs = sqliteTable(
   (table) => [uniqueIndex('ramadan_logs_day_kind_unique').on(table.day, table.kind)]
 );
 
+/**
+ * Marked Duha and Witr prayers (D231). A table of its own for the reason `ramadan_logs` is one:
+ * nothing that computes streaks, stats or qada reads it. A row says "prayed"; no row, not marked.
+ */
+export const extraPrayerLogs = sqliteTable(
+  'extra_prayer_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Prayer day as `YYYY-MM-DD`. Witr belongs to the day whose Isha it follows. */
+    day: text('day').$type<PrayerDay>().notNull(),
+    /** `duha` | `witr`. */
+    prayer: text('prayer').$type<ExtraPrayer>().notNull(),
+    /** Epoch ms it was marked. */
+    loggedAt: integer('logged_at').notNull(),
+  },
+  (table) => [uniqueIndex('extra_prayer_logs_day_prayer_unique').on(table.day, table.prayer)]
+);
+
 /** Row shapes, for the query layer. `Insert` variants have optional defaulted columns. */
 export type PrayerLogRow = typeof prayerLogs.$inferSelect;
 export type PrayerLogInsert = typeof prayerLogs.$inferInsert;
@@ -158,6 +177,7 @@ export const schema = {
   qadaDebts,
   qadaEvents,
   ramadanLogs,
+  extraPrayerLogs,
 };
 
 export type Schema = typeof schema;

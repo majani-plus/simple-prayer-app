@@ -125,6 +125,7 @@ export async function syncWidgets(options: SyncWidgetsOptions = {}): Promise<Wid
         theme: settings.theme,
         hijri: settings.calculation,
         ramadanMode: settings.ramadanMode,
+        extraPrayers: settings.extraPrayers,
         // As the tracking mode SHOWS them (D192): in simple mode a closed, unmarked prayer reads
         // as missed and a late one as prayed. The snapshot's shape does not change; measured at
         // `now`, the instant this snapshot is built for.
@@ -176,7 +177,8 @@ export async function syncWidgets(options: SyncWidgetsOptions = {}): Promise<Wid
   // the next prayer transition (found on the emulator, 2026-08-25).
   const appearance =
     snapshot.theme === 'system'
-      ? ((options.colorScheme !== undefined ? options.colorScheme : Appearance.getColorScheme()) ?? 'light')
+      ? ((options.colorScheme !== undefined ? options.colorScheme : Appearance.getColorScheme()) ??
+        'light')
       : snapshot.theme;
   const json = JSON.stringify(snapshot);
   const comparable = JSON.stringify({ ...snapshot, generatedAt: 0, appearance });

@@ -15,6 +15,13 @@
       "when": 1798378805424,
       "tag": "0001_ramadan_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798903139697,
+      "tag": "0002_extra_prayer_logs",
+      "breakpoints": true
     }
   ]
 }

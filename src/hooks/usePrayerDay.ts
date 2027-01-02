@@ -42,6 +42,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
+import { duhaStart } from '@/domain/extraPrayers';
 import {
   computeDayTimes,
   getCurrentPrayerDay,
@@ -164,6 +165,8 @@ function nextBoundaryMs(snapshot: Snapshot | null, after: number): number | null
   };
   consider(snapshot.next.at.getTime());
   for (const window of snapshot.windows) consider(window.end.getTime());
+  // Duha's seal wakes up between two prayers (D231).
+  consider(duhaStart(snapshot.times)?.getTime() ?? NaN);
   return earliest;
 }
 

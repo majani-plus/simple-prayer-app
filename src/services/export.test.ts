@@ -130,7 +130,9 @@ function dataRows(text: string): Record<string, string>[] {
   expect(header).toEqual([...CSV_COLUMNS]);
   return rest
     .filter((row) => row.some((value) => value !== ''))
-    .map((row) => Object.fromEntries(CSV_COLUMNS.map((column, index) => [column, row[index] ?? ''])));
+    .map((row) =>
+      Object.fromEntries(CSV_COLUMNS.map((column, index) => [column, row[index] ?? '']))
+    );
 }
 
 function rowsOfType(text: string, record: string): Record<string, string>[] {
@@ -151,9 +153,17 @@ function seed(db: TestDb['db']) {
     endDay: '2026-07-06',
     createdAt: 1_750_000_000_000,
   });
-  queries.insertExemptPeriod(db, { startDay: '2026-08-10', endDay: null, createdAt: 1_755_000_000_000 });
+  queries.insertExemptPeriod(db, {
+    startDay: '2026-08-10',
+    endDay: null,
+    createdAt: 1_755_000_000_000,
+  });
 
-  queries.setQadaDebts(db, { fajr: 3, dhuhr: 0, asr: 1, maghrib: 0, isha: 12 }, { now: 1_756_000_000_000 });
+  queries.setQadaDebts(
+    db,
+    { fajr: 3, dhuhr: 0, asr: 1, maghrib: 0, isha: 12 },
+    { now: 1_756_000_000_000 }
+  );
   queries.appendQadaEvent(db, { type: 'add', prayer: 'asr', delta: 1, at: 1_756_000_100_000 });
   queries.appendQadaEvent(db, {
     type: 'forgive',
@@ -164,6 +174,7 @@ function seed(db: TestDb['db']) {
   });
 
   queries.setRamadanLog(db, '2026-02-20', 'fast', 'done', { now: 1_740_000_000_000 });
+  queries.setExtraPrayerLog(db, '2026-02-20', 'witr', true, { now: 1_740_000_000_000 });
 }
 
 let test: TestDb;
@@ -266,6 +277,24 @@ describe('the CSV export', () => {
         logged_at: at,
         updated_at: at,
       }),
+    ]);
+  });
+
+  it('carries every marked Duha and Witr', async () => {
+    seed(test.db);
+    const source = createDatabaseExportSource(() => test.db);
+    const csv = await renderExport({ ...BUILD, format: 'csv', source });
+    expect(rowsOfType(csv.text, 'extra_prayer')).toEqual([
+      expect.objectContaining({
+        day: '2026-02-20',
+        prayer: 'witr',
+        status: 'prayed',
+        logged_at: new Date(1_740_000_000_000).toISOString(),
+      }),
+    ]);
+    const json = await renderExport({ ...BUILD, format: 'json', source });
+    expect(JSON.parse(json.text).extraPrayerLogs).toEqual([
+      { day: '2026-02-20', prayer: 'witr', loggedAt: 1_740_000_000_000 },
     ]);
   });
 

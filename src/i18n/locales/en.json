@@ -782,6 +782,11 @@
       "body": "Pick the way that suits you.",
       "footnote": "You can change this later in Settings. Changing it never changes the prayers you have already marked."
     },
+    "extraPrayers": {
+      "title": "Do you want to see Duha and Witr too?",
+      "body": "The app can show them with the five prayers, so you can mark them.",
+      "footnote": "They are never shown as missed. You can change this later in Settings."
+    },
     "streak": {
       "title": "What keeps a streak going?",
       "body": "A streak counts the days you keep in a row. Choose what a day needs.",
@@ -1682,6 +1687,28 @@
     "qibla": {
       "toLeft": "to the left",
       "toRight": "to the right"
+    }
+  },
+  "extraPrayers": {
+    "names": {
+      "duha": "Duha",
+      "witr": "Witr"
+    },
+    "arabic": {
+      "duha": "الضحى",
+      "witr": "الوتر"
+    },
+    "when": {
+      "duha": "In the morning, after sunrise and before Dhuhr.",
+      "witr": "At night, after Isha and before Fajr."
+    },
+    "settings": {
+      "title": "Duha and Witr",
+      "footer": "Show them on Today with the five prayers. Their times are also on the large widget. They are never shown as missed, and they do not change your streak."
+    },
+    "widget": {
+      "duha": "Duha {{time}}",
+      "witr": "Witr until {{time}}"
     }
   }
 }

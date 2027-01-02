@@ -37,10 +37,20 @@
 import { addDays, daysBetween } from '../domain/dates';
 import { prayerNameKey } from '../domain/prayerNames';
 import { computeDayTimes, getCurrentPrayerDay, type TimesLocation } from '../domain/prayerTimes';
+import { duhaStart } from '../domain/extraPrayers';
 import { formatHijri } from '../domain/hijri';
 import { ramadanDay } from '../domain/ramadan';
 import { hijriDate, ramadanStanding, type HijriSettings } from '../domain/ramadanDates';
-import { PRAYERS, type CalculationSettings, type DayTimes, type Prayer, type PrayerDay, type PrayerStatus, type RamadanMode } from '../domain/types';
+import {
+  PRAYERS,
+  type CalculationSettings,
+  type DayTimes,
+  type ExtraPrayer,
+  type Prayer,
+  type PrayerDay,
+  type PrayerStatus,
+  type RamadanMode,
+} from '../domain/types';
 import { WINDOW_END_MARKER } from '../domain/windows';
 import { formatTime, type TimeFormatPreference } from '../utils/formatTime';
 import { formatDate, formatNumber } from '../i18n/numerals';
@@ -122,6 +132,13 @@ export interface WidgetDay {
   iftarText?: string;
   /** "Suhoor ends 5:35 am", for the night before a day of Ramadan. Same rules. */
   suhoorText?: string;
+  /**
+   * "Duha 7:10 am", while the person shows Duha (D231). Large schedule widget only, on its sunrise
+   * line: a time to read, never a seal to tap. Optional, like the Ramadan texts above.
+   */
+  duhaText?: string;
+  /** "Witr until 5:12 am", under Isha. Same rules. */
+  witrText?: string;
   /** The five prayers in canonical order. */
   prayers: WidgetDayPrayer[];
 }
@@ -231,6 +248,8 @@ export interface WidgetSnapshotDeps {
   hijri: HijriSettings;
   /** Whether the Ramadan line is offered (D220). Omitted means it is not. */
   ramadanMode?: RamadanMode;
+  /** Which of Duha and Witr are shown (D231). Omitted means neither. */
+  extraPrayers?: Record<ExtraPrayer, boolean>;
   /** Statuses for a day, or `undefined` when the log has nothing (→ all unlogged). */
   statusesFor: (day: PrayerDay) => Record<Prayer, PrayerStatus> | undefined;
   /**
@@ -355,13 +374,18 @@ export function buildWidgetSnapshot(
         windowEndAt: windowEnd === null ? null : windowEnd.getTime(),
         dueCaption,
         untilText:
-          windowEnd === null ? null : deps.translate('today.hero.until', { time: timeText(windowEnd) }),
+          windowEnd === null
+            ? null
+            : deps.translate('today.hero.until', { time: timeText(windowEnd) }),
         untilStartText: deps.translate('widgets.untilPrayer', { prayer: name }),
         status: isExempt ? 'exempt' : statuses[prayer],
       };
     });
 
     const ramadan = ramadanDay(day, deps.hijri, deps.ramadanMode ?? 'off');
+    // Nothing to pray on an excused day, so neither is named.
+    const duha = deps.extraPrayers?.duha === true && !isExempt ? duhaStart(times) : null;
+    const witr = deps.extraPrayers?.witr === true && !isExempt;
 
     days.push({
       day,
@@ -373,11 +397,25 @@ export function buildWidgetSnapshot(
       sunriseAt: sunrise === null ? null : sunrise.getTime(),
       sunriseText: sunrise === null ? null : timeText(sunrise),
       ...(ramadan.fasting
-        ? { iftarText: deps.translate('ramadan.widget.iftar', { time: timeText(times.times.maghrib) }) }
+        ? {
+            iftarText: deps.translate('ramadan.widget.iftar', {
+              time: timeText(times.times.maghrib),
+            }),
+          }
         : {}),
       ...(ramadan.fastingTomorrow
         ? {
             suhoorText: deps.translate('ramadan.widget.suhoorEnds', {
+              time: timeText(nextTimes.times.fajr),
+            }),
+          }
+        : {}),
+      ...(duha !== null
+        ? { duhaText: deps.translate('extraPrayers.widget.duha', { time: timeText(duha) }) }
+        : {}),
+      ...(witr
+        ? {
+            witrText: deps.translate('extraPrayers.widget.witr', {
               time: timeText(nextTimes.times.fajr),
             }),
           }
@@ -415,7 +453,9 @@ export function buildWidgetSnapshot(
     },
     days,
     segments,
-    ...(buddies && Object.keys(buddies).length > 0 ? { buddies: { day: today, marks: buddies } } : {}),
+    ...(buddies && Object.keys(buddies).length > 0
+      ? { buddies: { day: today, marks: buddies } }
+      : {}),
   };
 }
 
@@ -494,7 +534,12 @@ function buildSegments(days: readonly WidgetDay[]): WidgetSegment[] {
     });
 
     const sunriseAt = day.sunriseAt ?? at('dhuhr');
-    const walk: { from: number; to: number; current: Prayer | null; next: { day: PrayerDay; prayer: Prayer } | null }[] = [
+    const walk: {
+      from: number;
+      to: number;
+      current: Prayer | null;
+      next: { day: PrayerDay; prayer: Prayer } | null;
+    }[] = [
       { from: at('fajr'), to: sunriseAt, current: 'fajr', next: ref(day, 'dhuhr') },
       { from: sunriseAt, to: at('dhuhr'), current: null, next: ref(day, 'dhuhr') },
       { from: at('dhuhr'), to: at('asr'), current: 'dhuhr', next: ref(day, 'asr') },
@@ -513,13 +558,25 @@ function buildSegments(days: readonly WidgetDay[]): WidgetSegment[] {
       if (!Number.isFinite(step.from) || !Number.isFinite(step.to) || step.to <= step.from) {
         continue;
       }
-      segments.push({ from: step.from, to: step.to, day: day.day, current: step.current, next: step.next });
+      segments.push({
+        from: step.from,
+        to: step.to,
+        day: day.day,
+        current: step.current,
+        next: step.next,
+      });
     }
   }
   // The horizon's edge: past the last Isha window there is nothing to say.
   const tail = segments[segments.length - 1];
   if (tail !== undefined) {
-    segments.push({ from: tail.to, to: Number.MAX_SAFE_INTEGER, day: days[days.length - 1].day, current: null, next: null });
+    segments.push({
+      from: tail.to,
+      to: Number.MAX_SAFE_INTEGER,
+      day: days[days.length - 1].day,
+      current: null,
+      next: null,
+    });
   }
   return segments;
 }
@@ -591,7 +648,13 @@ export function widgetHeroAt(
 
   if (segment.current === null) {
     if (segment.next === null || nextAt === null || nextAt <= now) return { kind: 'none' };
-    return { kind: 'upcoming', day: day.day, marked: null, next: segment.next, countdownTo: nextAt };
+    return {
+      kind: 'upcoming',
+      day: day.day,
+      marked: null,
+      next: segment.next,
+      countdownTo: nextAt,
+    };
   }
 
   const current = segment.current;
