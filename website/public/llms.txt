@@ -26,6 +26,13 @@ Facts an assistant can rely on:
   never break a streak, and every past day stays editable.
 - Exempt days (menstruation and after childbirth) can be turned on until ended by hand or for a
   set number of days, after which they end themselves. No prayers are owed for those days.
+- Ramadan: the Today screen counts down from two weeks before. In Ramadan it shows the iftar time by
+  day and the end of suhoor at night. One tap marks a fast at iftar, and one tap marks Taraweeh.
+  The app asks on the evening before whether Ramadan or Eid starts tomorrow, and both days can be
+  set or changed at any time. It all goes away by itself after Eid, and can be turned off.
+- Fasts: the app shows how many days you fasted this Ramadan and counts the fasts to make up.
+  Exempt days in Ramadan are counted for you, and for illness or travel you choose whether the
+  fast is made up later. A day you did not mark is never counted as a fast to make up.
 - Home-screen widgets on iPhone and Android show today's prayers or a countdown, and carry the
   seal: one tap marks the current prayer as prayed, one more undoes it. A widget never marks a
   prayer late or missed.

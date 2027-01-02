@@ -123,7 +123,7 @@ interface AppStrings {
    *  no-compass sentence. The app has said all of this for a year; the site should not invent
    *  a second way to say it. */
   qibla: Record<string, unknown>;
-  /** "Iftar", "Suhoor ends", and the words under the two seals (D220). */
+  /** "Iftar", "Suhoor ends", the seals, the countdown and the two answers (D220, D229, D230). */
   ramadan: Record<string, unknown>;
   /** The Ramadan card in History, with its plural forms (D223). */
   fastsCard: Record<string, string>;
@@ -193,7 +193,7 @@ function stringsFor(locale: string): AppStrings {
       QIBLA_KEYS.filter((k) => k in raw.qibla).map((k) => [k, raw.qibla[k]])
     ),
     ramadan: Object.fromEntries(
-      ['iftar', 'suhoorEnds', 'arabic', 'seal', 'status'].map((k) => [k, raw.ramadan[k]])
+      ['iftar', 'suhoorEnds', 'arabic', 'seal', 'status', 'countdown', 'ask'].map((k) => [k, raw.ramadan[k]])
     ),
     fastsCard: raw.fasts.card,
   };
@@ -219,6 +219,8 @@ export interface AppStrings {
     suhoorEnds: string;
     arabic: Record<'ramadan' | 'iftar' | 'suhoorEnds' | 'taraweeh', string>;
     seal: { fast: string; taraweeh: string; notFasting: string };
+    countdown: Record<string, string>;
+    ask: Record<string, string>;
     status: Record<'marked' | 'unmarked' | 'owed' | 'notOwed', string>;
   };
   fastsCard: Record<string, string>;
