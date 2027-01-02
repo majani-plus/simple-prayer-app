@@ -59,6 +59,7 @@ import {
   type PrayerDay,
   type PrayerOffsets,
   type PrayerReminderSettings,
+  type ExtraPrayer,
   type RamadanMode,
   type RamadanOffer,
   type ReminderSettings,
@@ -211,6 +212,8 @@ export function createDefaultSettings(): AppSettings {
     // On by itself, off by itself (D220): it shows nothing outside Ramadan.
     ramadanMode: 'auto',
     ramadanOffersSeen: { during: 0, after: 0 },
+    // Off until asked for (D231): first-run setup asks once, Settings has the switches.
+    extraPrayers: { duha: false, witr: false },
     simpleQadaMadeUp: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     // Off — the exemption feature is only surfaced to users who turn it on.
     exemptionModeEnabled: false,
@@ -375,6 +378,11 @@ function sanitizeOffersSeen(input: unknown): Record<RamadanOffer, number> {
   return { during: wholeCount(source.during), after: wholeCount(source.after) };
 }
 
+function sanitizeExtraPrayers(input: unknown): Record<ExtraPrayer, boolean> {
+  const source = isRecord(input) ? input : {};
+  return { duha: source.duha === true, witr: source.witr === true };
+}
+
 function wholeCount(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
 }
@@ -469,6 +477,7 @@ export function sanitizeSettings(input: unknown): AppSettings {
     simpleQadaMadeUp: sanitizeMadeUp(input.simpleQadaMadeUp),
     ramadanMode: pickEnum(input.ramadanMode, RAMADAN_MODES, defaults.ramadanMode),
     ramadanOffersSeen: sanitizeOffersSeen(input.ramadanOffersSeen),
+    extraPrayers: sanitizeExtraPrayers(input.extraPrayers),
     exemptionModeEnabled: pickBoolean(input.exemptionModeEnabled, defaults.exemptionModeEnabled),
     exemptionMuteReminders: pickBoolean(
       input.exemptionMuteReminders,
@@ -537,6 +546,7 @@ function selectSettings(state: SettingsStore): AppSettings {
     simpleModeSince: state.simpleModeSince,
     ramadanMode: state.ramadanMode,
     ramadanOffersSeen: state.ramadanOffersSeen,
+    extraPrayers: state.extraPrayers,
     simpleQadaMadeUp: state.simpleQadaMadeUp,
     exemptionModeEnabled: state.exemptionModeEnabled,
     exemptionMuteReminders: state.exemptionMuteReminders,
@@ -736,12 +746,11 @@ export interface SettingsActions {
    * Sets or clears the first fast or the Eid day of one Hijri year (D229). `null` clears a day; a
    * day that cannot be true changes nothing (`domain/ramadanDates`).
    */
-  setRamadanDates(
-    year: number,
-    change: { first?: PrayerDay | null; eid?: PrayerDay | null }
-  ): void;
+  setRamadanDates(year: number, change: { first?: PrayerDay | null; eid?: PrayerDay | null }): void;
   /** An offer to fill in fasts was answered, either way, so it is not made again that year. */
   setRamadanOfferSeen(offer: RamadanOffer, year: number): void;
+  /** Shows or hides Duha or Witr (D231). Hiding one keeps its marks. */
+  setExtraPrayer(prayer: ExtraPrayer, shown: boolean): void;
   setExemptionModeEnabled(enabled: boolean): void;
   /** See `AppSettings.exemptionMuteReminders`; asked on the begin sheet, default `true`. */
   setExemptionMuteReminders(mute: boolean): void;
@@ -907,6 +916,12 @@ export function createSettingsStore(
         setRamadanOfferSeen(offer, year) {
           set((state) => {
             state.ramadanOffersSeen[offer] = wholeCount(year);
+          });
+        },
+
+        setExtraPrayer(prayer, shown) {
+          set((state) => {
+            state.extraPrayers[prayer] = shown;
           });
         },
 
@@ -1135,6 +1150,9 @@ export const useRamadanMode = () => useSettingsStore((s) => s.ramadanMode);
 /** @returns The Hijri year each offer to fill in fasts was last answered in (D229). */
 export const useRamadanOffersSeen = () => useSettingsStore((s) => s.ramadanOffersSeen);
 
+/** @returns Which of Duha and Witr are shown (D231). */
+export const useExtraPrayers = () => useSettingsStore((s) => s.extraPrayers);
+
 /** @returns The global last-call lead, in minutes before a window closes. */
 export const useNudgeLeadMinutes = () => useSettingsStore((s) => s.nudgeLeadMinutes);
 
@@ -1148,8 +1166,7 @@ export const usePersistentNotificationEnabled = () =>
 
 /** @returns Whether the iOS prayer-window Live Activity is enabled. */
 export const useLiveActivityEnabled = () => useSettingsStore((s) => s.liveActivityEnabled);
-export const useLiveActivityLeadMinutes = () =>
-  useSettingsStore((s) => s.liveActivityLeadMinutes);
+export const useLiveActivityLeadMinutes = () => useSettingsStore((s) => s.liveActivityLeadMinutes);
 export const useLiveActivityLingerMinutes = () =>
   useSettingsStore((s) => s.liveActivityLingerMinutes);
 
@@ -1184,6 +1201,7 @@ const selectActions = (s: SettingsStore): SettingsActions => ({
   setRamadanMode: s.setRamadanMode,
   setRamadanDates: s.setRamadanDates,
   setRamadanOfferSeen: s.setRamadanOfferSeen,
+  setExtraPrayer: s.setExtraPrayer,
   setExemptionModeEnabled: s.setExemptionModeEnabled,
   setExemptionMuteReminders: s.setExemptionMuteReminders,
   setExemptDaysPerMonth: s.setExemptDaysPerMonth,

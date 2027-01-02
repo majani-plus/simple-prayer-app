@@ -97,6 +97,10 @@ internal data class Snapshot(
     val iftarText: String?,
     /** "Suhoor ends 5:35 am" (D220), for the night before a fast. Same rules. */
     val suhoorText: String?,
+    /** "6:50 am · Duha 7:10 am" (D231), in place of sunriseText; null unless the person shows it, and from older apps. */
+    val duhaText: String?,
+    /** "Witr until 5:12 am" (D231). Same rules. */
+    val witrText: String?,
     val prayers: List<DayPrayer>
   )
 
@@ -184,6 +188,8 @@ internal data class Snapshot(
                 sunriseText = day.optStringOrNull("sunriseText"),
                 iftarText = day.optStringOrNull("iftarText"),
                 suhoorText = day.optStringOrNull("suhoorText"),
+                duhaText = day.optStringOrNull("duhaText"),
+                witrText = day.optStringOrNull("witrText"),
                 prayers = prayers
               )
             )

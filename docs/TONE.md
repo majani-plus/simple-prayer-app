@@ -121,6 +121,7 @@ first, then everywhere.
 | English | Urdu |
 |---|---|
 | Fajr, Dhuhr, Asr, Maghrib, Isha | فجر، ظہر، عصر، مغرب، عشاء |
+| Duha, Witr | چاشت، وتر |
 | Sunrise | طلوعِ آفتاب |
 | prayer (salah) | نماز |
 | prayed / late / missed | پڑھ لی / دیر سے / چھوٹ گئی |

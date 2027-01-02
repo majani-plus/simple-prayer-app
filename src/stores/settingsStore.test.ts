@@ -100,8 +100,9 @@ function snapshot(store: Store): AppSettings {
     simpleModeSince: s.simpleModeSince,
     simpleQadaMadeUp: s.simpleQadaMadeUp,
     ramadanMode: s.ramadanMode,
+    extraPrayers: s.extraPrayers,
     exemptionModeEnabled: s.exemptionModeEnabled,
-  exemptionMuteReminders: true,
+    exemptionMuteReminders: true,
     exemptDaysPerMonth: s.exemptDaysPerMonth,
     reminders: s.reminders,
     adhanVoice: s.adhanVoice,
@@ -152,6 +153,7 @@ describe('DEFAULT_SETTINGS', () => {
       new Set([
         'location',
         'useAutoLocation',
+        'extraPrayers',
         'calculation',
         'streakMode',
         'exemptionModeEnabled',
@@ -859,7 +861,10 @@ describe('tracking mode (D192)', () => {
   it('lands an existing persisted blob (no field) on detailed with nothing derived', () => {
     // A 1.4.x payload: a used install, with no idea tracking modes exist.
     const { store } = makeStore(
-      seedWith({ state: { theme: 'dark', streakMode: 'hard', onboardingCompleted: true }, version: 1 })
+      seedWith({
+        state: { theme: 'dark', streakMode: 'hard', onboardingCompleted: true },
+        version: 1,
+      })
     );
     expect(store.getState().trackingMode).toBe('detailed');
     expect(store.getState().simpleModeSince).toBeNull();
@@ -1019,5 +1024,18 @@ describe('Ramadan mode (D220)', () => {
     const storage = createMemorySettingsStorage();
     createSettingsStore(storage).getState().setRamadanMode('off');
     expect(createSettingsStore(storage).getState().ramadanMode).toBe('off');
+  });
+});
+
+describe('Duha and Witr (D231)', () => {
+  it('are off until asked for, on a fresh install and on one from before them', () => {
+    const off = { duha: false, witr: false };
+    expect(createDefaultSettings().extraPrayers).toEqual(off);
+    expect(sanitizeSettings({ streakMode: 'hard' }).extraPrayers).toEqual(off);
+    expect(sanitizeSettings({ extraPrayers: 'yes' }).extraPrayers).toEqual(off);
+    expect(sanitizeSettings({ extraPrayers: { witr: true, duha: 1 } }).extraPrayers).toEqual({
+      duha: false,
+      witr: true,
+    });
   });
 });

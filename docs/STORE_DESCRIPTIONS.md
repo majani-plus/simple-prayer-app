@@ -99,6 +99,42 @@ The app and its relay are open source. Anyone can read the code.
 Simple Prayer is in English, Arabic, Turkish and Urdu.
 ```
 
+### App Store — What's New (1.12.0)
+
+```
+• You can now see Duha and Witr with the five prayers, and mark them with one tap.
+• Each has its own switch in Settings. Both are off until you turn them on.
+• The large widget can show their times too.
+• They are never shown as missed, and they do not change your streak.
+```
+
+Arabic:
+
+```
+• يمكنك الآن أن ترى الضحى والوتر مع الصلوات الخمس، وتسجّلهما بنقرة واحدة.
+• لكل منهما مفتاح في الإعدادات. ولا تظهران إلا إذا شغّلتهما.
+• يمكن للأداة الكبيرة أن تعرض وقتهما أيضًا.
+• لا تظهران كصلاة فائتة أبدًا، ولا تغيّران عدد أيامك المتتالية.
+```
+
+Turkish:
+
+```
+• Artık kuşluk ve vitir namazlarını beş vakitle birlikte görebilir, tek dokunuşla işaretleyebilirsin.
+• Ayarlar’da her birinin kendi anahtarı var. Sen açana kadar ikisi de kapalı.
+• Büyük widget onların vakitlerini de gösterebilir.
+• Hiçbir zaman kaçırılmış görünmezler ve serini değiştirmezler.
+```
+
+Urdu:
+
+```
+• اب آپ چاشت اور وتر کو پانچ نمازوں کے ساتھ دیکھ سکتے ہیں، اور ایک بار دبا کر درج کر سکتے ہیں۔
+• ترتیبات میں دونوں کا الگ سوئچ ہے۔ جب تک آپ انہیں آن نہ کریں، دونوں بند رہتے ہیں۔
+• بڑا وجٹ ان کے اوقات بھی دکھا سکتا ہے۔
+• یہ کبھی چھوٹی ہوئی نہیں دکھائی جاتیں، اور ان سے آپ کے لگاتار دن نہیں بدلتے۔
+```
+
 ### App Store — What's New (1.11.0)
 
 ```

@@ -1,0 +1,4 @@
+• Artık kuşluk ve vitir namazlarını beş vakitle birlikte görebilir, tek dokunuşla işaretleyebilirsin.
+• Ayarlar’da her birinin kendi anahtarı var. Sen açana kadar ikisi de kapalı.
+• Büyük widget onların vakitlerini de gösterebilir.
+• Hiçbir zaman kaçırılmış görünmezler ve serini değiştirmezler.

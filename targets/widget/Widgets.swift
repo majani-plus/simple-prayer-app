@@ -131,10 +131,31 @@ struct ScheduleDayView: View {
   let night: Bool
   let large: Bool
 
+  /// How closely the large layout is set. Only a day with Witr on goes past `normal` (D231).
+  enum Fit { case normal, tight, tightest, withoutWitr }
+
   var body: some View {
+    if large, day.witrText != nil {
+      // The Witr line is one line more than the widget was drawn for, and Arabic and Urdu lines are
+      // taller. The first of these that fits is shown, so nothing is ever cut at the edges.
+      ViewThatFits(in: .vertical) {
+        content(.normal)
+        content(.tight)
+        content(.tightest)
+        content(.withoutWitr)
+      }
+    } else {
+      content(.normal)
+    }
+  }
+
+  private func content(_ fit: Fit) -> some View {
     let c = { (role: String) in WidgetPalette.color(role, night: night) }
     let language = snapshot.language
-    VStack(alignment: .leading, spacing: large ? 10 : 8) {
+    let close = fit == .tightest || fit == .withoutWitr
+    // The same empty space sits around the one-line rows: the header, sunrise and Witr.
+    let trim: CGFloat = fit == .normal || !WidgetFonts.isArabicScript(language) ? 0 : (close ? -3 : -2)
+    return VStack(alignment: .leading, spacing: large ? (close ? 6 : 10) : 8) {
       // The app's mark and its hairline-and-◆ rule under the header — the same manuscript
       // character the Now widget carries (owner, 2026-08-25).
       HStack {
@@ -154,15 +175,22 @@ struct ScheduleDayView: View {
             .minimumScaleFactor(0.75)
         }
       }
+      .padding(.vertical, trim)
       OrnamentRule(night: night)
 
       if large {
-        VStack(spacing: 4) {
+        VStack(spacing: close ? 1 : 4) {
           ForEach(day.prayers, id: \.prayer) { prayer in
-            ScheduleRow(prayer: prayer, day: day, segment: segment, effective: effective, night: night, language: language, strings: snapshot.strings, buddies: snapshot.buddies(for: prayer.prayer, on: day.day))
+            ScheduleRow(prayer: prayer, day: day, segment: segment, effective: effective, night: night, language: language, strings: snapshot.strings, buddies: snapshot.buddies(for: prayer.prayer, on: day.day), tight: fit != .normal, inset: close ? 1 : (fit == .tight ? 2 : 3))
             if prayer.prayer == "fajr" {
               SunriseRule(day: day, night: night, language: language, strings: snapshot.strings)
+                .padding(.vertical, trim)
+                .zIndex(1) // a vowel mark may reach over the next row's edge
             }
+          }
+          if fit != .withoutWitr, let witrText = day.witrText {
+            WitrRule(text: witrText, night: night, language: language)
+              .padding(.vertical, trim)
           }
         }
       } else {
@@ -279,6 +307,10 @@ struct ScheduleRow: View {
   /// Today's buddies for this prayer (D177). Empty on every other day, and for every install
   /// without buddy mode — which is most of them.
   var buddies: [WidgetSnapshot.Buddy] = []
+  /// Brings the name and the time closer, to make room for the Witr line.
+  var tight = false
+  /// The space above and below the row's content.
+  var inset: CGFloat = 3
 
   var body: some View {
     let c = { (role: String) in WidgetPalette.color(role, night: night) }
@@ -290,17 +322,21 @@ struct ScheduleRow: View {
       ? prayer.dueCaption
       : captionFor(status: status, isCurrent: isCurrent, isFuture: isFuture, strings: strings)
 
+    let arabicScript = WidgetFonts.isArabicScript(language)
+    // Stated, not left to minimumScaleFactor: ViewThatFits measures text at full size.
+    let nameScale: CGFloat = tight && arabicScript ? 0.78 : 1
     HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 1) {
+      // Arabic fonts leave much more empty space above and below the letters.
+      VStack(alignment: .leading, spacing: tight ? (arabicScript ? -6 : -2) : 1) {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Text(prayer.name)
-            .font(WidgetFonts.ui(language, isCurrent ? 15 : 13.5, weight: .semibold))
+            .font(WidgetFonts.ui(language, (isCurrent ? 15 : 13.5) * nameScale, weight: .semibold))
             .foregroundStyle(c("ink"))
             .lineLimit(1)
             .minimumScaleFactor(0.75)
           if let arabic = prayer.arabicName {
             Text(arabic)
-              .font(WidgetFonts.amiri(13.8))
+              .font(WidgetFonts.amiri(tight ? 10.8 : 13.8))
               .foregroundStyle(c("muted"))
               .lineLimit(1)
               .minimumScaleFactor(0.75)
@@ -330,7 +366,7 @@ struct ScheduleRow: View {
         SealView(skin: skin, size: isCurrent ? 32 : 28, night: night)
       }
     }
-    .padding(.vertical, isCurrent ? 5 : 3)
+    .padding(.vertical, isCurrent ? inset + 2 : inset)
     .padding(.horizontal, 12)
     // Elastic: rows stretch evenly when the canvas is roomy (the paper cards fill, never a
     // naked gap) and compress to their text'"'"'s own height when it is tight — the
@@ -363,13 +399,41 @@ struct SunriseRule: View {
         Text(strings.sunrise)
           .font(WidgetFonts.ui(language, 10.5, italic: true))
           .foregroundStyle(c("faint"))
-        Text(sunriseText)
+          .layoutPriority(1)
+        // Duha shares the line (D231): it follows sunrise, and the rows keep their height.
+        Text(day.duhaText ?? sunriseText)
           .font(WidgetFonts.ui(language, 10.5))
           .foregroundStyle(c("faint"))
+          .lineLimit(1)
+          .minimumScaleFactor(0.75)
+          // Before the hairlines, which would otherwise take a share of the width and cut it.
+          .layoutPriority(1)
         Rectangle().fill(c("hairline")).frame(height: 1)
       }
       .padding(.horizontal, 4)
     }
+  }
+}
+
+/// The end of Witr under Isha, for people who show it (D231). A time to read, like sunrise.
+struct WitrRule: View {
+  let text: String
+  let night: Bool
+  let language: String
+
+  var body: some View {
+    let c = { (role: String) in WidgetPalette.color(role, night: night) }
+    HStack(spacing: 8) {
+      Rectangle().fill(c("hairline")).frame(height: 1)
+      Text(text)
+        .font(WidgetFonts.ui(language, 10.5))
+        .foregroundStyle(c("faint"))
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .layoutPriority(1)
+      Rectangle().fill(c("hairline")).frame(height: 1)
+    }
+    .padding(.horizontal, 4)
   }
 }
 

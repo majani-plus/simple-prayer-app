@@ -156,6 +156,9 @@ const SHARED_WITH_ENGLISH = new Set<string>([
   'ramadan.arabic.taraweeh',
   'ramadan.eid.arabic',
   'fasts.row.arabic',
+  // Duha and Witr's calligraphy (D231).
+  'extraPrayers.arabic.duha',
+  'extraPrayers.arabic.witr',
   // Friday's midday prayer (D75), by the same rule: `prayers.arabic.jumuah` is calligraphy and is
   // identical in every bundle. `prayers.jumuah` is deliberately NOT exempt — every language
   // authors its own "Jumu’ah · Dhuhr" pair ("Cuma · Öğle", "الجمعة · الظهر").

@@ -47,6 +47,8 @@ export interface OptionCardProps {
   /** Trailing value — typically a live preview of what choosing this would produce. */
   value?: string;
   selected: boolean;
+  /** Several cards can be chosen together, so each announces itself as a checkbox. */
+  multiple?: boolean;
   onPress: () => void;
   disabled?: boolean;
   /** Spoken hint; the label and description are already announced. */
@@ -67,6 +69,7 @@ export function OptionCard({
   description,
   value,
   selected,
+  multiple = false,
   onPress,
   disabled = false,
   accessibilityHint,
@@ -78,7 +81,7 @@ export function OptionCard({
   return (
     <PressableScale
       testID={testID}
-      accessibilityRole="radio"
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityState={{ selected, checked: selected, disabled }}
       accessibilityLabel={description === undefined ? label : `${label}. ${description}`}
       accessibilityHint={accessibilityHint}

@@ -20,8 +20,15 @@ import {
   ramadanLineAt,
 } from './widgetSnapshot';
 import type { TimesLocation } from '../domain/prayerTimes';
+import i18n, { initI18n } from '../i18n';
 import * as formatTimeModule from '../utils/formatTime';
-import { PRAYERS, type CalculationSettings, type Prayer, type PrayerDay, type PrayerStatus } from '../domain/types';
+import {
+  PRAYERS,
+  type CalculationSettings,
+  type Prayer,
+  type PrayerDay,
+  type PrayerStatus,
+} from '../domain/types';
 
 const AMSTERDAM: TimesLocation = { latitude: 52.3676, longitude: 4.9041, countryCode: 'NL' };
 
@@ -158,7 +165,8 @@ describe('buildWidgetSnapshot', () => {
   it('overrides every status with exempt on an exempt day (D64) and flags the day', () => {
     const today = getTodayOf(build());
     const snapshot = build({
-      statusesFor: (day: PrayerDay) => (day === today ? { ...allUnlogged, fajr: 'prayed' } : undefined),
+      statusesFor: (day: PrayerDay) =>
+        day === today ? { ...allUnlogged, fajr: 'prayed' } : undefined,
       isExemptDay: (day: PrayerDay) => day === today,
     });
 
@@ -441,7 +449,11 @@ describe('widgetHeroAt — the widget state at time T (D190)', () => {
     if (friday === undefined) throw new Error('Friday missing from the horizon');
     const t = (friday.sunriseAt ?? 0) + 10 * MIN;
     const hero = widgetHeroAt(snapshot, t, statuses());
-    expect(hero).toMatchObject({ kind: 'upcoming', marked: null, next: { day: '2026-08-28', prayer: 'dhuhr' } });
+    expect(hero).toMatchObject({
+      kind: 'upcoming',
+      marked: null,
+      next: { day: '2026-08-28', prayer: 'dhuhr' },
+    });
     const dhuhr = friday.prayers.find((entry) => entry.prayer === 'dhuhr');
     expect(dhuhr?.name).toBe('prayers.jumuahShort');
     expect(dhuhr?.untilStartText).toBe('widgets.untilPrayer(prayers.jumuahShort)');
@@ -507,7 +519,6 @@ describe('widgetHeroAt — the widget state at time T (D190)', () => {
   });
 });
 
-
 describe('the Ramadan line (D220)', () => {
   // 7 Feb 2027 is the last evening of Shaʿban, 8 Feb the first fast, 8 Mar the last, 9 Mar Eid.
   const from = (iso: string, overrides: Partial<WidgetSnapshotDeps> = {}) => {
@@ -538,7 +549,9 @@ describe('the Ramadan line (D220)', () => {
 
     expect(ramadanLineAt(snapshot, row(snapshot, '2027-02-16', 'fajr').at)).toBe(iftar);
     // The sunrise gap has no current prayer, and is still the middle of a fast.
-    expect(ramadanLineAt(snapshot, (dayOf(snapshot, '2027-02-16').sunriseAt ?? 0) + 60_000)).toBe(iftar);
+    expect(ramadanLineAt(snapshot, (dayOf(snapshot, '2027-02-16').sunriseAt ?? 0) + 60_000)).toBe(
+      iftar
+    );
     expect(ramadanLineAt(snapshot, maghrib.at - 1)).toBe(iftar);
     expect(ramadanLineAt(snapshot, maghrib.at)).toBe(suhoor);
     expect(ramadanLineAt(snapshot, nextFajr.at - 1)).toBe(suhoor);
@@ -596,5 +609,55 @@ describe('the Ramadan line (D220)', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
     expect(source).toMatch(/iftarText/);
     expect(source).toMatch(/suhoorText/);
+  });
+});
+
+describe('Duha and Witr (D231)', () => {
+  const both = { duha: true, witr: true };
+  const from = (overrides: Partial<WidgetSnapshotDeps> = {}) => {
+    const built = build(overrides);
+    if (built === null) throw new Error('fixture snapshot did not build');
+    return built;
+  };
+
+  it('gives each day a Duha and a Witr text, and only when asked', () => {
+    const [day] = from({ extraPrayers: both }).days;
+    expect(day.duhaText).toContain('extraPrayers.widget.duha');
+    // The line is written whole, sunrise first, so no reader has to join two times itself.
+    expect(day.duhaText).toContain(String(day.sunriseText));
+    expect(day.witrText).toContain('extraPrayers.widget.witr');
+    const [witrOnly] = from({ extraPrayers: { duha: false, witr: true } }).days;
+    expect(witrOnly.duhaText).toBeUndefined();
+    expect(JSON.stringify(from())).not.toMatch(/duhaText|witrText/);
+  });
+
+  it('names neither on an excused day, and never makes one a prayer of the day', () => {
+    const excused = from({ extraPrayers: both, isExemptDay: () => true });
+    expect(JSON.stringify(excused)).not.toMatch(/duhaText|witrText/);
+    expect(from({ extraPrayers: both }).days[0].prayers).toHaveLength(5);
+  });
+
+  it.each(['ar', 'ur'] as const)(
+    'sets the sunrise and Duha line right to left in %s',
+    (language) => {
+      initI18n();
+      const [day] = from({
+        extraPrayers: both,
+        translate: i18n.getFixedT(language) as WidgetSnapshotDeps['translate'],
+        language,
+      }).days;
+      // Starts with a right-to-left mark: "am" would otherwise turn the line round.
+      expect(day.duhaText?.startsWith('\u200f')).toBe(true);
+      expect(day.duhaText?.match(/\u2068[^\u2069]+\u2069/g)).toHaveLength(2);
+    }
+  );
+
+  it.each([
+    'targets/widget/SnapshotReader.swift',
+    'modules/prayer-widgets/android/src/main/java/expo/modules/prayerwidgets/Snapshot.kt',
+  ])('%s reads both fields', (file) => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+    expect(source).toMatch(/duhaText/);
+    expect(source).toMatch(/witrText/);
   });
 });

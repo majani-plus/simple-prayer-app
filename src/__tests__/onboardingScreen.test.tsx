@@ -206,6 +206,7 @@ async function advance() {
     screen.queryByTestId('onboarding-primary') ??
     screen.queryByTestId('onboarding-notifications-primary') ??
     screen.queryByTestId('onboarding-tracking-continue') ??
+    screen.queryByTestId('onboarding-extra-continue') ??
     screen.queryByTestId('onboarding-streak-continue') ??
     screen.getByTestId('onboarding-location-continue');
   await act(async () => {
@@ -308,6 +309,7 @@ describe('declining the whole flow', () => {
     await advance(); // theme
     await advance(); // notifications
     await advance(); // tracking
+    await advance(); // Duha and Witr
     await advance(); // streak
     expect(screen.getByTestId('onboarding-qada-skip')).toBeTruthy();
   });
@@ -317,6 +319,7 @@ describe('declining the whole flow', () => {
 
     await press('onboarding-start');
     await press('onboarding-location-skip');
+    await advance();
     await advance();
     await advance();
     await advance();
@@ -571,6 +574,7 @@ describe('the streak step', () => {
     await advance(); // theme
     await advance(); // notifications
     await advance(); // tracking
+    await advance(); // Duha and Witr
   }
 
   it('lands on Committed for someone who taps through', async () => {
@@ -621,6 +625,7 @@ describe('the tracking step (D192)', () => {
 
     expect(settings().trackingMode).toBe('simple');
     expect(settings().simpleModeSince).not.toBeNull();
+    await press('onboarding-extra-continue');
     expect(screen.getByTestId('onboarding-streak-continue')).toBeTruthy();
   });
 
@@ -643,6 +648,41 @@ describe('the tracking step (D192)', () => {
   });
 });
 
+describe('the Duha and Witr step (D231)', () => {
+  async function toExtraPrayers() {
+    await renderFlow({ notificationPermission: GRANTED });
+    await press('onboarding-start');
+    await press('onboarding-location-skip');
+    await advance(); // theme
+    await advance(); // notifications
+    await press('onboarding-tracking-continue');
+  }
+
+  it('chooses neither for anyone, and Continue alone keeps both off', async () => {
+    await toExtraPrayers();
+
+    for (const prayer of ['duha', 'witr']) {
+      expect(screen.getByTestId(`onboarding-extra-${prayer}`).props.accessibilityState).toEqual(
+        expect.objectContaining({ checked: false })
+      );
+    }
+    await press('onboarding-extra-continue');
+
+    expect(settings().extraPrayers).toEqual({ duha: false, witr: false });
+    expect(screen.getByTestId('onboarding-streak-continue')).toBeTruthy();
+  });
+
+  it('turns each on by itself, and off again', async () => {
+    await toExtraPrayers();
+
+    await press('onboarding-extra-witr');
+    expect(settings().extraPrayers).toEqual({ duha: false, witr: true });
+    await press('onboarding-extra-duha');
+    await press('onboarding-extra-witr');
+    expect(settings().extraPrayers).toEqual({ duha: true, witr: false });
+  });
+});
+
 describe('the qada step', () => {
   async function toQada() {
     await renderFlow({ notificationPermission: GRANTED });
@@ -651,6 +691,7 @@ describe('the qada step', () => {
     await advance(); // theme
     await advance(); // notifications
     await advance(); // tracking
+    await advance(); // Duha and Witr
     await advance(); // streak
   }
 
@@ -701,17 +742,17 @@ describe('the frame', () => {
   it('announces where the user is, and has no battery step on iOS', async () => {
     await renderFlow();
 
-    // Seven steps on iOS: welcome, location, theme, reminders, tracking, streak, qada. The
-    // Android-only battery step is the eighth and must not be counted here.
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 1 of 7');
+    // Eight steps on iOS: welcome, location, theme, reminders, tracking, Duha and Witr, streak, qada. The
+    // Android-only battery step is the ninth and must not be counted here.
+    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 1 of 8');
     expect(screen.getByTestId('onboarding-progress').props.accessibilityValue).toEqual({
       min: 1,
-      max: 7,
+      max: 8,
       now: 1,
     });
 
     await press('onboarding-start');
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 2 of 7');
+    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 2 of 8');
   });
 
   it('has no way back from the first step, and one from every step after it', async () => {
@@ -761,7 +802,7 @@ describe('the battery step (Android)', () => {
   it('appears after the reminders, and opens the right settings screen', async () => {
     await toBattery();
 
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 5 of 8');
+    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 5 of 9');
     await press('onboarding-battery-open');
     expect(mockOpenBatterySettings).toHaveBeenCalledTimes(1);
 
@@ -835,7 +876,7 @@ describe('the battery step (Android)', () => {
     // The flow shortens as it is answered: seven steps again, and Continue lands on tracking.
     expect(screen.getByTestId('onboarding-progress').props.accessibilityValue).toEqual({
       min: 1,
-      max: 7,
+      max: 8,
       now: 4,
     });
     await advance();
@@ -881,7 +922,7 @@ describe('the watch step (Android)', () => {
     mockHasWatch = () => Promise.resolve(true);
     await toWatch();
 
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 5 of 8');
+    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 5 of 9');
     await press('onboarding-watch-app');
     expect(mockOpenOnWatch).toHaveBeenLastCalledWith('market://details?id=app.simpleprayer');
     expect(screen.getByTestId('onboarding-watch-app-sent')).toBeTruthy();
@@ -915,8 +956,8 @@ describe('the watch step (Android)', () => {
       answer(true);
     });
 
-    // Eight counts the battery step (reminders are still on here); a ninth would be the watch.
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 2 of 8');
+    // Nine counts the battery step (reminders are still on here); a tenth would be the watch.
+    expect(screen.getByTestId('onboarding-progress').props.accessibilityLabel).toBe('Step 2 of 9');
     await press('onboarding-location-skip');
     await advance(); // theme
     await press('onboarding-reminders-off');

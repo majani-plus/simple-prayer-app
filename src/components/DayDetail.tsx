@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import type { SealPickMeta } from './PrayerSeal';
 import { PrayerRow } from './PrayerRow';
+import { ExtraPrayerDayRows } from './ExtraPrayerRow';
 import { RamadanDayRows } from './RamadanCard';
 import { SectionDivider } from './SectionDivider';
 import { formatDate, formatNumber } from '@/i18n/numerals';
@@ -451,6 +452,9 @@ function DayDetailRows({
       {rows === null ? null : (
         <View testID={`${testID}-rows`} style={styles.rows}>
           {rows}
+          {isFuture || times === null ? null : (
+            <ExtraPrayerDayRows day={day} isExempt={isExempt} times={times} />
+          )}
           {isFuture ? null : (
             <RamadanDayRows day={day} isExempt={isExempt} isha={times?.isha ?? null} />
           )}

@@ -103,6 +103,8 @@ qada_events   id, type (tick|add|estimateSet|manualSet|forgive|forgiveUndo; fast
 ramadan_logs  id, day, kind (fast|taraweeh), status, logged_at, updated_at   UNIQUE(day, kind);
               status done|owed|notOwed; absence of row = not marked, never owed (D223);
               never read by streaks, prayer stats, prayer qada or widgets (D220)
+extra_prayer_logs  id, day, prayer (duha|witr), logged_at   UNIQUE(day, prayer); a row = prayed, absence = not
+              marked; never read by streaks, stats, qada or buddies (D231)
 settings      → NOT in SQLite; MMKV via zustand persist
 ```
 

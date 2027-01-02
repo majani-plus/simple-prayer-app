@@ -103,7 +103,8 @@ export type Madhab = 'auto' | 'shafi' | 'hanafi';
 /** A madhab that can actually be computed (everything except the `auto` sentinel). */
 export type ConcreteMadhab = Exclude<Madhab, 'auto'>;
 
-export type HighLatitudeRuleId = 'auto' | 'middleOfTheNight' | 'seventhOfTheNight' | 'twilightAngle';
+export type HighLatitudeRuleId =
+  'auto' | 'middleOfTheNight' | 'seventhOfTheNight' | 'twilightAngle';
 
 /** Per-prayer manual adjustment in minutes (−30…+30), for matching a local mosque or calendar. */
 export type PrayerOffsets = Record<Prayer, number>;
@@ -240,6 +241,21 @@ export interface RamadanLog {
   status: RamadanStatus;
   loggedAt: number;
   updatedAt: number;
+}
+
+// ---------------------------------------------------------------------------
+// Duha and Witr (D231)
+// ---------------------------------------------------------------------------
+
+/** Prayers a person can choose to see beside the five. Not in {@link PRAYERS}, and never counted. */
+export const EXTRA_PRAYERS = ['duha', 'witr'] as const;
+export type ExtraPrayer = (typeof EXTRA_PRAYERS)[number];
+
+/** One marked Duha or Witr. No row means not marked, which is never read as missed. */
+export interface ExtraPrayerLog {
+  day: PrayerDay;
+  prayer: ExtraPrayer;
+  loggedAt: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -440,6 +456,8 @@ export interface AppSettings {
   ramadanMode: RamadanMode;
   /** The last Hijri year each offer to fill in fasts was answered in; 0 for never (D229). */
   ramadanOffersSeen: Record<RamadanOffer, number>;
+  /** Which of Duha and Witr are shown (D231). A missing key reads both off. */
+  extraPrayers: Record<ExtraPrayer, boolean>;
   /**
    * Simple mode's made-up count per prayer: how many of the misses it SHOWS (closed, unmarked,
    * on or after {@link simpleModeSince}) were made up on the qada screen. Those misses have no

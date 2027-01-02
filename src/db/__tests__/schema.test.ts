@@ -5,7 +5,14 @@
 
 import { PRAYERS, QADA_EVENT_TYPES } from '../../domain/types';
 import migrationBundle from '../migrations/migrations';
-import { exemptPeriods, prayerLogs, qadaDebts, qadaEvents, ramadanLogs } from '../schema';
+import {
+  exemptPeriods,
+  extraPrayerLogs,
+  prayerLogs,
+  qadaDebts,
+  qadaEvents,
+  ramadanLogs,
+} from '../schema';
 import { createTestDb, readMigrationJournal, readMigrationStatements, type TestDb } from './testDb';
 
 interface TableInfoRow {
@@ -242,9 +249,20 @@ describe('qada_events', () => {
 describe('ramadan_logs', () => {
   it('holds one row per day and kind', () => {
     const row = { day: '2027-02-16', status: 'done', loggedAt: 1, updatedAt: 1 } as const;
-    harness.db.insert(ramadanLogs).values({ ...row, kind: 'fast' }).run();
-    harness.db.insert(ramadanLogs).values({ ...row, kind: 'taraweeh' }).run();
-    expect(() => harness.db.insert(ramadanLogs).values({ ...row, kind: 'fast' }).run()).toThrow();
+    harness.db
+      .insert(ramadanLogs)
+      .values({ ...row, kind: 'fast' })
+      .run();
+    harness.db
+      .insert(ramadanLogs)
+      .values({ ...row, kind: 'taraweeh' })
+      .run();
+    expect(() =>
+      harness.db
+        .insert(ramadanLogs)
+        .values({ ...row, kind: 'fast' })
+        .run()
+    ).toThrow();
   });
 
   it('arrives after the first migration, so an existing install only gains a table', () => {
@@ -252,5 +270,32 @@ describe('ramadan_logs', () => {
     expect(second.tag).toBe('0001_ramadan_logs');
     // drizzle applies a migration only when it is newer than the last one it applied.
     expect(second.when).toBeGreaterThan(first.when);
+  });
+});
+
+describe('extra_prayer_logs', () => {
+  it('holds one mark per prayer per day', () => {
+    const row = { day: '2027-01-02', loggedAt: 1 };
+    harness.db
+      .insert(extraPrayerLogs)
+      .values({ ...row, prayer: 'duha' })
+      .run();
+    harness.db
+      .insert(extraPrayerLogs)
+      .values({ ...row, prayer: 'witr' })
+      .run();
+    expect(() =>
+      harness.db
+        .insert(extraPrayerLogs)
+        .values({ ...row, prayer: 'duha' })
+        .run()
+    ).toThrow();
+  });
+
+  it('arrives after the migrations every install already has', () => {
+    const journal = readMigrationJournal();
+    expect(journal[2].tag).toBe('0002_extra_prayer_logs');
+    // drizzle applies a migration only when it is newer than the last one it applied.
+    expect(journal[2].when).toBeGreaterThan(journal[1].when);
   });
 });

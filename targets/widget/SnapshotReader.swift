@@ -58,6 +58,9 @@ struct WidgetSnapshot: Decodable {
     /// "Iftar 5:20 pm" / "Suhoor ends 5:35 am" (D220); nil outside Ramadan and from older apps.
     let iftarText: String?
     let suhoorText: String?
+    /// "6:50 am · Duha 7:10 am" (in place of sunriseText) / "Witr until 5:12 am" (D231); nil unless the person shows them.
+    let duhaText: String?
+    let witrText: String?
     let prayers: [DayPrayer]
   }
 

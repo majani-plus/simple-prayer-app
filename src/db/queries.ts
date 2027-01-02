@@ -40,6 +40,7 @@ import {
   qadaDebts,
   qadaEvents,
   ramadanLogs,
+  extraPrayerLogs,
   type ExemptPeriodRow,
   type PrayerLogRow,
   type QadaEventRow,
@@ -60,6 +61,8 @@ import {
   type QadaDebts,
   type QadaEvent,
   type QadaEventType,
+  type ExtraPrayer,
+  type ExtraPrayerLog,
   type RamadanKind,
   type RamadanStatus,
   type RamadanLog,
@@ -910,4 +913,51 @@ export function listRamadanLogs(db: SyncDatabase, day?: PrayerDay): RamadanLog[]
       loggedAt: row.loggedAt,
       updatedAt: row.updatedAt,
     }));
+}
+
+// ---------------------------------------------------------------------------
+// Duha and Witr (D231)
+// ---------------------------------------------------------------------------
+
+/**
+ * Marks or clears one Duha or Witr. Marking twice keeps the first `loggedAt`.
+ *
+ * @param db - Database or transaction handle.
+ * @param prayed - `false` deletes the row: not marked is the absence of a record.
+ * @throws RangeError if `day` is not a valid date.
+ */
+export function setExtraPrayerLog(
+  db: SyncDatabase,
+  day: PrayerDay,
+  prayer: ExtraPrayer,
+  prayed: boolean,
+  opts: ClockOptions = {}
+): void {
+  assertDay(day, 'day');
+  if (!prayed) {
+    db.delete(extraPrayerLogs)
+      .where(and(eq(extraPrayerLogs.day, day), eq(extraPrayerLogs.prayer, prayer)))
+      .run();
+    return;
+  }
+  const loggedAt = assertInstant(opts.now ?? Date.now(), 'opts.now');
+  db.insert(extraPrayerLogs).values({ day, prayer, loggedAt }).onConflictDoNothing().run();
+}
+
+/**
+ * @param db - Database or transaction handle.
+ * @param day - Only this prayer day; omitted, every stored mark.
+ * @returns Marked Duha and Witr prayers, ascending by day, Duha first.
+ */
+export function listExtraPrayerLogs(db: SyncDatabase, day?: PrayerDay): ExtraPrayerLog[] {
+  return db
+    .select({
+      day: extraPrayerLogs.day,
+      prayer: extraPrayerLogs.prayer,
+      loggedAt: extraPrayerLogs.loggedAt,
+    })
+    .from(extraPrayerLogs)
+    .where(day === undefined ? undefined : eq(extraPrayerLogs.day, day))
+    .orderBy(asc(extraPrayerLogs.day), asc(extraPrayerLogs.prayer))
+    .all();
 }

@@ -69,6 +69,8 @@ uploaded anywhere:
 - **Ramadan marks** — the days you marked as fasted, and the nights you marked Taraweeh. If you
   say you are not fasting on a day, the app stores whether you will make it up, never the reason. It
   also stores the fasts you add or make up. A day you do not mark is simply not stored.
+- **Duha and Witr marks** — if you switch these on, the days you marked each one. A day you do not
+  mark is simply not stored.
 - **Qada counters and their history** — the per-prayer debt, and the record of increases,
   make-ups and "start fresh" resets that lets the app undo one.
 - **Your settings** — calculation method, madhab, offsets, reminder configuration, theme,

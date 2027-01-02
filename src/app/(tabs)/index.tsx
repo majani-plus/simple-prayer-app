@@ -15,6 +15,7 @@ import { ExemptionBanner } from '@/components/ExemptionBanner';
 import { BeginExemptionSheet, EndExemptionSheet } from '@/components/ExemptionSheets';
 import { LocationPromptCard, type LocationPromptState } from '@/components/LocationPromptCard';
 import { TodayOverflowSheet } from '@/components/TodayOverflowSheet';
+import { ExtraPrayerRow } from '@/components/ExtraPrayerRow';
 import { PaperBackground } from '@/components/PaperBackground';
 import { PrayerRow } from '@/components/PrayerRow';
 import type { SealPickMeta } from '@/components/PrayerSeal';
@@ -33,6 +34,7 @@ import { fastDays, ramadanRows } from '@/domain/ramadan';
 import { ramadanStanding } from '@/domain/ramadanDates';
 import { findOngoingPeriod } from '@/domain/exemptions';
 import { afterSheetDismissed } from '@/utils/sheetTransition';
+import { extraPrayerStart } from '@/domain/extraPrayers';
 import { prayerNameKey } from '@/domain/prayerNames';
 import { computeDayTimes } from '@/domain/prayerTimes';
 import { displayRecord } from '@/domain/trackingMode';
@@ -56,9 +58,11 @@ import {
 import {
   useCalculationSettings,
   useExemptionSettings,
+  useExtraPrayers,
   useLocation,
   useRamadanMode,
   useSettingsActions,
+  useTimeFormat,
 } from '@/stores/settingsStore';
 import { useRamadanStore } from '@/stores/ramadanStore';
 import { useBuddiesByPrayer, useBuddyEnabled } from '@/stores/buddyStore';
@@ -69,6 +73,7 @@ import {
   useTrackingStore,
 } from '@/stores/trackingStore';
 import { spacing } from '@/theme';
+import { formatTime } from '@/utils/formatTime';
 
 /**
  * The Today tab (mockup 2a).
@@ -159,6 +164,8 @@ export default function TodayScreen() {
   // "Not fasting today" (D223) sits in the ⋯ menu, so nobody is asked: only on a Ramadan day, and
   // not on an excused one, whose fast is counted as one to make up already.
   const ramadanMode = useRamadanMode();
+  const extraPrayers = useExtraPrayers();
+  const timeFormat = useTimeFormat();
   const markNotFasting = useRamadanStore((state) => state.markNotFasting);
   const fastMark = useRamadanStore((state) => (day === null ? undefined : state.marks[day]?.fast));
   /**
@@ -518,6 +525,12 @@ export default function TodayScreen() {
       ? ramadanRows(standing, ramadanTimes, today.asOf)
       : null;
 
+  // Duha and Witr, each where it falls in the day (D231). An excused day has neither.
+  const duhaAt =
+    ready && extraPrayers.duha && !today.isExempt ? extraPrayerStart('duha', times) : null;
+  const showWitr = extraPrayers.witr && !today.isExempt;
+  const witrEnds = ramadanTimes?.nextFajr ?? null;
+
   // The countdown, the two questions and Eid (D229). Renders nothing on most days.
   const ramadanCard =
     ready && ramadanTimes !== null ? (
@@ -711,9 +724,31 @@ export default function TodayScreen() {
                 {prayer === 'fajr' ? (
                   <SunriseMarker testID="sunrise-marker" time={times.times.sunrise} />
                 ) : null}
+                {prayer === 'fajr' && duhaAt !== null ? (
+                  <ExtraPrayerRow
+                    day={day}
+                    prayer="duha"
+                    timeText={formatTime(duhaAt, { timeFormat })}
+                    isFuture={duhaAt.getTime() > today.asOf}
+                  />
+                ) : null}
                 {/* An excused night has no Taraweeh to mark. */}
                 {prayer === 'isha' && ramadan?.taraweeh === true && !today.isExempt ? (
                   <TaraweehRow day={day} />
+                ) : null}
+                {/* Last of the night's prayers, so after Taraweeh. It has Isha's own start, so the
+                      line says when it ends instead. */}
+                {prayer === 'isha' && showWitr ? (
+                  <ExtraPrayerRow
+                    day={day}
+                    prayer="witr"
+                    timeText={
+                      witrEnds === null
+                        ? undefined
+                        : t('today.hero.until', { time: formatTime(witrEnds, { timeFormat }) })
+                    }
+                    isFuture={!today.hasStarted('isha')}
+                  />
                 ) : null}
                 {/* Islamic midnight closes the prayers (D216), the same rule with a moon. Only
                       when it falls after Isha: at high latitudes in summer Isha can be later,

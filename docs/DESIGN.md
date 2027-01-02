@@ -102,6 +102,13 @@ pill, and no "missed" anywhere. A day not fasted wears the crescent with "Not fa
 excused day it is inert. History's day sheet repeats the fast's seal as a quiet sixth row, with "did
 not fast" under it while it is unmarked. Its two choices open in place, never as a second sheet.
 
+### Duha and Witr (D231)
+
+The quiet prayer row's own size, type and shape at every hour: they never take the loud card or the
+"next" ring. The seal is `MarkSeal`, shared with the Ramadan rows: dashed ring with the circle, then
+the filled seal. Before its time a row wears the dormant future ring. On the large widget they are
+words on a thin line, Duha beside sunrise and Witr under Isha, with nothing to tap.
+
 ### Ramadan card (D229, D230)
 
 One `Card` (border `mid`) above the Fajr row, there only while it has something to say, one thing at
