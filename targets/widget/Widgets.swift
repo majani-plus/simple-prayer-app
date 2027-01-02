@@ -131,10 +131,29 @@ struct ScheduleDayView: View {
   let night: Bool
   let large: Bool
 
+  /// How closely the large layout is set. Only a day with Witr on goes past `normal` (D231).
+  enum Fit { case normal, tight, tightest, withoutWitr }
+
   var body: some View {
+    if large, day.witrText != nil {
+      // The Witr line is one line more than the widget was drawn for, and Arabic and Urdu lines are
+      // taller. The first of these that fits is shown, so nothing is ever cut at the edges.
+      ViewThatFits(in: .vertical) {
+        content(.normal)
+        content(.tight)
+        content(.tightest)
+        content(.withoutWitr)
+      }
+    } else {
+      content(.normal)
+    }
+  }
+
+  private func content(_ fit: Fit) -> some View {
     let c = { (role: String) in WidgetPalette.color(role, night: night) }
     let language = snapshot.language
-    VStack(alignment: .leading, spacing: large ? 10 : 8) {
+    let close = fit == .tightest || fit == .withoutWitr
+    return VStack(alignment: .leading, spacing: large ? (close ? 6 : 10) : 8) {
       // The app's mark and its hairline-and-◆ rule under the header — the same manuscript
       // character the Now widget carries (owner, 2026-08-25).
       HStack {
@@ -157,14 +176,14 @@ struct ScheduleDayView: View {
       OrnamentRule(night: night)
 
       if large {
-        VStack(spacing: 4) {
+        VStack(spacing: close ? 1 : 4) {
           ForEach(day.prayers, id: \.prayer) { prayer in
-            ScheduleRow(prayer: prayer, day: day, segment: segment, effective: effective, night: night, language: language, strings: snapshot.strings, buddies: snapshot.buddies(for: prayer.prayer, on: day.day))
+            ScheduleRow(prayer: prayer, day: day, segment: segment, effective: effective, night: night, language: language, strings: snapshot.strings, buddies: snapshot.buddies(for: prayer.prayer, on: day.day), tight: fit != .normal)
             if prayer.prayer == "fajr" {
               SunriseRule(day: day, night: night, language: language, strings: snapshot.strings)
             }
           }
-          if let witrText = day.witrText {
+          if fit != .withoutWitr, let witrText = day.witrText {
             WitrRule(text: witrText, night: night, language: language)
           }
         }
@@ -282,6 +301,8 @@ struct ScheduleRow: View {
   /// Today's buddies for this prayer (D177). Empty on every other day, and for every install
   /// without buddy mode — which is most of them.
   var buddies: [WidgetSnapshot.Buddy] = []
+  /// Brings the name and the time closer, to make room for the Witr line.
+  var tight = false
 
   var body: some View {
     let c = { (role: String) in WidgetPalette.color(role, night: night) }
@@ -294,7 +315,8 @@ struct ScheduleRow: View {
       : captionFor(status: status, isCurrent: isCurrent, isFuture: isFuture, strings: strings)
 
     HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 1) {
+      // Arabic fonts leave much more empty space above and below the letters.
+      VStack(alignment: .leading, spacing: tight ? (WidgetFonts.isArabicScript(language) ? -6 : -2) : 1) {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Text(prayer.name)
             .font(WidgetFonts.ui(language, isCurrent ? 15 : 13.5, weight: .semibold))
